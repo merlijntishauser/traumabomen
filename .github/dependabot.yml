@@ -29,6 +29,13 @@ updates:
     schedule:
       interval: weekly
 
+  # Kotlin Multiplatform core of the iOS app: Kotlin, Ktor, SQLDelight,
+  # kotlinx-serialization and the Gradle wrapper.
+  - package-ecosystem: gradle
+    directory: /mobile/core
+    schedule:
+      interval: weekly
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
