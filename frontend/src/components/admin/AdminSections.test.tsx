@@ -208,6 +208,31 @@ describe("GrowthSection", () => {
     expect(d3Calls.max).toEqual([5, 12]);
   });
 
+  it("redraws on resize and stops observing on unmount", () => {
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    let onResize: () => void = () => {};
+    class FakeResizeObserver {
+      constructor(cb: () => void) {
+        onResize = cb;
+      }
+      observe = observe;
+      disconnect = disconnect;
+    }
+    vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+    try {
+      const { unmount } = render(<GrowthSection points={[{ date: "2026-01-01", total: 5 }]} />);
+      expect(observe).toHaveBeenCalledTimes(1);
+      d3Calls.max = [];
+      onResize();
+      expect(d3Calls.max).toEqual([5]);
+      unmount();
+      expect(disconnect).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("labels the chart for assistive technology", () => {
     render(<GrowthSection points={[{ date: "2026-01-01", total: 5 }]} />);
     expect(screen.getByRole("img")).toHaveAttribute("aria-label", "admin.growthChartLabel");

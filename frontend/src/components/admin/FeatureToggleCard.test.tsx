@@ -190,6 +190,23 @@ describe("FeatureToggleCard", () => {
     expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
   });
 
+  it("closes the dropdown on Escape and returns focus to the trigger", () => {
+    const flag = makeFlag({ audience: "selected", selected_user_ids: [] });
+
+    render(
+      <FeatureToggleCard flag={flag} allUsers={makeUsers()} isPending={false} onUpdate={vi.fn()} />,
+    );
+
+    const trigger = screen.getByRole("button", { name: /admin\.features/ });
+    fireEvent.click(trigger);
+    expect(screen.getAllByRole("checkbox").length).toBeGreaterThan(0);
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
+    expect(trigger).toHaveFocus();
+  });
+
   it("keeps the dropdown open on a click inside it", () => {
     const flag = makeFlag({ audience: "selected", selected_user_ids: [] });
 
