@@ -508,3 +508,27 @@ describe("entries dated by age or stage of life", () => {
     expect(readAt(rows, [childhood], "years", 1965, NOW).blocks[0].people[0].person.id).toBe("mum");
   });
 });
+
+describe("buildStripeLayout ordering ties", () => {
+  it("orders people born in the same year by name", () => {
+    const persons = new Map([
+      ["z", person("z", 1950)],
+      ["m", person("m", 1950)],
+      ["b", person("b", 1949)],
+    ]);
+    const layout = buildStripeLayout(persons, new Map(), NOW);
+    expect(layout.rows.map((r) => r.person.id)).toEqual(["b", "m", "z"]);
+  });
+});
+
+describe("traumaRuns reaching the end of a life", () => {
+  it("keeps the run that is still going in the last year", () => {
+    const long = entry({ id: "long", spans: [{ from: 1990, to: 2010 }] });
+    expect(traumaRuns([long], 1980, 2000).map((r) => [r.start, r.end])).toEqual([[1990, 2000]]);
+  });
+
+  it("returns nothing for a life that ends before it starts", () => {
+    const any = entry({ id: "any", spans: [{ from: 1990, to: 2010 }] });
+    expect(traumaRuns([any], 2000, 1990)).toEqual([]);
+  });
+});

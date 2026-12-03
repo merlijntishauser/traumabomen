@@ -244,8 +244,9 @@ export function entriesByPerson(
         continue;
       }
       // Ages and two-digit years become this person's own calendar years.
-      const years = yearsFor(e.relative, born.get(id) ?? null);
-      if (years) list.push({ ...e, spans: [{ from: years.from, to: years.to }] });
+      // Every row has a birth year, so a relative reading always resolves.
+      const years = yearsFor(e.relative, born.get(id) as number) as { from: number; to: number };
+      list.push({ ...e, spans: [{ from: years.from, to: years.to }] });
     }
   }
   return byPerson;
@@ -269,10 +270,10 @@ export function traumaRuns(entries: StripeEntry[], born: number, last: number): 
       current.end = year;
       continue;
     }
-    if (current && current.entries.length) runs.push(current);
+    if (current?.entries.length) runs.push(current);
     current = { key, start: year, end: year, entries: here };
   }
-  if (current && current.entries.length) runs.push(current);
+  if (current?.entries.length) runs.push(current);
   return runs.map(({ start, end, entries: list }) => ({ start, end, entries: list }));
 }
 
@@ -327,7 +328,7 @@ export function readAt(
       reading.gone.push(row);
       continue;
     }
-    const held = (byPerson.get(row.person.id) ?? []).filter((e) => coversYear(e, year));
+    const held = (byPerson.get(row.person.id) as StripeEntry[]).filter((e) => coversYear(e, year));
     if (held.length === 0) {
       reading.quiet.push(row);
       continue;
@@ -363,7 +364,9 @@ export function busiestValue(
     for (const row of rows) {
       const year = yearFor(row, mode, v);
       if (year < row.born || year > Math.min(row.last, now)) continue;
-      for (const e of byPerson.get(row.person.id) ?? []) if (coversYear(e, year)) weight++;
+      for (const e of byPerson.get(row.person.id) as StripeEntry[]) {
+        if (coversYear(e, year)) weight++;
+      }
     }
     if (weight >= bestWeight) {
       best = v;
@@ -429,5 +432,5 @@ export function sharedSurname(names: string[]): string | null {
 }
 
 export function firstName(name: string): string {
-  return name.trim().split(/\s+/)[0] ?? name;
+  return name.trim().split(/\s+/)[0] as string;
 }

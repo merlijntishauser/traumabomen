@@ -25,6 +25,10 @@ describe("formatRelativeTime", () => {
     expect(formatRelativeTime("2026-07-02T12:00:00Z", "nl", NOW)).toBe("3 dagen geleden");
   });
 
+  it("falls back to English for a locale the app does not speak", () => {
+    expect(formatRelativeTime("2026-07-02T12:00:00Z", "fr-FR", NOW)).toBe("3 days ago");
+  });
+
   it("returns empty for malformed input", () => {
     expect(formatRelativeTime("not-a-date", "en", NOW)).toBe("");
   });

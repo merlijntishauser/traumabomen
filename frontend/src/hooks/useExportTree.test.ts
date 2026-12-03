@@ -187,6 +187,30 @@ describe("useExportTree", () => {
       );
     });
 
+    it("names the file after the tree when the tree has no name", async () => {
+      mockEncryptForApi.mockResolvedValue("enc");
+      mockGetTree.mockResolvedValue({ id: TREE_ID, encrypted_data: "enc" });
+      for (const mock of [
+        mockGetPersons,
+        mockGetRelationships,
+        mockGetEvents,
+        mockGetLifeEvents,
+        mockGetTurningPoints,
+        mockGetClassifications,
+        mockGetPatterns,
+        mockGetJournalEntries,
+      ]) {
+        mock.mockResolvedValue([]);
+      }
+
+      const { result } = renderHook(() =>
+        useExportTree(TREE_ID, makeFakeTreeData({ treeName: "" })),
+      );
+      await result.current.exportEncrypted();
+
+      expect(lastAnchor!.download).toMatch(/^traumatrees-backup-tree-\d{4}-\d{2}-\d{2}\.json$/);
+    });
+
     it("throws when tree key is missing", async () => {
       mockTreeKeys.clear();
       mockKeyRingBase64.clear();
@@ -227,6 +251,15 @@ describe("useExportTree", () => {
 
       expect(mockGetTree).not.toHaveBeenCalled();
       expect(mockGetPersons).not.toHaveBeenCalled();
+    });
+
+    it("names the file after the tree when the tree has no name", async () => {
+      const { result } = renderHook(() =>
+        useExportTree(TREE_ID, makeFakeTreeData({ treeName: "" })),
+      );
+      await result.current.exportPlaintext();
+
+      expect(lastAnchor!.download).toMatch(/^traumatrees-export-tree-\d{4}-\d{2}-\d{2}\.json$/);
     });
 
     it("uses slugified tree name in filename", async () => {

@@ -195,7 +195,7 @@ function LifelineEntryForm({
   }
   switch (kind) {
     case "trauma_event": {
-      const event = id ? (events.find((e) => e.id === id) ?? null) : null;
+      const event = events.find((e) => e.id === id) ?? null;
       return (
         <TraumaEventForm
           key={id ?? "new"}
@@ -208,7 +208,7 @@ function LifelineEntryForm({
       );
     }
     case "life_event": {
-      const event = id ? (lifeEvents.find((e) => e.id === id) ?? null) : null;
+      const event = lifeEvents.find((e) => e.id === id) ?? null;
       return (
         <LifeEventForm
           key={id ?? "new"}
@@ -221,7 +221,7 @@ function LifelineEntryForm({
       );
     }
     case "turning_point": {
-      const tp = id ? (turningPoints.find((e) => e.id === id) ?? null) : null;
+      const tp = turningPoints.find((e) => e.id === id) ?? null;
       return (
         <TurningPointForm
           key={id ?? "new"}
@@ -234,7 +234,7 @@ function LifelineEntryForm({
       );
     }
     case "classification": {
-      const cls = id ? (classifications.find((e) => e.id === id) ?? null) : null;
+      const cls = classifications.find((e) => e.id === id) ?? null;
       return (
         <ClassificationForm
           key={id ?? "new"}

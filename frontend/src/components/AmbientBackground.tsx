@@ -45,8 +45,11 @@ export function AmbientBackground() {
     if (!canvas) return;
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     if (reduced) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    // Aliased as non-null consts so the closures below need no re-checks.
+    const el: HTMLCanvasElement = canvas;
+    const ctx: CanvasRenderingContext2D = context;
 
     const parent = canvas.parentElement;
     let width = 0;
@@ -57,10 +60,9 @@ export function AmbientBackground() {
     function resize() {
       width = parent?.clientWidth ?? window.innerWidth;
       height = parent?.clientHeight ?? window.innerHeight;
-      if (!canvas) return;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      el.width = Math.round(width * dpr);
+      el.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // Density scales with area; capped so phones stay cool.
       const target = Math.min(64, Math.round((width * height) / 22000));
       motes = Array.from({ length: target }, () => spawn(width, height));
@@ -75,7 +77,6 @@ export function AmbientBackground() {
       if (now - last < FRAME_MS) return;
       last = now;
       t += 0.016;
-      if (!ctx) return;
 
       const light = document.documentElement.getAttribute("data-theme") === "light";
       ctx.clearRect(0, 0, width, height);

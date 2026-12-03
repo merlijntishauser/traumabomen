@@ -487,4 +487,64 @@ describe("PatternView", () => {
     expect(container.querySelector(".pattern-view__detail")).toBeNull();
     expect(screen.getByTestId("pattern-card")).toBeTruthy();
   });
+
+  describe("reflection prompt", () => {
+    const two = new Map<string, DecryptedPattern>([
+      ["pat1", makePattern({ id: "pat1", name: "First", description: "" })],
+      ["pat2", makePattern({ id: "pat2", name: "Second", description: "" })],
+    ]);
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it("opens the journal with the prompt, linked to the expanded pattern", () => {
+      vi.spyOn(Math, "random").mockReturnValue(0);
+      const onOpenJournal = vi.fn();
+      render(
+        <PatternView
+          {...defaultProps()}
+          patterns={two}
+          showReflectionPrompts
+          onOpenJournal={onOpenJournal}
+        />,
+      );
+      fireEvent.click(screen.getAllByTestId("pattern-card")[0]);
+      fireEvent.click(screen.getByText("prompt.pattern.1"));
+      expect(onOpenJournal).toHaveBeenCalledWith("prompt.pattern.1", {
+        entity_type: "pattern",
+        entity_id: "pat1",
+      });
+    });
+
+    it("draws a fresh prompt when another pattern is opened", () => {
+      const random = vi.spyOn(Math, "random").mockReturnValue(0);
+      render(
+        <PatternView
+          {...defaultProps()}
+          patterns={two}
+          showReflectionPrompts
+          onOpenJournal={vi.fn()}
+        />,
+      );
+      fireEvent.click(screen.getAllByTestId("pattern-card")[0]);
+      expect(screen.getByText("prompt.pattern.1")).toBeInTheDocument();
+      random.mockReturnValue(0.99);
+      // The first pattern is now the detail; the remaining card is the second one.
+      fireEvent.click(screen.getByTestId("pattern-card"));
+      expect(screen.getByText("prompt.pattern.6")).toBeInTheDocument();
+      expect(screen.queryByText("prompt.pattern.1")).not.toBeInTheDocument();
+    });
+
+    it("shows no prompt when prompts are off or there is no journal to open", () => {
+      const { unmount } = render(
+        <PatternView {...defaultProps()} patterns={two} onOpenJournal={vi.fn()} />,
+      );
+      fireEvent.click(screen.getAllByTestId("pattern-card")[0]);
+      expect(screen.queryByText(/^prompt\.pattern\./)).not.toBeInTheDocument();
+      unmount();
+
+      render(<PatternView {...defaultProps()} patterns={two} showReflectionPrompts />);
+      fireEvent.click(screen.getAllByTestId("pattern-card")[0]);
+      expect(screen.queryByText(/^prompt\.pattern\./)).not.toBeInTheDocument();
+    });
+  });
 });

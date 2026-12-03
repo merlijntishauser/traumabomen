@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthModal } from "./AuthModal";
 
@@ -119,6 +120,64 @@ describe("AuthModal", () => {
       });
     });
 
+    it("shows the deriving label while the key is derived and the migrating label while the key ring loads", async () => {
+      let releaseDerive: (k: CryptoKey) => void = () => {};
+      let releaseRing: (v: {
+        keys: Map<string, CryptoKey>;
+        base64Map: Map<string, string>;
+      }) => void = () => {};
+      mockDeriveKey.mockReturnValueOnce(
+        new Promise<CryptoKey>((resolve) => {
+          releaseDerive = resolve;
+        }),
+      );
+      mockLoadOrMigrateKeyRing.mockReturnValueOnce(
+        new Promise((resolve) => {
+          releaseRing = resolve;
+        }),
+      );
+      const props = makeProps({ salt: "test-salt" });
+      render(<AuthModal {...props} />);
+      fireEvent.change(screen.getByLabelText("auth.passphrase"), { target: { value: "pass" } });
+      fireEvent.submit(screen.getByLabelText("auth.passphrase").closest("form")!);
+
+      const submit = await screen.findByRole("button", { name: "auth.derivingKey" });
+      expect(submit).toBeDisabled();
+
+      releaseDerive({} as CryptoKey);
+      const migrating = await screen.findByRole("button", { name: "auth.migratingData" });
+      expect(migrating).toBeDisabled();
+      expect(props.onUnlockSuccess).not.toHaveBeenCalled();
+
+      releaseRing({ keys: new Map(), base64Map: new Map() });
+      await waitFor(() => expect(props.onUnlockSuccess).toHaveBeenCalled());
+    });
+
+    it("restarts at the credentials step and clears the error when the mode changes to reauth", async () => {
+      mockDeriveKey.mockRejectedValueOnce(new Error("bad"));
+      const { rerender } = render(<AuthModal {...makeProps({ salt: "test-salt" })} />);
+      fireEvent.change(screen.getByLabelText("auth.passphrase"), { target: { value: "x" } });
+      fireEvent.submit(screen.getByLabelText("auth.passphrase").closest("form")!);
+      await screen.findByRole("alert");
+
+      rerender(<AuthModal {...makeProps({ mode: "reauth", salt: "test-salt" })} />);
+
+      expect(await screen.findByLabelText("auth.email")).toBeInTheDocument();
+      expect(screen.queryByLabelText("auth.passphrase")).not.toBeInTheDocument();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("opens the dialog only once when effects run twice", () => {
+      const showModal = vi.spyOn(HTMLDialogElement.prototype, "showModal");
+      render(
+        <StrictMode>
+          <AuthModal {...makeProps({ salt: "test-salt" })} />
+        </StrictMode>,
+      );
+      expect(showModal).toHaveBeenCalledTimes(1);
+      showModal.mockRestore();
+    });
+
     it("calls onLogout when switch account is clicked", () => {
       const props = makeProps({ salt: "test-salt" });
       render(<AuthModal {...props} />);
@@ -190,6 +249,23 @@ describe("AuthModal", () => {
       });
       // Should still show credentials form
       expect(screen.getByLabelText("auth.email")).toBeInTheDocument();
+    });
+
+    it("maps an ApiError detail to its own message and falls back to the generic one without detail", async () => {
+      const { ApiError } = await import("../lib/api");
+      mockLogin.mockRejectedValueOnce(new ApiError(403, "emailNotVerified"));
+      render(<AuthModal {...makeProps({ mode: "reauth" })} />);
+      const form = screen.getByLabelText("auth.email").closest("form")!;
+      fireEvent.change(screen.getByLabelText("auth.email"), { target: { value: "a@b.c" } });
+      fireEvent.change(screen.getByLabelText("auth.password"), { target: { value: "pw" } });
+      fireEvent.submit(form);
+      await waitFor(() =>
+        expect(screen.getByRole("alert")).toHaveTextContent("auth.emailNotVerified"),
+      );
+
+      mockLogin.mockRejectedValueOnce(new ApiError(500, ""));
+      fireEvent.submit(form);
+      await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("auth.loginError"));
     });
 
     it("shows generic error on non-API login failure", async () => {

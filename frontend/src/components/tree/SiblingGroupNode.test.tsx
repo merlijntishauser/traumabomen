@@ -62,6 +62,21 @@ describe("SiblingGroupNode", () => {
     expect(screen.getByText("Bob")).toBeInTheDocument();
   });
 
+  it("lists named members that have no birth year", () => {
+    renderNode({
+      group: makeGroup({
+        person_ids: [],
+        members: [
+          { name: "Cleo", birth_year: null },
+          { name: "Dirk", birth_year: null },
+        ],
+      }),
+    });
+    expect(screen.getByText("Cleo")).toBeInTheDocument();
+    expect(screen.getByText("Dirk")).toBeInTheDocument();
+    expect(screen.queryByText(/siblings \(/)).not.toBeInTheDocument();
+  });
+
   it("shows count label when more than 4 named members", () => {
     renderNode({
       group: makeGroup({

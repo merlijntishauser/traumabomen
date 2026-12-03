@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { NodeContextMenu } from "./NodeContextMenu";
+import { NodeContextMenu, NodeContextMenuHost } from "./NodeContextMenu";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (k: string) => k }),
@@ -120,5 +120,88 @@ describe("NodeContextMenu", () => {
     // Anchored well left/up of the cursor rather than overflowing.
     expect(Number.parseFloat(menu.style.left)).toBeLessThan(window.innerWidth - 5);
     expect(Number.parseFloat(menu.style.top)).toBeLessThan(window.innerHeight - 5);
+  });
+
+  it("stays open for a click inside the menu and for keys other than Escape", () => {
+    const onClose = vi.fn();
+    renderMenu({ onClose });
+    fireEvent.mouseDown(screen.getByRole("menu"));
+    fireEvent.keyDown(document, { key: "Enter" });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("re-measures the real menu size when the layout box is available", () => {
+    const width = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
+    const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(100);
+    try {
+      // Near the bottom edge: the 380px estimate flips up, the measured 100px does not.
+      const y = window.innerHeight - 150;
+      const { container } = render(
+        <NodeContextMenu
+          personId="p1"
+          x={10}
+          y={y}
+          onOpenSection={vi.fn()}
+          onOpenDetails={vi.fn()}
+          onAddRelated={vi.fn()}
+          onDelete={vi.fn()}
+          onClose={vi.fn()}
+        />,
+      );
+      const menu = container.querySelector(".node-menu") as HTMLElement;
+      expect(menu.style.top).toBe(`${y}px`);
+      expect(menu.style.left).toBe("10px");
+    } finally {
+      width.mockRestore();
+      height.mockRestore();
+    }
+  });
+});
+
+describe("NodeContextMenuHost", () => {
+  function renderHost(menu: { nodeId: string; x: number; y: number } | null, known = true) {
+    const props = {
+      selectPerson: vi.fn(),
+      openSection: vi.fn(),
+      markCreateNew: vi.fn(),
+      clearPatternPanel: vi.fn(),
+      onAddRelated: vi.fn(),
+      onDelete: vi.fn(),
+      onClose: vi.fn(),
+    };
+    const { container } = render(
+      <NodeContextMenuHost menu={menu} hasPerson={() => known} {...props} />,
+    );
+    return { props, container };
+  }
+
+  it("renders nothing without a menu", () => {
+    const { container } = renderHost(null);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("renders nothing when the person no longer exists", () => {
+    const { container } = renderHost({ nodeId: "gone", x: 0, y: 0 }, false);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("opens a section's new-entry form on the selected person", async () => {
+    const user = userEvent.setup();
+    const { props } = renderHost({ nodeId: "p1", x: 0, y: 0 });
+    await user.click(screen.getByText("nodeMenu.addTrauma"));
+    expect(props.selectPerson).toHaveBeenCalledWith("p1");
+    expect(props.openSection).toHaveBeenCalledWith("trauma_event");
+    expect(props.markCreateNew).toHaveBeenCalledOnce();
+    expect(props.clearPatternPanel).toHaveBeenCalledOnce();
+  });
+
+  it("opens the person details without a section", async () => {
+    const user = userEvent.setup();
+    const { props } = renderHost({ nodeId: "p1", x: 0, y: 0 });
+    await user.click(screen.getByText("nodeMenu.openDetails"));
+    expect(props.selectPerson).toHaveBeenCalledWith("p1");
+    expect(props.openSection).toHaveBeenCalledWith(null);
+    expect(props.markCreateNew).not.toHaveBeenCalled();
+    expect(props.clearPatternPanel).toHaveBeenCalledOnce();
   });
 });

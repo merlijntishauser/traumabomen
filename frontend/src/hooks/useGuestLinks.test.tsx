@@ -155,6 +155,18 @@ describe("useGuestLinks", () => {
     expect(api.republishGuestLink).toHaveBeenCalledWith("tree-1", "l1", "ct");
   });
 
+  it("does not republish a link whose secret could not be read", async () => {
+    api.listGuestLinks.mockResolvedValue([link("l2", "garbage")]);
+    const { result } = await setup();
+    let outcome: unknown;
+    await act(async () => {
+      outcome = await result.current.republish(result.current.links[0]);
+    });
+    expect(outcome).toEqual({ error: "guestLinks.errorGeneric" });
+    expect(mockPublish).not.toHaveBeenCalled();
+    expect(api.republishGuestLink).not.toHaveBeenCalled();
+  });
+
   it("refuses to publish without the tree key", async () => {
     mockTreeKeys = new Map();
     const { result } = await setup();

@@ -277,6 +277,12 @@ describe("parseLinkSecret", () => {
     );
     await expect(deriveLinkId("not a secret")).rejects.toThrow(GuestLinkFormatError);
   });
+
+  it("refuses well formed base64url that decodes to the wrong number of bytes", async () => {
+    // 40 characters are a clean 30 bytes; 44 characters are a clean 33.
+    await expect(deriveLinkId("A".repeat(40))).rejects.toThrow(GuestLinkFormatError);
+    await expect(deriveLinkId("A".repeat(44))).rejects.toThrow(GuestLinkFormatError);
+  });
 });
 
 describe("generatePassphrase", () => {

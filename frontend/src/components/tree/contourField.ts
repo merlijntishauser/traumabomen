@@ -136,7 +136,8 @@ function segmentsForCell(idx: number, centreAbove: boolean): [Edge, Edge][] {
           ["bottom", "right"],
         ];
   }
-  return EDGE_TABLE[idx] ?? [];
+  // Every index except 0 and 15 (skipped by the caller) and the saddles above is tabled.
+  return EDGE_TABLE[idx];
 }
 
 /** Emit the level-set segments crossing one grid cell. */
@@ -197,7 +198,8 @@ function extendChain(
 ): void {
   for (;;) {
     const tip = fromTail ? line[line.length - 1] : line[0];
-    const candidates = byEnd.get(key(tip)) ?? [];
+    // Every segment end was indexed in chainSegments, so the tip is always present.
+    const candidates = byEnd.get(key(tip)) as number[];
     let next = -1;
     for (const c of candidates) {
       if (!used[c]) {

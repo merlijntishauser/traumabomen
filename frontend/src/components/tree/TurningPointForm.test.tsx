@@ -165,6 +165,21 @@ describe("TurningPointForm", () => {
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ title: "New title" }), ["p1"]);
   });
 
+  it("saves null significance for a stored significance of zero", async () => {
+    const user = userEvent.setup();
+    const { onSave } = renderForm(makeTurningPoint({ significance: 0 }));
+
+    const titleInput = screen.getByRole("textbox", { name: "turningPoint.titleField" });
+    await user.clear(titleInput);
+    await user.type(titleInput, "New title");
+    fireEvent.blur(titleInput);
+
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "New title", significance: null }),
+      ["p1"],
+    );
+  });
+
   it("does not save on blur without a change when editing", () => {
     const { onSave } = renderForm(makeTurningPoint());
 

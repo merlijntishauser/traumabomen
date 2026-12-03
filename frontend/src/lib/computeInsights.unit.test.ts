@@ -487,3 +487,48 @@ describe("computeInsights", () => {
     });
   });
 });
+
+describe("computeInsights with incomplete data", () => {
+  function messyInput(): InsightInput {
+    const input = emptyInput();
+    input.persons.set("p1", makePerson("p1", { birth_year: 1950 }));
+    input.persons.set("p2", makePerson("p2", { birth_year: null }));
+    input.events.set("e1", makeEvent("e1", ["p1"], "loss", "1982"));
+    input.events.set("e2", makeEvent("e2", ["p1"], "loss", "1985"));
+    input.events.set("e3", makeEvent("e3", ["p1"], "loss", "1988"));
+    // Not a year: ignored by every year based insight.
+    input.events.set("e4", makeEvent("e4", ["p1"], "loss", "long ago"));
+    // Person is not in the tree, so there is no birth year to measure from.
+    input.events.set("e5", makeEvent("e5", ["ghost"], "loss", "1990"));
+    // Person has no birth year.
+    input.events.set("e6", makeEvent("e6", ["p2"], "loss", "1990"));
+    // Before the person was born: not a usable age.
+    input.events.set("e7", makeEvent("e7", ["p1"], "loss", "1940"));
+    input.generations.set("p1", 0);
+    input.generations.set("p2", 1);
+    return input;
+  }
+
+  it("builds age clustering only from events with a known, non-negative age", () => {
+    const insight = computeInsights(messyInput()).find(
+      (i) => i.titleKey === "insights.ageClustering",
+    );
+    expect(insight?.detailValues).toEqual({ count: 3 });
+    expect(insight?.titleValues).toEqual({ category: "trauma.category.loss", low: 33, high: 37 });
+  });
+
+  it("counts only events with a parseable year in the dense window", () => {
+    const insight = computeInsights(messyInput()).find(
+      (i) => i.titleKey === "insights.denseYearWindow",
+    );
+    expect(insight?.detailValues).toEqual({ count: 5, total: 6 });
+    expect(insight?.titleValues).toMatchObject({ startYear: 1982, endYear: 2002 });
+  });
+
+  it("counts generations only for people who have one", () => {
+    const insight = computeInsights(messyInput()).find(
+      (i) => i.titleKey === "insights.categoryAcrossGenerations",
+    );
+    expect(insight?.titleValues).toEqual({ category: "trauma.category.loss", count: 2 });
+  });
+});

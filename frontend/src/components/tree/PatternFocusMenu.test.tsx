@@ -165,4 +165,44 @@ describe("PatternFocusMenu", () => {
     openMenu();
     expect(screen.queryByText("pattern.newPattern")).not.toBeInTheDocument();
   });
+
+  it("closes on a mousedown outside the menu but stays open for one inside", () => {
+    render(
+      <div>
+        <button type="button">outside</button>
+        <PatternFocusMenu patterns={patterns} focusedPatternId={null} onFocus={vi.fn()} />
+      </div>,
+    );
+    openMenu();
+    fireEvent.mouseDown(screen.getByText("Addiction"));
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    fireEvent.mouseDown(screen.getByText("outside"));
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("closes on Escape but ignores other keys", () => {
+    render(<PatternFocusMenu patterns={patterns} focusedPatternId={null} onFocus={vi.fn()} />);
+    openMenu();
+    fireEvent.keyDown(document, { key: "Enter" });
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("reflects the open state on the labeled trigger", () => {
+    render(
+      <PatternFocusMenu
+        patterns={patterns}
+        focusedPatternId={null}
+        onFocus={vi.fn()}
+        label="Patterns"
+      />,
+    );
+    const trigger = screen.getByRole("button", { name: "pattern.focus.menu" });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(trigger);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
 });

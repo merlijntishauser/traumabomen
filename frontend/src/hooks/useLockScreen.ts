@@ -162,8 +162,9 @@ export function useLockScreen({
         document.removeEventListener(event, onActivity);
       }
       clearTimeout(debounceTimer);
-      if (blurTimerRef.current) clearTimeout(blurTimerRef.current);
-      if (fullTimerRef.current) clearTimeout(fullTimerRef.current);
+      // Always set by resetTimers() above, which runs before this cleanup can.
+      clearTimeout(blurTimerRef.current);
+      clearTimeout(fullTimerRef.current);
     };
   }, [enabled, lockLevel, blurTimeoutMs, fullTimeoutMs, lock, triggerFullLock]);
 

@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { EncryptionContext, type SharingStatus } from "../../contexts/EncryptionContext";
 import { useTreeAccess } from "../../hooks/useTreeAccess";
 import type { SharedTreeInfo } from "../../lib/sharingLoader";
@@ -11,7 +11,10 @@ vi.mock("react-i18next", () => ({
 }));
 
 const TREE_ID = vi.hoisted(() => "03f28958-029f-4663-82e3-4de766986d28");
-vi.mock("../../hooks/useTreeId", () => ({ useTreeId: () => TREE_ID }));
+const routeTree = vi.hoisted(() => ({ id: null as string | null, useRoute: false }));
+vi.mock("../../hooks/useTreeId", () => ({
+  useTreeId: () => (routeTree.useRoute ? routeTree.id : TREE_ID),
+}));
 
 type ContextValue = NonNullable<React.ContextType<typeof EncryptionContext>>;
 
@@ -50,6 +53,18 @@ function ui(value: ContextValue) {
 }
 
 describe("TreeAccessGate", () => {
+  afterEach(() => {
+    routeTree.useRoute = false;
+  });
+
+  it("treats a route without a tree id as an unavailable tree", () => {
+    routeTree.useRoute = true;
+    routeTree.id = null;
+    render(ui(context("loaded", { own: true, shared: true })));
+    expect(screen.getByText("tree.unavailable")).toBeInTheDocument();
+    expect(screen.queryByTestId("view")).not.toBeInTheDocument();
+  });
+
   it("shows only loading on a deep link before sharing has loaded", () => {
     render(ui(context("loading")));
     expect(screen.getByText("common.loading")).toBeInTheDocument();

@@ -25,7 +25,7 @@ function GrowthChart({ points }: { points: GrowthPoint[] }) {
 
     const y = d3
       .scaleLinear()
-      .domain([0, d3.max(data, (d) => d.total) ?? 1])
+      .domain([0, d3.max(data, (d) => d.total) as number])
       .nice()
       .range([height - margin.bottom, margin.top]);
 

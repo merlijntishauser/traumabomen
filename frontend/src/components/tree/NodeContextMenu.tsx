@@ -244,9 +244,7 @@ export function NodeContextMenuHost({
 /** Flip the menu up/left when it would overflow the viewport. */
 function flip(x: number, y: number, w: number, h: number): { left: number; top: number } {
   const margin = 8;
-  const vw = typeof window !== "undefined" ? window.innerWidth : 1280;
-  const vh = typeof window !== "undefined" ? window.innerHeight : 800;
-  const left = x + w + margin > vw ? Math.max(margin, x - w) : x;
-  const top = y + h + margin > vh ? Math.max(margin, y - h) : y;
+  const left = x + w + margin > window.innerWidth ? Math.max(margin, x - w) : x;
+  const top = y + h + margin > window.innerHeight ? Math.max(margin, y - h) : y;
   return { left, top };
 }

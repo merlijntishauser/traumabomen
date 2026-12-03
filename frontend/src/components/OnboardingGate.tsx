@@ -20,8 +20,9 @@ export function OnboardingGate({ onAcknowledged, onStartDemo, onLogout }: Props)
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
+    // The dialog is always rendered, so the ref is set once effects run.
+    const dialog = dialogRef.current as HTMLDialogElement;
+    if (!dialog.open) dialog.showModal();
     // showModal focuses the first focusable element (a link halfway down).
     // Start at the title so the gate is read from the top.
     titleRef.current?.focus();

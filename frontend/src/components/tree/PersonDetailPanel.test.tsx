@@ -259,6 +259,34 @@ describe("PersonDetailPanel", () => {
       expect(screen.getByText(/personPage\.glance\.parentOf\b/)).toBeInTheDocument();
     });
 
+    it("separates the phrases of different kinds of relatives", () => {
+      const props = defaultProps();
+      props.allPersons = new Map([
+        ["p1", makePerson()],
+        ["p2", makePerson({ id: "p2", name: "Margriet" })],
+        ["k1", makePerson({ id: "k1", name: "Pieter" })],
+      ]);
+      props.relationships = [
+        makeRelationship({
+          id: "r1",
+          type: RelationshipType.BiologicalParent,
+          source_person_id: "p2",
+          target_person_id: "p1",
+        }),
+        makeRelationship({
+          id: "r2",
+          type: RelationshipType.BiologicalParent,
+          source_person_id: "p1",
+          target_person_id: "k1",
+        }),
+      ];
+      render(<PersonDetailPanel {...props} />);
+      const glance = document.querySelector(".person-page__glance");
+      expect(glance?.textContent).toMatch(
+        /personPage\.glance\.childOf_female\s+Margriet\.\s+personPage\.glance\.parentOf_female\s+Pieter\./,
+      );
+    });
+
     it("lists several people in one phrase", () => {
       const props = defaultProps();
       props.allPersons = new Map([
@@ -699,11 +727,59 @@ describe("PersonDetailPanel", () => {
       expect(details.open).toBe(false);
     });
 
+    it("keeps the open section when another one reports closing", () => {
+      render(<PersonDetailPanel {...defaultProps()} />);
+      const details = fold("personPage.details");
+      const relationships = fold("relationship.tab");
+      details.open = true;
+      fireEvent(details, new Event("toggle"));
+      relationships.open = true;
+      fireEvent(relationships, new Event("toggle"));
+      // A browser also reports the section that was open before closing.
+      details.open = false;
+      fireEvent(details, new Event("toggle"));
+      expect(relationships.open).toBe(true);
+      expect(details.open).toBe(false);
+    });
+
+    it("keeps an open section when a request names none", () => {
+      const props = defaultProps();
+      const { rerender } = render(<PersonDetailPanel {...props} initialSection="person" />);
+      rerender(<PersonDetailPanel {...props} initialSection="life_event" />);
+      expect(fold("personPage.details").open).toBe(true);
+    });
+
     it("holds the person form and the relationship list", () => {
       const props = defaultProps();
       render(<PersonDetailPanel {...props} />);
       expect(within(fold("personPage.details")).getByDisplayValue("Alice")).toBeInTheDocument();
       expect(within(fold("relationship.tab")).getByText("relationship.none")).toBeInTheDocument();
+    });
+  });
+
+  describe("editing tools", () => {
+    function renderWith(readOnly: boolean) {
+      const props = defaultProps();
+      render(
+        <PersonDetailPanel
+          {...props}
+          readOnly={readOnly}
+          onCreateSiblingGroup={vi.fn()}
+          initialSection="relationships"
+        />,
+      );
+    }
+
+    it("offers a sibling group and deleting the person on an own tree", () => {
+      renderWith(false);
+      expect(screen.getByRole("button", { name: "siblingGroup.add" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "person.delete" })).toBeInTheDocument();
+    });
+
+    it("offers neither on a tree shared read-only", () => {
+      renderWith(true);
+      expect(screen.queryByRole("button", { name: "siblingGroup.add" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "person.delete" })).not.toBeInTheDocument();
     });
   });
 

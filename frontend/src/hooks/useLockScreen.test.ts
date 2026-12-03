@@ -233,9 +233,109 @@ describe("useLockScreen", () => {
     expect(result.current.lockLevel).toBe("blur");
   });
 
+  it("ignores activity that follows the previous activity within the debounce window", () => {
+    const onFullLock = vi.fn();
+    const { result } = renderHook(() =>
+      useLockScreen({
+        enabled: true,
+        onFullLock,
+        blurTimeoutMs: 5000,
+        fullTimeoutMs: 20000,
+      }),
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    // Within 1s of mount: must not reschedule the inactivity timers.
+    act(() => {
+      document.dispatchEvent(new Event("mousemove"));
+    });
+    act(() => {
+      vi.advanceTimersByTime(4600);
+    });
+
+    expect(result.current.lockLevel).toBe("blur");
+  });
+
+  it("keeps the lock state when it is enabled again", () => {
+    const onFullLock = vi.fn();
+    let enabled = false;
+    const { result, rerender } = renderHook(() => useLockScreen({ enabled, onFullLock }));
+
+    act(() => {
+      result.current.lock();
+    });
+    enabled = true;
+    rerender();
+
+    expect(result.current.lockLevel).toBe("blur");
+  });
+
   // -------------------------------------------------------------------------
   // Tab visibility
   // -------------------------------------------------------------------------
+
+  it("locks on return when the tab was hidden past the blur timeout but no timer ran", () => {
+    const onFullLock = vi.fn();
+    const { result } = renderHook(() =>
+      useLockScreen({ enabled: true, onFullLock, blurTimeoutMs: 2000, fullTimeoutMs: 10000 }),
+    );
+
+    act(() => {
+      Object.defineProperty(document, "hidden", { value: true, configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    // A throttled background tab: the clock moves but no timers fire.
+    vi.setSystemTime(Date.now() + 3000);
+    act(() => {
+      Object.defineProperty(document, "hidden", { value: false, configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+
+    expect(result.current.lockLevel).toBe("blur");
+    expect(onFullLock).not.toHaveBeenCalled();
+  });
+
+  it("does nothing when the tab becomes visible without having been hidden", () => {
+    const onFullLock = vi.fn();
+    const { result } = renderHook(() =>
+      useLockScreen({ enabled: true, onFullLock, blurTimeoutMs: 2000, fullTimeoutMs: 5000 }),
+    );
+
+    act(() => {
+      Object.defineProperty(document, "hidden", { value: false, configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+
+    expect(result.current.lockLevel).toBe("none");
+    expect(onFullLock).not.toHaveBeenCalled();
+  });
+
+  it("does not downgrade or repeat a lock when the tab returns after the blur timeout", () => {
+    const onFullLock = vi.fn();
+    const { result } = renderHook(() =>
+      useLockScreen({ enabled: true, onFullLock, blurTimeoutMs: 2000, fullTimeoutMs: 10000 }),
+    );
+
+    act(() => {
+      result.current.lock();
+    });
+    act(() => {
+      Object.defineProperty(document, "hidden", { value: true, configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    act(() => {
+      Object.defineProperty(document, "hidden", { value: false, configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+
+    expect(result.current.lockLevel).toBe("blur");
+    expect(onFullLock).not.toHaveBeenCalled();
+  });
 
   it("triggers blur lock when tab hidden longer than blur timeout", () => {
     const onFullLock = vi.fn();

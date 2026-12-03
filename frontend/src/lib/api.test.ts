@@ -492,6 +492,34 @@ describe("token refresh", () => {
     expect(getRefreshToken()).toBeNull();
   });
 
+  it("does not try to refresh when there is no refresh token", async () => {
+    mockFetch.mockResolvedValueOnce(mockResponse({ detail: "Unauthorized" }, 401));
+
+    await expect(getTrees()).rejects.toMatchObject({ status: 401 });
+    expect(mockFetch).toHaveBeenCalledOnce();
+  });
+
+  it("shares one refresh between requests that expire together", async () => {
+    setTokens("expired-tok", "valid-refresh");
+    const trees = [{ id: "t1", encrypted_data: "x", created_at: "now", updated_at: "now" }];
+    let refreshCalls = 0;
+    mockFetch.mockImplementation(async (url: string, init: { headers: Record<string, string> }) => {
+      if (url === "/api/auth/refresh") {
+        refreshCalls += 1;
+        return mockResponse({ access_token: "new-tok", refresh_token: "new-refresh" });
+      }
+      return init.headers.Authorization === "Bearer new-tok"
+        ? mockResponse(trees)
+        : mockResponse({ detail: "Unauthorized" }, 401);
+    });
+
+    const [a, b] = await Promise.all([getTrees(), getTrees()]);
+
+    expect(a).toEqual(trees);
+    expect(b).toEqual(trees);
+    expect(refreshCalls).toBe(1);
+  });
+
   it("does not retry on non-401 errors", async () => {
     setTokens("tok", "ref");
 

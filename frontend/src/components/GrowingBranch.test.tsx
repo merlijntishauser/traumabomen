@@ -134,6 +134,115 @@ describe("GrowingBranch", () => {
     expect(raf).not.toHaveBeenCalled();
   });
 
+  it("keeps every leaf hidden while the gutter has no height to read", () => {
+    vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: false }));
+    stubLayout(1200);
+    // The gutter's client height is tall (leaves are built) but its rect has collapsed.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ ...RECT, height: 0 });
+    let frameCb: FrameRequestCallback | null = null;
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+      frameCb = cb;
+      return 1;
+    });
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    vi.stubGlobal("ResizeObserver", NoopObserver);
+
+    const { container } = renderInLanding();
+    document.querySelector(".landing")?.dispatchEvent(new Event("scroll"));
+    frameCb?.(0);
+
+    const nodes = container.querySelectorAll<SVGGElement>(".growing-branch__node");
+    expect(nodes.length).toBeGreaterThan(0);
+    for (const n of nodes) expect(n.style.opacity).toBe("0");
+  });
+
+  it("queues only one frame for a burst of scroll events", () => {
+    vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: false }));
+    stubLayout(1200);
+    const raf = vi.fn().mockReturnValue(7);
+    vi.stubGlobal("requestAnimationFrame", raf);
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    vi.stubGlobal("ResizeObserver", NoopObserver);
+
+    renderInLanding();
+    const landing = document.querySelector(".landing");
+    landing?.dispatchEvent(new Event("scroll"));
+    landing?.dispatchEvent(new Event("scroll"));
+    landing?.dispatchEvent(new Event("scroll"));
+
+    expect(raf).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps every node revealed after a resize under prefers-reduced-motion", () => {
+    vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: true }));
+    stubLayout(1200);
+    vi.stubGlobal("requestAnimationFrame", vi.fn());
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    let roCb: (() => void) | null = null;
+    class RO {
+      constructor(cb: () => void) {
+        roCb = cb;
+      }
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    }
+    vi.stubGlobal("ResizeObserver", RO);
+
+    const { container } = renderInLanding();
+    roCb?.();
+
+    // A scroll-driven update would hide the nodes below the reading edge again.
+    const nodes = container.querySelectorAll<SVGGElement>(".growing-branch__node");
+    expect(nodes.length).toBeGreaterThan(0);
+    for (const n of nodes) expect(n.style.opacity).toBe("1");
+  });
+
+  it("cancels a queued frame on unmount", () => {
+    vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: false }));
+    stubLayout(1200);
+    vi.stubGlobal("requestAnimationFrame", () => 42);
+    const cancel = vi.fn();
+    vi.stubGlobal("cancelAnimationFrame", cancel);
+    vi.stubGlobal("ResizeObserver", NoopObserver);
+
+    const { unmount } = renderInLanding();
+    document.querySelector(".landing")?.dispatchEvent(new Event("scroll"));
+    unmount();
+
+    expect(cancel).toHaveBeenCalledWith(42);
+  });
+
+  it("does not cancel anything on unmount when no frame is queued", () => {
+    vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: false }));
+    stubLayout(1200);
+    vi.stubGlobal("requestAnimationFrame", () => 42);
+    const cancel = vi.fn();
+    vi.stubGlobal("cancelAnimationFrame", cancel);
+    vi.stubGlobal("ResizeObserver", NoopObserver);
+
+    const { unmount } = renderInLanding();
+    unmount();
+
+    expect(cancel).not.toHaveBeenCalled();
+  });
+
+  it("works without ResizeObserver or matchMedia support", () => {
+    vi.stubGlobal("matchMedia", undefined);
+    stubLayout(1200);
+    vi.stubGlobal("requestAnimationFrame", () => 1);
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    vi.stubGlobal("ResizeObserver", undefined);
+
+    const { container, unmount } = renderInLanding();
+
+    expect(container.querySelectorAll(".growing-branch__leaf").length).toBeGreaterThan(0);
+    // Motion is not reduced, so nodes start hidden until scrolled into view.
+    const first = container.querySelector<SVGGElement>(".growing-branch__node");
+    expect(first).toBeTruthy();
+    expect(() => unmount()).not.toThrow();
+  });
+
   it("does not scatter when the gutter is too short", () => {
     vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: false }));
     stubLayout(200); // below the 400px minimum height

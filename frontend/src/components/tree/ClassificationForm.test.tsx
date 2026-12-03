@@ -274,4 +274,233 @@ describe("ClassificationForm", () => {
       expect(props.onSave).not.toHaveBeenCalled();
     });
   });
+
+  describe("category search", () => {
+    function optionValues() {
+      return screen.getAllByRole("option").map((o) => (o as HTMLOptionElement).value);
+    }
+
+    it("narrows the list to categories whose label matches", async () => {
+      const user = userEvent.setup();
+      render(<ClassificationForm {...defaultProps()} />);
+
+      await user.type(
+        screen.getByRole("textbox", { name: "classification.searchPlaceholder" }),
+        "dsm.anxiety",
+      );
+
+      const values = optionValues();
+      expect(values).toContain("anxiety");
+      expect(values).toContain("anxiety::panic_disorder");
+      expect(values).not.toContain("neurodevelopmental");
+    });
+
+    it("keeps a whole category when its code matches", async () => {
+      const user = userEvent.setup();
+      render(<ClassificationForm {...defaultProps()} />);
+
+      await user.type(
+        screen.getByRole("textbox", { name: "classification.searchPlaceholder" }),
+        "f40-f41",
+      );
+
+      const values = optionValues();
+      expect(values).toContain("anxiety");
+      expect(values).toContain("anxiety::social_anxiety");
+      expect(values).not.toContain("depressive");
+    });
+
+    it("shows only the matching subcategories when a subcategory label matches", async () => {
+      const user = userEvent.setup();
+      render(<ClassificationForm {...defaultProps()} />);
+
+      await user.type(
+        screen.getByRole("textbox", { name: "classification.searchPlaceholder" }),
+        "sub.adhd",
+      );
+
+      expect(optionValues()).toEqual(["neurodevelopmental", "neurodevelopmental::adhd"]);
+    });
+
+    it("matches a subcategory by its code", async () => {
+      const user = userEvent.setup();
+      render(<ClassificationForm {...defaultProps()} />);
+
+      await user.type(
+        screen.getByRole("textbox", { name: "classification.searchPlaceholder" }),
+        "f90",
+      );
+
+      expect(optionValues()).toEqual(["neurodevelopmental", "neurodevelopmental::adhd"]);
+    });
+
+    it("lists no categories when nothing matches", async () => {
+      const user = userEvent.setup();
+      render(<ClassificationForm {...defaultProps()} />);
+
+      await user.type(
+        screen.getByRole("textbox", { name: "classification.searchPlaceholder" }),
+        "zzzz",
+      );
+
+      expect(screen.queryAllByRole("option")).toHaveLength(0);
+    });
+
+    it("commits a chosen subcategory and clears the search", async () => {
+      const user = userEvent.setup();
+      const props = defaultProps(makeClassification());
+      render(<ClassificationForm {...props} />);
+      const search = screen.getByRole("textbox", { name: "classification.searchPlaceholder" });
+
+      await user.type(search, "adhd");
+      await user.selectOptions(
+        screen.getByRole("combobox", { name: "classification.category" }),
+        "neurodevelopmental::adhd",
+      );
+
+      expect(search).toHaveValue("");
+      expect(props.onSave).toHaveBeenCalledOnce();
+      expect(props.onSave.mock.calls[0][0]).toMatchObject({
+        dsm_category: "neurodevelopmental",
+        dsm_subcategory: "adhd",
+      });
+    });
+
+    it("clears the subcategory when a plain category is chosen", async () => {
+      const user = userEvent.setup();
+      const props = defaultProps(
+        makeClassification({ dsm_category: "neurodevelopmental", dsm_subcategory: "adhd" }),
+      );
+      render(<ClassificationForm {...props} />);
+
+      await user.selectOptions(
+        screen.getByRole("combobox", { name: "classification.category" }),
+        "depressive",
+      );
+
+      expect(props.onSave.mock.calls[0][0]).toMatchObject({
+        dsm_category: "depressive",
+        dsm_subcategory: null,
+      });
+    });
+  });
+
+  describe("period year editing", () => {
+    it("commits a cleared end year as open ended", () => {
+      const props = defaultProps(
+        makeClassification({ periods: [{ start_year: 2010, end_year: 2015 }] }),
+      );
+      render(<ClassificationForm {...props} />);
+
+      const endInput = screen.getByDisplayValue("2015");
+      fireEvent.change(endInput, { target: { value: "" } });
+      fireEvent.blur(endInput);
+
+      expect(props.onSave.mock.calls[0][0].periods).toEqual([{ start_year: 2010, end_year: null }]);
+    });
+
+    it("commits a typed end year on an open ended period", () => {
+      const props = defaultProps(
+        makeClassification({ periods: [{ start_year: 2010, end_year: null }] }),
+      );
+      render(<ClassificationForm {...props} />);
+
+      const endInput = screen.getByRole("textbox", { name: "common.endYear" });
+      expect(endInput).toHaveValue("");
+      fireEvent.change(endInput, { target: { value: "2020" } });
+      fireEvent.blur(endInput);
+
+      expect(props.onSave.mock.calls[0][0].periods).toEqual([{ start_year: 2010, end_year: 2020 }]);
+    });
+
+    it("shows an empty field and stores zero when the start year is cleared", () => {
+      const props = defaultProps(
+        makeClassification({ periods: [{ start_year: 2010, end_year: null }] }),
+      );
+      render(<ClassificationForm {...props} />);
+
+      const startInput = screen.getByRole("textbox", { name: "common.startYear" });
+      fireEvent.change(startInput, { target: { value: "" } });
+
+      expect(startInput).toHaveValue("");
+      fireEvent.blur(startInput);
+      expect(props.onSave.mock.calls[0][0].periods[0].start_year).toBe(0);
+    });
+
+    it("only changes the start year of the period being edited", () => {
+      const props = defaultProps(
+        makeClassification({
+          periods: [
+            { start_year: 2000, end_year: 2001 },
+            { start_year: 2010, end_year: 2011 },
+          ],
+        }),
+      );
+      render(<ClassificationForm {...props} />);
+
+      const startInput = screen.getByDisplayValue("2010");
+      fireEvent.change(startInput, { target: { value: "2009" } });
+      fireEvent.blur(startInput);
+
+      expect(props.onSave.mock.calls[0][0].periods).toEqual([
+        { start_year: 2000, end_year: 2001 },
+        { start_year: 2009, end_year: 2011 },
+      ]);
+    });
+
+    it("only changes the period being edited", () => {
+      const props = defaultProps(
+        makeClassification({
+          periods: [
+            { start_year: 2000, end_year: 2001 },
+            { start_year: 2010, end_year: 2011 },
+          ],
+        }),
+      );
+      render(<ClassificationForm {...props} />);
+
+      const endInput = screen.getByDisplayValue("2011");
+      fireEvent.change(endInput, { target: { value: "2012" } });
+      fireEvent.blur(endInput);
+
+      expect(props.onSave.mock.calls[0][0].periods).toEqual([
+        { start_year: 2000, end_year: 2001 },
+        { start_year: 2010, end_year: 2012 },
+      ]);
+    });
+  });
+
+  describe("linked people", () => {
+    it("commits the new person list when another person is linked", async () => {
+      const user = userEvent.setup();
+      const props = defaultProps(makeClassification());
+      props.allPersons = new Map([
+        ["p1", makePerson()],
+        ["p2", makePerson({ id: "p2", name: "Bob" })],
+      ]);
+      render(<ClassificationForm {...props} />);
+
+      await user.click(screen.getByText("pattern.linkEntity"));
+      await user.click(screen.getByRole("checkbox", { name: "Bob" }));
+
+      expect(props.onSave.mock.calls[0][1]).toEqual(["p1", "p2"]);
+    });
+
+    it("does not add a classification that has no linked person", async () => {
+      const user = userEvent.setup();
+      const props = { ...defaultProps(), initialPersonIds: [] as string[] };
+      render(<ClassificationForm {...props} />);
+
+      await user.click(screen.getByText("common.add"));
+
+      expect(props.onSave).not.toHaveBeenCalled();
+    });
+  });
+
+  it("offers no delete button for an existing classification without onDelete", () => {
+    const props = { ...defaultProps(makeClassification()), onDelete: undefined };
+    render(<ClassificationForm {...props} />);
+
+    expect(screen.queryByText("common.delete")).not.toBeInTheDocument();
+  });
 });

@@ -669,4 +669,75 @@ describe("PatternPanel", () => {
     fireEvent.click(screen.getByText("common.cancel"));
     expect(screen.queryByTestId("pattern-name-input")).not.toBeInTheDocument();
   });
+
+  describe("visibility switch", () => {
+    const patterns = new Map<string, DecryptedPattern>([["pat1", mockPattern]]);
+
+    it("marks a hidden pattern as off and labels it hidden", () => {
+      renderPanel({ patterns, visiblePatternIds: new Set() });
+      const toggle = screen.getByRole("switch", { name: "pattern.hidden" });
+      expect(toggle).toHaveAttribute("aria-checked", "false");
+      expect(toggle).toHaveClass("pattern-panel__visibility-btn--hidden");
+      expect(screen.queryByLabelText("pattern.visible")).not.toBeInTheDocument();
+    });
+
+    it("marks a visible pattern as on without the hidden modifier", () => {
+      renderPanel({ patterns, visiblePatternIds: new Set(["pat1"]) });
+      const toggle = screen.getByRole("switch", { name: "pattern.visible" });
+      expect(toggle).toHaveAttribute("aria-checked", "true");
+      expect(toggle).not.toHaveClass("pattern-panel__visibility-btn--hidden");
+    });
+
+    it.each(["Enter", " "])("toggles on the %j key without expanding the row", (key) => {
+      const props = renderPanel({ patterns, visiblePatternIds: new Set(["pat1"]) });
+      fireEvent.keyDown(screen.getByRole("switch"), { key });
+      expect(props.onToggleVisibility).toHaveBeenCalledWith("pat1");
+      expect(screen.queryByTestId("pattern-name-input")).not.toBeInTheDocument();
+    });
+
+    it("ignores other keys", () => {
+      const props = renderPanel({ patterns, visiblePatternIds: new Set(["pat1"]) });
+      fireEvent.keyDown(screen.getByRole("switch"), { key: "a" });
+      expect(props.onToggleVisibility).not.toHaveBeenCalled();
+    });
+  });
+
+  it("keeps Add disabled while a new pattern has no name", () => {
+    const props = renderPanel();
+    fireEvent.click(screen.getByText("pattern.newPattern"));
+    expect(screen.getByText("common.add")).toBeDisabled();
+    fireEvent.change(screen.getByTestId("pattern-name-input"), { target: { value: "   " } });
+    expect(screen.getByText("common.add")).toBeDisabled();
+    fireEvent.click(screen.getByText("common.add"));
+    expect(props.onSave).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByTestId("pattern-name-input"), { target: { value: "Silence" } });
+    expect(screen.getByText("common.add")).toBeEnabled();
+  });
+
+  it("tells you to select entities when the tree has nothing to link", () => {
+    renderPanel({
+      patterns: new Map([["pat1", { ...mockPattern, linked_entities: [] }]]),
+      visiblePatternIds: new Set(["pat1"]),
+      events: new Map(),
+      turningPoints: new Map(),
+    });
+    fireEvent.click(screen.getByText("Test Pattern"));
+    fireEvent.click(screen.getByText("pattern.linkEntity"));
+    expect(screen.getByText("pattern.selectEntities")).toBeInTheDocument();
+  });
+
+  it("disables entities that are already linked in the picker", () => {
+    const props = renderPanel({
+      patterns: new Map([["pat1", mockPattern]]),
+      visiblePatternIds: new Set(["pat1"]),
+    });
+    fireEvent.click(screen.getByText("Test Pattern"));
+    fireEvent.click(screen.getByText("pattern.linkEntity"));
+    const section = document.querySelector(".pattern-panel__link-section") as HTMLElement;
+    const linked = within(section).getByText("Loss").closest("button") as HTMLButtonElement;
+    expect(linked).toBeDisabled();
+    fireEvent.click(linked);
+    expect(props.onSave).not.toHaveBeenCalled();
+    expect(within(section).getByText("Broke the cycle").closest("button")).toBeEnabled();
+  });
 });

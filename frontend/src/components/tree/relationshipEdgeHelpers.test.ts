@@ -241,6 +241,39 @@ describe("computeTooltipContent", () => {
     expect(result.periodLine).toContain("2010");
   });
 
+  it("returns no typeLabel when neither a type nor an inferred type is known", () => {
+    const result = computeTooltipContent(
+      undefined,
+      undefined,
+      undefined,
+      { isPartner: false, isExPartner: false },
+      mockT,
+    );
+    expect(result.typeLabel).toBeUndefined();
+  });
+
+  it("shows an open dash after the start year of an ongoing partnership", () => {
+    const rel: DecryptedRelationship = {
+      id: "r1",
+      type: RelationshipType.Partner,
+      source_person_id: "a",
+      target_person_id: "b",
+      periods: [
+        { start_year: 1990, end_year: 1995, status: "separated" as never },
+        { start_year: 2001, end_year: null, status: "together" as never },
+      ],
+      active_period: null,
+    };
+    const result = computeTooltipContent(
+      rel,
+      RelationshipType.Partner,
+      undefined,
+      { isPartner: true, isExPartner: false },
+      mockT,
+    );
+    expect(result.periodLine).toBe("relationship.status.together 2001 -");
+  });
+
   it("returns no periodLine for non-partner", () => {
     const result = computeTooltipContent(
       undefined,
@@ -290,6 +323,15 @@ describe("buildForkSelector", () => {
     expect(result!.parents).toHaveLength(2);
     expect(result!.children).toHaveLength(1);
     expect(result!.barY).toBeGreaterThan(0);
+  });
+
+  it("returns null when none of the children are in the lookup", () => {
+    const selector = buildForkSelector(["p1", "p2"], ["c1"]);
+    const lookup = new Map([
+      ["p1", { position: { x: 0, y: 0 } }],
+      ["p2", { position: { x: 200, y: 0 } }],
+    ]);
+    expect(selector({ nodeLookup: lookup })).toBeNull();
   });
 
   it("skips missing children gracefully", () => {

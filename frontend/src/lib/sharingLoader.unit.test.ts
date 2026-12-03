@@ -111,6 +111,31 @@ describe("loadSharing", () => {
     expect(mockDecryptFromApi).toHaveBeenCalledWith("enc-priv", masterKey);
   });
 
+  it("does not retry when uploading the key pair fails for another reason", async () => {
+    mockGetKeyPair.mockRejectedValueOnce(await apiError(404));
+    mockPutKeyPair.mockRejectedValueOnce(await apiError(500));
+
+    const result = await loadSharing(masterKey, new Map());
+
+    expect(mockGetKeyPair).toHaveBeenCalledOnce();
+    expect(result.sharedKeys.size).toBe(0);
+    expect(mockGetSharedKeys).not.toHaveBeenCalled();
+    expect(mockCaptureException).toHaveBeenCalledOnce();
+    expect((mockCaptureException.mock.calls[0][0] as Error).message).toBe(
+      "Sharing: loading failed: Error (500)",
+    );
+  });
+
+  it("names the type of a failure that is not an Error", async () => {
+    mockGetKeyPair.mockRejectedValue("boom");
+
+    await loadSharing(masterKey, new Map());
+
+    expect((mockCaptureException.mock.calls[0][0] as Error).message).toBe(
+      "Sharing: loading failed: string",
+    );
+  });
+
   it("reuses an existing key pair", async () => {
     await loadSharing(masterKey, new Map());
 

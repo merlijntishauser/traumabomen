@@ -21,7 +21,9 @@ vi.mock("react-i18next", () => ({
       changeLanguage: mockChangeLanguage,
     },
   }),
-  Trans: ({ i18nKey }: { i18nKey: string }) => <span>{i18nKey}</span>,
+  Trans: ({ i18nKey, values }: { i18nKey: string; values?: { resource?: string } }) => (
+    <span data-resource={values?.resource}>{i18nKey}</span>
+  ),
 }));
 
 vi.mock("../lib/api", () => ({
@@ -163,6 +165,70 @@ describe("AppFooter", () => {
     const privacy = menu.querySelector('a[href="/privacy"]') as HTMLElement;
     fireEvent.click(privacy);
     expect(container.querySelector(".app-footer__menu")).toBeNull();
+  });
+
+  it("closes the menu on a mousedown outside it", () => {
+    const { container } = render(<AppFooter />);
+    fireEvent.click(screen.getByLabelText("safety.footer.menu"));
+    expect(container.querySelector(".app-footer__menu")).toBeTruthy();
+    fireEvent.mouseDown(document.body);
+    expect(container.querySelector(".app-footer__menu")).toBeNull();
+  });
+
+  it("keeps the menu open on a mousedown inside the menu or on the toggle", () => {
+    const { container } = render(<AppFooter />);
+    const toggle = screen.getByLabelText("safety.footer.menu");
+    fireEvent.click(toggle);
+    const menu = container.querySelector(".app-footer__menu") as HTMLElement;
+    fireEvent.mouseDown(menu);
+    expect(container.querySelector(".app-footer__menu")).toBeTruthy();
+    fireEvent.mouseDown(toggle);
+    expect(container.querySelector(".app-footer__menu")).toBeTruthy();
+  });
+
+  it("closes the menu on Escape but not on other keys", () => {
+    const { container } = render(<AppFooter />);
+    fireEvent.click(screen.getByLabelText("safety.footer.menu"));
+    fireEvent.keyDown(document, { key: "Enter" });
+    expect(container.querySelector(".app-footer__menu")).toBeTruthy();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(container.querySelector(".app-footer__menu")).toBeNull();
+  });
+
+  it("offers the language switch in the menu and closes it", () => {
+    const { container } = render(<AppFooter />);
+    fireEvent.click(screen.getByLabelText("safety.footer.menu"));
+    fireEvent.click(screen.getByText("Nederlands"));
+    expect(mockChangeLanguage).toHaveBeenCalledWith("nl");
+    expect(container.querySelector(".app-footer__menu")).toBeNull();
+  });
+
+  it("labels the menu language item English and switches back when the language is nl", () => {
+    mockLanguage = "nl";
+    render(<AppFooter />);
+    fireEvent.click(screen.getByLabelText("safety.footer.menu"));
+    fireEvent.click(screen.getByText("English"));
+    expect(mockChangeLanguage).toHaveBeenCalledWith("en");
+  });
+
+  it("points to the Dutch support resource and genogram page when the language is nl", () => {
+    mockLanguage = "nl";
+    const { container } = render(<AppFooter />);
+    expect(screen.getByText("mentalHealth.footer")).toHaveAttribute(
+      "data-resource",
+      "Wij zijn Mind",
+    );
+    expect(container.querySelector('a[href="/genogram-maken"]')).toBeTruthy();
+  });
+
+  it("falls back to the English resource for an unknown language", () => {
+    mockLanguage = "fr";
+    const { container } = render(<AppFooter />);
+    expect(screen.getByText("mentalHealth.footer")).toHaveAttribute(
+      "data-resource",
+      "Crisis Text Line",
+    );
+    expect(container.querySelector('a[href="/genogram"]')).toBeTruthy();
   });
 
   it("renders a language toggle button", () => {

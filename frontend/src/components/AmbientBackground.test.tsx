@@ -119,6 +119,51 @@ describe("AmbientBackground", () => {
     expect(ctx.fill).toHaveBeenCalled();
   });
 
+  describe("canvas sizing", () => {
+    function mount(opts: { dpr?: number; resizeObserver?: unknown; noParent?: boolean }) {
+      vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: false }));
+      vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+        fakeCtx() as unknown as CanvasRenderingContext2D,
+      );
+      vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(800);
+      vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(600);
+      vi.stubGlobal("requestAnimationFrame", vi.fn().mockReturnValue(1));
+      vi.stubGlobal("cancelAnimationFrame", vi.fn());
+      vi.stubGlobal("ResizeObserver", opts.resizeObserver);
+      if (opts.dpr !== undefined) vi.stubGlobal("devicePixelRatio", opts.dpr);
+      if (opts.noParent) {
+        vi.spyOn(HTMLCanvasElement.prototype, "parentElement", "get").mockReturnValue(null);
+      }
+      const view = render(<AmbientBackground />);
+      return { view, canvas: view.container.querySelector("canvas") as HTMLCanvasElement };
+    }
+
+    it("caps the pixel ratio at 2", () => {
+      const { canvas } = mount({ dpr: 3, resizeObserver: StubResizeObserver });
+      expect(canvas.width).toBe(1600);
+      expect(canvas.height).toBe(1200);
+    });
+
+    it("falls back to a ratio of 1 when the device reports none", () => {
+      const { canvas } = mount({ dpr: 0, resizeObserver: StubResizeObserver });
+      expect(canvas.width).toBe(800);
+      expect(canvas.height).toBe(600);
+    });
+
+    it("sizes to the window when the canvas has no parent", () => {
+      vi.stubGlobal("innerWidth", 500);
+      vi.stubGlobal("innerHeight", 400);
+      const { canvas } = mount({ dpr: 1, resizeObserver: StubResizeObserver, noParent: true });
+      expect(canvas.width).toBe(500);
+      expect(canvas.height).toBe(400);
+    });
+
+    it("mounts and unmounts without ResizeObserver support", () => {
+      const { view } = mount({ dpr: 1, resizeObserver: undefined });
+      expect(() => view.unmount()).not.toThrow();
+    });
+  });
+
   it("pauses on tab hide and resumes when visible", () => {
     vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: false }));
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(

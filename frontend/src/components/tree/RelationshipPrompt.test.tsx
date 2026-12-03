@@ -63,4 +63,107 @@ describe("RelationshipPrompt", () => {
     // Should now show relationship type buttons and swap
     expect(screen.getByText("relationship.swap")).toBeInTheDocument();
   });
+
+  describe("pickType step", () => {
+    function toPickType(person: DecryptedPerson, other: DecryptedPerson, label: string) {
+      const onCreateRelationship = vi.fn();
+      render(
+        <RelationshipPrompt
+          person={person}
+          allPersons={
+            new Map([
+              [person.id, person],
+              [other.id, other],
+            ])
+          }
+          onCreateRelationship={onCreateRelationship}
+          onDismiss={vi.fn()}
+        />,
+      );
+      fireEvent.click(screen.getByText("common.yes"));
+      fireEvent.click(screen.getByText(label));
+      return onCreateRelationship;
+    }
+
+    it("makes the older person the source when the new person is older", () => {
+      const onCreate = toPickType(
+        makePerson({ id: "p1", name: "Alice", birth_year: 1960 }),
+        makePerson({ id: "p2", name: "Bob", birth_year: 1990 }),
+        "Bob (1990)",
+      );
+      expect(screen.getByText(/Alice\s*→\s*Bob/)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByText("relationship.type.partner"));
+      expect(onCreate).toHaveBeenCalledWith("p1", "p2", "partner");
+    });
+
+    it("makes the other person the source when the new person is younger", () => {
+      const onCreate = toPickType(
+        makePerson({ id: "p1", name: "Alice", birth_year: 1990 }),
+        makePerson({ id: "p2", name: "Bob", birth_year: 1960 }),
+        "Bob (1960)",
+      );
+      expect(screen.getByText(/Bob\s*→\s*Alice/)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByText("relationship.type.partner"));
+      expect(onCreate).toHaveBeenCalledWith("p2", "p1", "partner");
+    });
+
+    it("defaults the new person as source when a birth year is unknown", () => {
+      const onCreate = toPickType(
+        makePerson({ id: "p1", name: "Alice", birth_year: null }),
+        makePerson({ id: "p2", name: "Bob", birth_year: null }),
+        "Bob",
+      );
+      expect(screen.getByText(/Alice\s*→\s*Bob/)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByText("relationship.type.friend"));
+      expect(onCreate).toHaveBeenCalledWith("p1", "p2", "friend");
+    });
+
+    it("swaps the direction and toggles back", () => {
+      const onCreate = toPickType(
+        makePerson({ id: "p1", name: "Alice", birth_year: 1960 }),
+        makePerson({ id: "p2", name: "Bob", birth_year: 1990 }),
+        "Bob (1990)",
+      );
+
+      fireEvent.click(screen.getByText("relationship.swap"));
+      expect(screen.getByText(/Bob\s*→\s*Alice/)).toBeInTheDocument();
+      fireEvent.click(screen.getByText("relationship.type.partner"));
+      expect(onCreate).toHaveBeenLastCalledWith("p2", "p1", "partner");
+
+      fireEvent.click(screen.getByText("relationship.swap"));
+      expect(screen.getByText(/Alice\s*→\s*Bob/)).toBeInTheDocument();
+    });
+  });
+
+  it("dismisses from the ask step", () => {
+    const onDismiss = vi.fn();
+    render(<RelationshipPrompt {...defaultProps} onDismiss={onDismiss} />);
+
+    fireEvent.click(screen.getByText("common.no"));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("dismisses from the pick person and pick type steps", () => {
+    const onDismiss = vi.fn();
+    render(<RelationshipPrompt {...defaultProps} onDismiss={onDismiss} />);
+
+    fireEvent.click(screen.getByText("common.yes"));
+    fireEvent.click(screen.getByText("common.cancel"));
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("lists a person without a birth year by name alone", () => {
+    const people = new Map<string, DecryptedPerson>([
+      ["p1", person],
+      ["p3", makePerson({ id: "p3", name: "Carol", birth_year: null })],
+    ]);
+    render(<RelationshipPrompt {...defaultProps} allPersons={people} />);
+    fireEvent.click(screen.getByText("common.yes"));
+
+    expect(screen.getByText("Carol")).toBeInTheDocument();
+    expect(screen.queryByText("Alice")).not.toBeInTheDocument();
+  });
 });

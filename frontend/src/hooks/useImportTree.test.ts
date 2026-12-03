@@ -3,12 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useImportTree } from "./useImportTree";
 
 const fakeMasterKey = {} as CryptoKey;
+let currentMasterKey: CryptoKey | null = fakeMasterKey;
 const fakeTreeKey = { id: "treeKey" } as unknown as CryptoKey;
 const mockAddTreeKey = vi.fn();
 
 vi.mock("../contexts/useEncryption", () => ({
   useEncryption: () => ({
-    masterKey: fakeMasterKey,
+    masterKey: currentMasterKey,
     addTreeKey: mockAddTreeKey,
   }),
 }));
@@ -61,6 +62,7 @@ function makeFile(content: string): File {
 describe("useImportTree", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    currentMasterKey = fakeMasterKey;
 
     mockDecryptFromApi
       .mockResolvedValueOnce("raw-tree-key-b64") // decrypt tree key from backup
@@ -151,6 +153,43 @@ describe("useImportTree", () => {
       concurrentTree: "concurrent-key-b64",
       [NEW_TREE_ID]: "raw-tree-key-b64",
     });
+  });
+
+  it("refuses to import while the app is locked", async () => {
+    currentMasterKey = null;
+    const { result } = renderHook(() => useImportTree());
+
+    await expect(result.current.importTree(makeFile(makeValidExport()))).rejects.toThrow(
+      "Not unlocked",
+    );
+    expect(mockDecryptFromApi).not.toHaveBeenCalled();
+    expect(mockCreateTree).not.toHaveBeenCalled();
+  });
+
+  it("defaults missing person_ids to empty lists for every linked entity type", async () => {
+    const file = makeFile(
+      makeValidExport({
+        events: [{ id: "e1", encrypted_data: "e-enc" }],
+        life_events: [{ id: "le1", encrypted_data: "le-enc" }],
+        turning_points: [{ id: "tp1", encrypted_data: "tp-enc" }],
+        classifications: [{ id: "c1", encrypted_data: "c-enc" }],
+        patterns: [{ id: "pat1", encrypted_data: "pat-enc" }],
+      }),
+    );
+    const { result } = renderHook(() => useImportTree());
+
+    await result.current.importTree(file);
+
+    expect(mockSyncTree).toHaveBeenCalledWith(
+      NEW_TREE_ID,
+      expect.objectContaining({
+        events_create: [{ id: "e1", person_ids: [], encrypted_data: "e-enc" }],
+        life_events_create: [{ id: "le1", person_ids: [], encrypted_data: "le-enc" }],
+        turning_points_create: [{ id: "tp1", person_ids: [], encrypted_data: "tp-enc" }],
+        classifications_create: [{ id: "c1", person_ids: [], encrypted_data: "c-enc" }],
+        patterns_create: [{ id: "pat1", person_ids: [], encrypted_data: "pat-enc" }],
+      }),
+    );
   });
 
   it("handles backup with no optional entities", async () => {

@@ -204,6 +204,43 @@ describe("SiblingGroupPanel", () => {
     );
   });
 
+  it("saves a changed birth year as a number", () => {
+    const props = defaultProps();
+    render(<SiblingGroupPanel {...props} />);
+
+    const yearInput = screen.getByDisplayValue("1990");
+    fireEvent.change(yearInput, { target: { value: "1991" } });
+    fireEvent.blur(yearInput);
+
+    expect(props.onSave).toHaveBeenLastCalledWith(
+      "sg1",
+      [
+        { name: "Alice", birth_year: 1991 },
+        { name: "Bob", birth_year: 1992 },
+      ],
+      ["p1"],
+    );
+  });
+
+  it("clears a death year that is emptied again", () => {
+    const props = defaultProps();
+    props.group = makeGroup({
+      members: [
+        { name: "Alice", birth_year: 1990, death_year: 2020 },
+        { name: "Bob", birth_year: 1992 },
+      ],
+    });
+    render(<SiblingGroupPanel {...props} />);
+
+    const deathInput = screen.getByDisplayValue("2020");
+    fireEvent.change(deathInput, { target: { value: "" } });
+    fireEvent.blur(deathInput);
+
+    const [, members] = props.onSave.mock.calls[props.onSave.mock.calls.length - 1];
+    expect(members[0].death_year ?? null).toBeNull();
+    expect(members[0].name).toBe("Alice");
+  });
+
   it("saves gender and death_year when set", async () => {
     const user = userEvent.setup();
     const props = defaultProps();

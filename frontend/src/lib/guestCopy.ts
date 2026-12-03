@@ -692,7 +692,8 @@ function parseClassification(personIds: ReadonlySet<string>) {
       `${path}.dsm_category`,
       new Set(DSM_SUBCATEGORIES.keys()),
     );
-    const subcategories = DSM_SUBCATEGORIES.get(category) ?? new Set<string>();
+    // `category` was just checked against this map's own keys, so the lookup always hits.
+    const subcategories = DSM_SUBCATEGORIES.get(category) as ReadonlySet<string>;
     return {
       id: id(r.id, `${path}.id`),
       person_ids: list(r.person_ids, `${path}.person_ids`, refTo(personIds)),

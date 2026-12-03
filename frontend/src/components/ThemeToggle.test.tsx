@@ -53,6 +53,20 @@ describe("ThemeToggle", () => {
     expect(mockToggle).toHaveBeenCalledOnce();
   });
 
+  it("renders a text row instead of the icon when given a label", () => {
+    const { container } = render(<ThemeToggle label="Switch theme" />);
+    expect(screen.getByRole("button")).toHaveTextContent("Switch theme");
+    expect(container.querySelector("svg")).toBeNull();
+  });
+
+  it("calls onToggle after toggling", () => {
+    const onToggle = vi.fn();
+    render(<ThemeToggle label="Switch theme" onToggle={onToggle} />);
+    fireEvent.click(screen.getByRole("button"));
+    expect(mockToggle).toHaveBeenCalledOnce();
+    expect(onToggle).toHaveBeenCalledOnce();
+  });
+
   it("renders an SVG icon", () => {
     const { container } = render(<ThemeToggle />);
     expect(container.querySelector("svg")).toBeTruthy();

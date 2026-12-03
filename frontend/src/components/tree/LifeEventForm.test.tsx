@@ -221,6 +221,17 @@ describe("LifeEventForm", () => {
       expect(personIds).toEqual(["p1"]);
     });
 
+    it("saves null impact for a stored impact of zero", () => {
+      const props = defaultProps(makeLifeEvent({ id: "le1", title: "Graduation", impact: 0 }));
+      render(<LifeEventForm {...props} />);
+
+      const titleInput = screen.getByRole("textbox", { name: "lifeEvent.title" });
+      fireEvent.change(titleInput, { target: { value: "PhD" } });
+      fireEvent.blur(titleInput);
+
+      expect(props.onSave.mock.calls[0][0].impact).toBeNull();
+    });
+
     it("does not save on blur without a change", () => {
       const props = defaultProps(makeLifeEvent({ id: "le1", title: "Graduation" }));
       render(<LifeEventForm {...props} />);

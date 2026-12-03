@@ -6,12 +6,13 @@ import demoFixtureEn from "../fixtures/demo-tree-en.json";
 import { buildDemoState } from "./buildDemoState";
 import type { DemoFixture } from "./createDemoTree";
 import { encryptForApi, generateTreeKey } from "./crypto";
-import { GuestCopyError, type GuestCopyInput, parseGuestCopy } from "./guestCopy";
+import { buildGuestCopy, GuestCopyError, type GuestCopyInput, parseGuestCopy } from "./guestCopy";
 import { decryptGuestCopy, deriveGuestKeys, generateLinkSecret } from "./guestCrypto";
 import {
   fetchGuestCopyInput,
   GuestCopyLoadError,
   GuestCopyTooLargeError,
+  MAX_GUEST_COPY_CHARS,
   minCiphertextChars,
   publishGuestCopy,
 } from "./publishGuestCopy";
@@ -184,6 +185,34 @@ describe("publishGuestCopy", () => {
     expect(minCiphertextChars(plaintext)).toBeLessThanOrEqual(out.ciphertext.length);
     expect(minCiphertextChars("")).toBe(24);
   }, 30000);
+
+  it("refuses a copy only the real ciphertext, not the lower bound, shows to be too large", async () => {
+    const state = demoState();
+    const people = Array.from(state.persons.values());
+    const jsonOf = () => JSON.stringify(buildGuestCopy(state, NOW, "en"));
+    const bytesOf = () => new TextEncoder().encode(jsonOf()).length;
+    const personWithNotes = (i: number, notes: string) => {
+      const id = `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
+      return { ...people[i % people.length], id, notes };
+    };
+    // Land the plaintext where its lower bound is exactly the cap: base64 of
+    // (bytes + 16) is 7,000,000 characters, so the JSON framing tips it over.
+    const target = (MAX_GUEST_COPY_CHARS / 4) * 3 - 16;
+    let i = 0;
+    while (bytesOf() + 20_000 < target) {
+      const filler = personWithNotes(i++, "x".repeat(15_000));
+      state.persons.set(filler.id, filler);
+    }
+    const empty = personWithNotes(i, "");
+    state.persons.set(empty.id, empty);
+    const room = target - bytesOf();
+    state.persons.set(empty.id, { ...empty, notes: "x".repeat(room) });
+    expect(minCiphertextChars(jsonOf())).toBe(MAX_GUEST_COPY_CHARS);
+
+    await expect(publish(generateLinkSecret(), async () => state)).rejects.toBeInstanceOf(
+      GuestCopyTooLargeError,
+    );
+  }, 60000);
 
   it("throws the too-large error for a 6 MB copy", async () => {
     const state = demoState();

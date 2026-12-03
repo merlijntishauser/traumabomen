@@ -244,6 +244,50 @@ describe("JournalEntryList", () => {
     expect(markdown.dataset.unwrapDisallowed).toBe("true");
   });
 
+  it("shows how many linked entities are hidden beyond the visible chips", () => {
+    const many: DecryptedJournalEntry = {
+      ...mockEntry,
+      id: "j-many",
+      linked_entities: ["a", "b", "c", "d", "e", "f"].map((id) => ({
+        entity_type: "person" as const,
+        entity_id: id,
+      })),
+    };
+    renderList({ entries: [many] });
+    const card = screen.getByTestId("journal-card-j-many");
+    expect(card.querySelectorAll(".journal-list__chip")).toHaveLength(4);
+    expect(card.querySelector(".journal-list__chip-more")).toHaveTextContent("+2");
+  });
+
+  it("shows no overflow count when all chips fit", () => {
+    renderList({ entries: [mockEntry] });
+    expect(
+      screen.getByTestId("journal-card-j1").querySelector(".journal-list__chip-more"),
+    ).toBeNull();
+  });
+
+  it("offers no delete for a new entry", () => {
+    renderList({ entries: [mockEntry] });
+    fireEvent.click(screen.getByText("journal.newEntry"));
+    expect(screen.queryByText("journal.delete")).not.toBeInTheDocument();
+  });
+
+  it("keeps the form usable when the entry being edited disappears", () => {
+    const props = {
+      entries: [mockEntry],
+      ...emptyMaps,
+      onSave: vi.fn(),
+      onDelete: vi.fn(),
+    };
+    const { rerender } = render(<JournalEntryList {...props} />);
+    fireEvent.click(screen.getByTestId("journal-edit-j1"));
+    rerender(<JournalEntryList {...props} entries={[]} />);
+
+    expect(screen.getByTestId("journal-entry-form")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("common.cancel"));
+    expect(screen.queryByTestId("journal-entry-form")).not.toBeInTheDocument();
+  });
+
   it("delete flow on existing entry calls onDelete", () => {
     const props = renderList({ entries: [mockEntry] });
 

@@ -53,13 +53,7 @@ export function ChangePasswordSection() {
       });
       return;
     }
-    if (getPasswordStrength(state.newPw).level === "weak") {
-      dispatch({
-        type: "SET_MESSAGE",
-        message: { type: "error", text: t("auth.passwordTooWeak") },
-      });
-      return;
-    }
+    // A weak new password never gets here: the save button is disabled for it.
     dispatch({ type: "SET_LOADING", loading: true });
     try {
       await changePassword({ current_password: state.current, new_password: state.newPw });

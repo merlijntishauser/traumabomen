@@ -58,6 +58,20 @@ describe("buildGlanceGroups", () => {
     ]);
   });
 
+  it("reads the latest period whatever order the periods were stored in", () => {
+    const groups = buildGlanceGroups(
+      "me",
+      [
+        rel("r1", RelationshipType.Partner, "me", "wife", [
+          { start_year: 1975, end_year: null, status: PartnerStatus.Married },
+          { start_year: 1970, end_year: 1975, status: PartnerStatus.Divorced },
+        ]),
+      ],
+      [],
+    );
+    expect(groups).toEqual([{ role: "marriedTo", personIds: ["wife"] }]);
+  });
+
   it("reads a partner's latest period", () => {
     const groups = buildGlanceGroups(
       "me",

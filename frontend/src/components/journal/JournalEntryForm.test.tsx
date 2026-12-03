@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   DecryptedClassification,
   DecryptedEvent,
@@ -316,6 +316,69 @@ describe("JournalEntryForm", () => {
     const chips = screen.getByTestId("journal-chips");
     const removeButtons = chips.querySelectorAll("button");
     expect(removeButtons).toHaveLength(1);
+  });
+
+  it("appends a prompt after existing text, separated by a blank line", () => {
+    renderForm();
+    fireEvent.change(screen.getByTestId("journal-textarea"), { target: { value: "My words" } });
+    fireEvent.click(screen.getByText("journal.inspiration"));
+    fireEvent.click(screen.getByText("Prompt B"));
+    expect(screen.getByTestId("journal-textarea")).toHaveValue("My words\n\nPrompt B");
+  });
+
+  it("starts with the entity chip it was opened from", () => {
+    renderForm({ initialLinkedRef: { entity_type: "person", entity_id: "p1" } });
+    expect(screen.getByTestId("journal-chips")).toHaveTextContent("Alice");
+  });
+
+  it("shows the placeholder in preview while the text is empty", () => {
+    renderForm();
+    fireEvent.click(screen.getByText("journal.preview"));
+    const preview = screen.getByTestId("journal-preview");
+    expect(preview).toHaveTextContent("journal.textPlaceholder");
+    expect(screen.queryByTestId("markdown")).not.toBeInTheDocument();
+  });
+
+  describe("with animation frames run immediately", () => {
+    beforeEach(() => {
+      vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+        cb(0);
+        return 1;
+      });
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("resizes and fills the textarea after a prompt is applied", () => {
+      renderForm();
+      fireEvent.click(screen.getByText("journal.inspiration"));
+      fireEvent.click(screen.getByText("Prompt A"));
+      expect(screen.getByTestId("journal-textarea")).toHaveValue("Prompt A");
+    });
+
+    it("applies a prompt while previewing, when there is no textarea to resize", () => {
+      renderForm();
+      fireEvent.click(screen.getByText("journal.inspiration"));
+      fireEvent.click(screen.getByText("journal.preview"));
+      fireEvent.click(screen.getByText("Prompt C"));
+      expect(screen.getByTestId("markdown")).toHaveTextContent("Prompt C");
+      fireEvent.click(screen.getByText("journal.write"));
+      expect(screen.getByTestId("journal-textarea")).toHaveValue("Prompt C");
+    });
+
+    it("focuses the textarea when a sheet question is answered", () => {
+      renderForm({ variant: "sheet" });
+      fireEvent.click(screen.getByRole("button", { name: "journal.answerQuestion" }));
+      expect(screen.getByTestId("journal-textarea")).toHaveFocus();
+    });
+
+    it("answers a sheet question while previewing without a textarea to focus", () => {
+      renderForm({ variant: "sheet" });
+      fireEvent.click(screen.getByText("journal.preview"));
+      fireEvent.click(screen.getByRole("button", { name: "journal.answerQuestion" }));
+      expect(screen.getByTestId("markdown")).toHaveTextContent("> Prompt A");
+    });
   });
 
   describe("sheet variant", () => {

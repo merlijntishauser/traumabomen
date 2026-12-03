@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import demoFixtureEn from "../fixtures/demo-tree-en.json";
 import argon2 from "../lib/argon2";
@@ -318,5 +319,42 @@ describe("useGuestSession: dropping the session", () => {
     });
     expect(result.current.state).toEqual({ kind: "ended_idle" });
     expect(changeLanguage).not.toHaveBeenCalled();
+  });
+
+  describe("useGuestSession: edge timing", () => {
+    it("reads the fragment once under StrictMode, so the link survives the second effect run", async () => {
+      window.history.replaceState(null, "", `/view#${secret}`);
+      const { result } = renderHook(() => useGuestSession(), { wrapper: StrictMode });
+      expect(result.current.state).toEqual({ kind: "ready" });
+      await act(() => result.current.open(PASSPHRASE));
+      expect(result.current.state.kind).toBe("open");
+    });
+
+    it("discards an open whose session ends while the key is still being derived", async () => {
+      let finishHash: (value: { hash: Uint8Array }) => void = () => {};
+      vi.spyOn(argon2, "hash").mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finishHash = resolve as typeof finishHash;
+          }),
+      );
+      const { result } = visit(`#${secret}`);
+      let pending: Promise<void> = Promise.resolve();
+      act(() => {
+        pending = result.current.open(PASSPHRASE);
+      });
+      expect(result.current.state).toEqual({ kind: "opening" });
+      await waitFor(() => expect(argon2.hash).toHaveBeenCalled());
+      act(() => {
+        window.dispatchEvent(new Event("pagehide"));
+      });
+      await act(async () => {
+        finishHash({ hash: new Uint8Array(32) });
+        await pending;
+      });
+      expect(result.current.state).toEqual({ kind: "ended_idle" });
+      expect(mockOpen).not.toHaveBeenCalled();
+      expect(changeLanguage).not.toHaveBeenCalled();
+    });
   });
 });

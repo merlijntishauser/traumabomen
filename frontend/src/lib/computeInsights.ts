@@ -47,7 +47,7 @@ function getEntityGenerations(personIds: string[], generations: Map<string, numb
 
 /** Standard deviation of a number array. */
 function standardDeviation(values: number[]): number {
-  if (values.length < 2) return 0;
+  // Only called with three or more values (see ageClusteringInsights).
   const mean = values.reduce((a, b) => a + b, 0) / values.length;
   const variance = values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / values.length;
   return Math.sqrt(variance);
@@ -245,7 +245,6 @@ function mostCommonCategoryInsight(events: Map<string, DecryptedEvent>): Insight
     counts.set(event.category, (counts.get(event.category) ?? 0) + 1);
   }
   const sorted = Array.from(counts.entries()).toSorted((a, b) => b[1] - a[1]);
-  if (sorted.length === 0) return null;
   const [category, count] = sorted[0];
   return {
     category: "summary",
@@ -409,18 +408,16 @@ function computeResilienceInsights(input: InsightInput): Insight[] {
       counts.set(tp.category, (counts.get(tp.category) ?? 0) + 1);
     }
     const sorted = Array.from(counts.entries()).toSorted((a, b) => b[1] - a[1]);
-    if (sorted.length > 0) {
-      const [category, count] = sorted[0];
-      insights.push({
-        category: "resilience",
-        icon: "star",
-        titleKey: "insights.mostCommonTurningPoint",
-        titleValues: { category: `turningPoint.category.${category}`, count },
-        detailKey: null,
-        detailValues: {},
-        priority: 60,
-      });
-    }
+    const [category, count] = sorted[0];
+    insights.push({
+      category: "resilience",
+      icon: "star",
+      titleKey: "insights.mostCommonTurningPoint",
+      titleValues: { category: `turningPoint.category.${category}`, count },
+      detailKey: null,
+      detailValues: {},
+      priority: 60,
+    });
   }
 
   return insights;

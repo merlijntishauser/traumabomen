@@ -67,25 +67,24 @@ export function JournalEntryList({
   const { t } = useTranslation();
   const [editingId, setEditingId] = useState<string | null | "new">(null);
 
+  // The id of the entry being edited; null while writing a new one or when closed.
+  const existingId = editingId === "new" ? null : editingId;
+
   function handleSave(data: JournalEntry) {
-    const entryId = editingId === "new" ? null : editingId;
-    onSave(entryId, data);
+    onSave(existingId, data);
     setEditingId(null);
   }
 
-  function handleDelete() {
-    if (editingId && editingId !== "new") {
-      onDelete(editingId);
-      setEditingId(null);
-    }
+  function handleDelete(id: string) {
+    onDelete(id);
+    setEditingId(null);
   }
 
   function handleCancel() {
     setEditingId(null);
   }
 
-  const editingEntry =
-    editingId && editingId !== "new" ? (entries.find((e) => e.id === editingId) ?? null) : null;
+  const editingEntry = existingId ? (entries.find((e) => e.id === existingId) ?? null) : null;
 
   return (
     <div className="journal-list" data-testid="journal-entry-list">
@@ -108,7 +107,7 @@ export function JournalEntryList({
           classifications={classifications}
           patterns={patterns}
           onSave={handleSave}
-          onDelete={editingId !== "new" ? handleDelete : undefined}
+          onDelete={existingId ? () => handleDelete(existingId) : undefined}
           onCancel={handleCancel}
           initialPrompt={editingId === "new" ? initialPrompt : undefined}
           initialLinkedRef={editingId === "new" ? initialLinkedRef : undefined}

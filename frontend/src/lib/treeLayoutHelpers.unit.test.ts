@@ -1940,3 +1940,152 @@ describe("layoutDagreGraph partner alignment guards", () => {
     expect(graph.node("a")).toBeDefined();
   });
 });
+
+describe("buildBioParentData ignoring other relationship types", () => {
+  it("does not count partners or step-parents as biological parents", () => {
+    const rels = new Map([
+      ["r1", makeRel("r1", RelationshipType.Partner, "a", "b")],
+      ["r2", makeRel("r2", RelationshipType.StepParent, "a", "kid")],
+    ]);
+    const result = buildBioParentData(rels);
+    expect(result.bioParentsOf.size).toBe(0);
+    expect(result.coupleChildren.size).toBe(0);
+  });
+});
+
+describe("layoutDagreGraph sibling group anchoring", () => {
+  it("anchors under the biological parent even when a step-parent and a partner edge are recorded first", () => {
+    const persons = new Map<string, DecryptedPerson>([
+      ["step", makePerson("step", "Step")],
+      ["mum", makePerson("mum", "Mum")],
+      ["a", makePerson("a", "A")],
+    ]);
+    const rels = new Map<string, DecryptedRelationship>([
+      ["r0", makeRel("r0", RelationshipType.Partner, "step", "mum")],
+      ["r1", makeRel("r1", RelationshipType.StepParent, "step", "a")],
+      ["r2", makeRel("r2", RelationshipType.BiologicalParent, "mum", "a")],
+    ]);
+    const groups = new Map([["sg1", makeSiblingGroup("sg1", ["a"])]]);
+
+    const { graph } = layoutDagreGraph(persons, rels, new Set(), undefined, groups);
+    const parents = (graph.inEdges("sibling-group-sg1") ?? []).map((e) => e.v);
+    expect(parents).toEqual(["mum"]);
+  });
+
+  it("adds no edge when the group's first person is not part of the graph", () => {
+    const persons = new Map<string, DecryptedPerson>([["fr", makePerson("fr", "Friend")]]);
+    const groups = new Map([["sg1", makeSiblingGroup("sg1", ["fr"])]]);
+
+    const { graph } = layoutDagreGraph(persons, new Map(), new Set(["fr"]), undefined, groups);
+    expect(graph.hasNode("sibling-group-sg1")).toBe(true);
+    expect(graph.inEdges("sibling-group-sg1")).toEqual([]);
+  });
+});
+
+describe("layoutDagreGraph partner spacing", () => {
+  it("pushes partners that dagre placed too close apart and levels them", () => {
+    const persons = new Map<string, DecryptedPerson>();
+    for (const id of ["m", "a", "c", "b"]) persons.set(id, makePerson(id, id));
+    const rels = new Map<string, DecryptedRelationship>([
+      ["r1", makeRel("r1", RelationshipType.BiologicalParent, "m", "a")],
+      ["r2", makeRel("r2", RelationshipType.BiologicalParent, "m", "c")],
+      ["r3", makeRel("r3", RelationshipType.Partner, "c", "b")],
+    ]);
+
+    const { graph } = layoutDagreGraph(persons, rels, new Set());
+    const c = graph.node("c");
+    const b = graph.node("b");
+    expect(c.y).toBe(b.y);
+    expect(Math.abs(c.x - b.x)).toBe(NODE_WIDTH + 20);
+  });
+
+  it("keeps people on one rank apart when partner alignment moved them together", () => {
+    const persons = new Map<string, DecryptedPerson>();
+    for (const id of ["p0", "p1", "p2", "p3"]) persons.set(id, makePerson(id, id));
+    const rels = new Map<string, DecryptedRelationship>([
+      ["r1", makeRel("r1", RelationshipType.BiologicalParent, "p0", "p2")],
+      ["r2", makeRel("r2", RelationshipType.BiologicalParent, "p2", "p3")],
+      ["r3", makeRel("r3", RelationshipType.Partner, "p0", "p1")],
+      ["r4", makeRel("r4", RelationshipType.Partner, "p3", "p1")],
+      ["r5", makeRel("r5", RelationshipType.Partner, "p2", "p1")],
+    ]);
+
+    const { graph } = layoutDagreGraph(persons, rels, new Set());
+    const ids = ["p0", "p1", "p2", "p3"];
+    for (const x of ids) {
+      for (const y of ids) {
+        if (x >= y) continue;
+        const nx = graph.node(x);
+        const ny = graph.node(y);
+        if (Math.abs(nx.y - ny.y) <= NODE_HEIGHT / 2) {
+          expect(Math.abs(nx.x - ny.x)).toBeGreaterThanOrEqual(NODE_WIDTH + 20);
+        }
+      }
+    }
+    expect(Math.abs(graph.node("p2").x - graph.node("p3").x)).toBe(NODE_WIDTH + 20);
+  });
+});
+
+describe("layoutDagreGraph with a relationship to an unknown person", () => {
+  it("does not throw and leaves the placeholder node unpositioned", () => {
+    const persons = new Map<string, DecryptedPerson>([
+      ["a", makePerson("a", "A")],
+      ["b", makePerson("b", "B")],
+    ]);
+    const rels = new Map([["r1", makeRel("r1", RelationshipType.BiologicalParent, "a", "ghost")]]);
+
+    const { graph } = layoutDagreGraph(persons, rels, new Set());
+    expect(graph.hasNode("ghost")).toBe(true);
+    expect(graph.node("ghost")).toBeUndefined();
+    expect(graph.node("a").x).toBeDefined();
+    expect(graph.node("b").x).toBeDefined();
+  });
+});
+
+describe("findMaxFamilyX with persons missing from the graph", () => {
+  it("ignores family persons that have no laid-out node", () => {
+    const persons = new Map([
+      ["p1", makePerson("p1", "Alice")],
+      ["p2", makePerson("p2", "Bob")],
+    ]);
+    const { graph } = layoutDagreGraph(new Map([["p1", persons.get("p1")!]]), new Map(), new Set());
+    const expected = graph.node("p1").x + NODE_WIDTH / 2;
+    expect(findMaxFamilyX(persons, new Set(), graph)).toBe(expected);
+  });
+});
+
+describe("computeFriendY with distant used positions", () => {
+  it("keeps the connected average when no used position is close", () => {
+    const rels = new Map([["r1", makeRel("r1", RelationshipType.Friend, "f1", "p1")]]);
+    const g = new dagre.graphlib.Graph();
+    g.setGraph({ rankdir: "TB" });
+    g.setDefaultEdgeLabel(() => ({}));
+    g.setNode("p1", { width: NODE_WIDTH, height: NODE_HEIGHT, x: 100, y: 200 });
+    expect(computeFriendY("f1", rels, g, [1000, -1000])).toBe(200);
+  });
+});
+
+describe("computeCoupleColors with a shared couple", () => {
+  it("gives siblings of the same couple one colour and counts the couple once", () => {
+    const result = computeCoupleColors(
+      new Map([
+        ["c1", new Set(["a", "b"])],
+        ["c2", new Set(["b", "a"])],
+        ["c3", new Set(["x", "y"])],
+      ]),
+    );
+    expect(result.childCoupleColor.get("c1")).toBe(result.childCoupleColor.get("c2"));
+    expect(result.childCoupleColor.get("c3")).not.toBe(result.childCoupleColor.get("c1"));
+    expect(result.useCoupleColors).toBe(true);
+  });
+
+  it("does not use couple colours for a single couple", () => {
+    const result = computeCoupleColors(
+      new Map([
+        ["c1", new Set(["a", "b"])],
+        ["c2", new Set(["a", "b"])],
+      ]),
+    );
+    expect(result.useCoupleColors).toBe(false);
+  });
+});

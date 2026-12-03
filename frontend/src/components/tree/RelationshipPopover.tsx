@@ -43,8 +43,8 @@ export function RelationshipPopover({
   const targetName = endpointName(connection.target);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
+    // The ref is always attached by the time effects run.
+    const dialog = dialogRef.current as HTMLDialogElement;
     if (!dialog.open) dialog.showModal();
     function handleBackdropClick(e: MouseEvent) {
       if (e.target === dialog) onClose();

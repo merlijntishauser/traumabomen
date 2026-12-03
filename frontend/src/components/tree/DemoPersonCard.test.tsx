@@ -119,4 +119,60 @@ describe("DemoPersonCard", () => {
     fireEvent.click(screen.getByLabelText("common.close"));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  describe("year range", () => {
+    function renderWithPerson(overrides: Partial<typeof person>) {
+      render(
+        <MemoryRouter>
+          <DemoPersonCard person={{ ...person, ...overrides }} state={state} onClose={vi.fn()} />
+        </MemoryRouter>,
+      );
+    }
+
+    it("shows an open-ended range when only the birth year is known", () => {
+      renderWithPerson({ birth_year: 1950, death_year: null });
+      expect(screen.getByText("1950 -")).toBeInTheDocument();
+    });
+
+    it("shows a leading dash when only the death year is known", () => {
+      renderWithPerson({ birth_year: null, death_year: 1990 });
+      expect(screen.getByText("- 1990")).toBeInTheDocument();
+    });
+
+    it("shows no year line when neither year is known", () => {
+      const { container } = render(
+        <MemoryRouter>
+          <DemoPersonCard
+            person={{ ...person, birth_year: null, death_year: null }}
+            state={state}
+            onClose={vi.fn()}
+          />
+        </MemoryRouter>,
+      );
+      expect(container.querySelector(".demo-card__years")).toBeNull();
+    });
+  });
+
+  it("shows the diagnosis year and notes of a diagnosed classification", () => {
+    const base = state.classifications.get("c1")!;
+    const diagnosed = {
+      ...base,
+      status: "diagnosed" as const,
+      dsm_subcategory: "adhd",
+      diagnosis_year: 2005,
+      notes: "found late",
+    };
+    render(
+      <MemoryRouter>
+        <DemoPersonCard
+          person={person}
+          state={{ ...state, classifications: new Map([["c1", diagnosed]]) }}
+          onClose={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("adhd")).toBeInTheDocument();
+    expect(screen.getByText("classification.status.diagnosed, 2005")).toBeInTheDocument();
+    expect(screen.getByText("found late")).toBeInTheDocument();
+  });
 });

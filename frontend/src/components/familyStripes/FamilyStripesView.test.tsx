@@ -372,3 +372,119 @@ describe("FamilyStripesView", () => {
     expect(screen.getByText("timeline.empty")).toBeInTheDocument();
   });
 });
+
+describe("FamilyStripesView details", () => {
+  function setupWide() {
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get: () => 3000,
+    });
+  }
+
+  afterEach(() => {
+    delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth;
+    vi.unstubAllGlobals();
+  });
+
+  it("says when the end of a long life is not known", () => {
+    setup({ persons: new Map([...persons, ["elder", person("elder", "Old Elder", 1900)]]) });
+    expect(screen.getByText('timeline.endUnknown:{"born":1900}')).toBeInTheDocument();
+  });
+
+  it("draws diagnosed classifications and leaves out periods outside the life", () => {
+    setup({
+      classifications: new Map<string, DecryptedClassification>([
+        [
+          "adhd",
+          {
+            id: "adhd",
+            person_ids: ["catherine"],
+            dsm_category: "neurodevelopmental",
+            dsm_subcategory: null,
+            status: "diagnosed",
+            diagnosis_year: 1990,
+            periods: [
+              { start_year: 1990, end_year: 2000 },
+              { start_year: 2200, end_year: 2210 },
+            ],
+            notes: null,
+          },
+        ],
+      ]),
+    });
+    const rules = field().querySelectorAll('rect[data-entry="adhd"]');
+    expect(rules).toHaveLength(1);
+    expect(rules[0].getAttribute("fill")).not.toContain("url(");
+    expect(rules[0].getAttribute("width")).toBe(String(11 * 6));
+  });
+
+  it("slides lives between Years and Age, unless motion is reduced", () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "timeline.age" }));
+    expect(field().querySelector(".fs-row--sliding")).not.toBeNull();
+  });
+
+  it("switches between Years and Age without sliding when motion is reduced", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((query: string) => ({
+        matches: query.includes("prefers-reduced-motion"),
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "timeline.age" }));
+    expect(screen.getByRole("button", { name: "timeline.age" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(field().querySelector(".fs-row--sliding")).toBeNull();
+  });
+
+  it("scrolls the column being read into view when it is out of sight", () => {
+    setup();
+    const scroller = field().closest(".fs__scroller") as HTMLElement;
+    // 1997 is 97 cells from the first year, drawn 6px wide in jsdom
+    expect(scroller.scrollLeft).toBe(97 * 6);
+  });
+
+  it("leaves the scroll alone when the column being read is already in view", () => {
+    setupWide();
+    setup();
+    const scroller = field().closest(".fs__scroller") as HTMLElement;
+    expect(scroller.scrollLeft).toBe(0);
+  });
+
+  it("ignores a press outside the years", () => {
+    setup();
+    fireEvent.pointerDown(field(), { clientX: -40, clientY: 10 });
+    fireEvent.pointerUp(field(), { clientX: -40, clientY: 10 });
+    expect(slider()).toHaveValue("1997");
+  });
+
+  it("stops lighting entries when the pointer moves onto empty field", () => {
+    setup();
+    fireEvent.pointerOver(field().querySelector('[data-entry="war"]')!);
+    expect(field()).toHaveClass("fs-field--lit");
+    fireEvent.pointerOver(field());
+    expect(field()).not.toHaveClass("fs-field--lit");
+  });
+
+  it("keeps the view as it is when the same person is pointed at again or the scroll has not moved", () => {
+    setup();
+    const row = screen
+      .getAllByRole("button", { name: /Catherine Whitfield/ })[0]
+      .closest(".fs__person")!;
+    fireEvent.pointerEnter(row);
+    fireEvent.pointerEnter(row);
+    expect(
+      screen.getAllByRole("button", { name: /Ada Blake/ })[0].closest(".fs__person"),
+    ).toHaveClass("is-dim");
+    const scroller = field().closest(".fs__scroller")!;
+    fireEvent.scroll(scroller);
+    fireEvent.scroll(scroller);
+    expect(slider()).toHaveValue("1997");
+  });
+});

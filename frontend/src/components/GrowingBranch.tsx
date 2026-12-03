@@ -31,6 +31,10 @@ export function GrowingBranch() {
     const container = svg?.parentElement;
     const scroller = document.querySelector(".landing");
     if (!svg || !container || !scroller) return;
+    // Aliased so the closures below keep the narrowed, non-null types.
+    const root: SVGSVGElement = svg;
+    const gutter: HTMLElement = container;
+    const host: Element = scroller;
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
     let decors: Decor[] = [];
@@ -52,18 +56,17 @@ export function GrowingBranch() {
       leaf.style.opacity = (0.25 + rnd(seed + 9) * 0.45).toFixed(2);
       g.appendChild(leaf);
       g.style.opacity = "0";
-      svg?.appendChild(g);
+      root.appendChild(g);
       return g;
     }
 
     function rebuild() {
-      if (!svg || !container) return;
-      height = container.clientHeight;
-      const width = Math.max(svg.clientWidth, 60);
+      height = gutter.clientHeight;
+      const width = Math.max(root.clientWidth, 60);
       if (height < 400) return;
-      svg.replaceChildren();
-      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-      svg.setAttribute("preserveAspectRatio", "none");
+      root.replaceChildren();
+      root.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      root.setAttribute("preserveAspectRatio", "none");
       decors = [];
 
       // A jittered scatter down the gutter: one or two pieces per row, spread
@@ -86,9 +89,9 @@ export function GrowingBranch() {
 
     function update() {
       raf = 0;
-      if (decors.length === 0 || height <= 0 || !container || !scroller) return;
-      const rect = container.getBoundingClientRect();
-      const scRect = scroller.getBoundingClientRect();
+      if (decors.length === 0 || height <= 0) return;
+      const rect = gutter.getBoundingClientRect();
+      const scRect = host.getBoundingClientRect();
       if (rect.height <= 0) return;
       // How far the reading edge (viewport bottom) has travelled through the
       // sections, trailing slightly behind it.
@@ -105,7 +108,7 @@ export function GrowingBranch() {
 
     rebuild();
     if (!reduced) {
-      scroller.addEventListener("scroll", onScroll, { passive: true });
+      host.addEventListener("scroll", onScroll, { passive: true });
       update();
     }
     const ro =
@@ -115,10 +118,10 @@ export function GrowingBranch() {
             if (!reduced) update();
           })
         : null;
-    ro?.observe(container);
+    ro?.observe(gutter);
 
     return () => {
-      scroller.removeEventListener("scroll", onScroll);
+      host.removeEventListener("scroll", onScroll);
       if (raf) cancelAnimationFrame(raf);
       ro?.disconnect();
     };

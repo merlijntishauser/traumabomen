@@ -140,4 +140,23 @@ describe("TreeRowMenu without rename", () => {
     expect(screen.queryByRole("menuitem", { name: "tree.rename" })).not.toBeInTheDocument();
     expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "tree.deleteTree" }));
   });
+
+  describe("TreeRowMenu pointer and keys", () => {
+    it("stays open on a mouse down inside the menu", () => {
+      const { trigger } = setup();
+      fireEvent.click(trigger);
+      fireEvent.mouseDown(screen.getByRole("menuitem", { name: "tree.rename" }));
+      expect(screen.getByRole("menu")).toBeInTheDocument();
+    });
+
+    it("leaves focus alone for keys other than the arrows", () => {
+      const { trigger } = setup();
+      fireEvent.click(trigger);
+      const first = screen.getByRole("menuitem", { name: "tree.rename" });
+      const notPrevented = fireEvent.keyDown(screen.getByRole("menu"), { key: "a" });
+      expect(notPrevented).toBe(true);
+      expect(document.activeElement).toBe(first);
+      expect(screen.getByRole("menu")).toBeInTheDocument();
+    });
+  });
 });

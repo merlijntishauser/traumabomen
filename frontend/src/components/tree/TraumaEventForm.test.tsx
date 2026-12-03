@@ -226,6 +226,17 @@ describe("TraumaEventForm", () => {
       expect(personIds).toEqual(["p1"]);
     });
 
+    it("saves the lowest severity for a stored severity of zero", () => {
+      const props = defaultProps(makeEvent({ id: "e1", severity: 0 }));
+      render(<TraumaEventForm {...props} />);
+
+      const titleInput = screen.getByRole("textbox", { name: "trauma.title" });
+      fireEvent.change(titleInput, { target: { value: "Changed" } });
+      fireEvent.blur(titleInput);
+
+      expect(props.onSave.mock.calls[0][0].severity).toBe(1);
+    });
+
     it("does not save on blur without a change", () => {
       const props = defaultProps(makeEvent({ id: "e1", title: "Loss of parent" }));
       render(<TraumaEventForm {...props} />);

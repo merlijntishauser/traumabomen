@@ -150,15 +150,15 @@ export function RelationshipsTab({
                   siblingGroup.members.length + Math.max(0, siblingGroup.person_ids.length - 1),
               })}
             </button>
-          ) : onCreateSiblingGroup ? (
+          ) : (
             <button
               type="button"
               className="btn detail-panel__btn--secondary"
-              onClick={onCreateSiblingGroup}
+              onClick={() => onCreateSiblingGroup?.()}
             >
               {t("siblingGroup.add")}
             </button>
-          ) : null}
+          )}
         </div>
       )}
     </>

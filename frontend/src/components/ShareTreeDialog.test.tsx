@@ -40,7 +40,7 @@ vi.mock("../contexts/useEncryption", () => ({
   }),
 }));
 
-function renderDialog() {
+function renderDialog(onClose: () => void = vi.fn()) {
   HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
     this.setAttribute("open", "");
   });
@@ -52,7 +52,7 @@ function renderDialog() {
         treeName="Mother's side"
         accountSharing
         guestLinks={false}
-        onClose={vi.fn()}
+        onClose={onClose}
       />
     </QueryClientProvider>,
   );
@@ -179,5 +179,64 @@ describe("ShareTreeDialog", () => {
     // Second button with the same label is the confirm action.
     await user.click(screen.getByRole("button", { name: "share.removeAccess" }));
     await waitFor(() => expect(mockDeleteShare).toHaveBeenCalledWith("tree-1", "s1"));
+  });
+
+  it("drops the invite offer when it is cancelled, without sharing", async () => {
+    mockGetPublicKey.mockRejectedValue(new ApiError(404, "Not Found"));
+    renderDialog();
+    await submitEmail("new@example.com");
+    expect(await screen.findByText("share.inviteConfirm:new@example.com")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
+    expect(screen.queryByText("share.inviteConfirm:new@example.com")).not.toBeInTheDocument();
+    expect(mockCreateShare).not.toHaveBeenCalled();
+  });
+
+  it("ignores a submit with a blank email", async () => {
+    renderDialog();
+    await screen.findByLabelText("share.emailLabel");
+    fireEvent.change(screen.getByLabelText("share.emailLabel"), { target: { value: "   " } });
+    fireEvent.submit(screen.getByLabelText("share.emailLabel").closest("form") as HTMLFormElement);
+    expect(mockGetPublicKey).not.toHaveBeenCalled();
+    expect(mockCreateShare).not.toHaveBeenCalled();
+  });
+
+  it("shows an error when removing access fails", async () => {
+    mockGetShares.mockResolvedValue([
+      {
+        id: "s1",
+        tree_id: "tree-1",
+        recipient_email: "anna@example.com",
+        recipient_display_name: null,
+        status: "active",
+        created_at: "",
+      },
+    ]);
+    mockDeleteShare.mockRejectedValue(new ApiError(500, "boom"));
+    renderDialog();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "share.removeAccess" }));
+    await user.click(screen.getByRole("button", { name: "share.removeAccess" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/^share\.error/);
+  });
+
+  it("closes on a click on the backdrop but not on the card", () => {
+    const onClose = vi.fn();
+    renderDialog(onClose);
+    const dialog = document.querySelector("dialog") as HTMLDialogElement;
+    fireEvent.click(screen.getByRole("heading", { name: "share.title:Mother's side" }));
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(dialog);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes on Escape through the dialog's cancel event", () => {
+    const onClose = vi.fn();
+    renderDialog(onClose);
+    const dialog = document.querySelector("dialog") as HTMLDialogElement;
+    const cancel = new Event("cancel", { cancelable: true });
+    dialog.dispatchEvent(cancel);
+    expect(cancel.defaultPrevented).toBe(true);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

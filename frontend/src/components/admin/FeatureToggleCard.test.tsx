@@ -190,6 +190,33 @@ describe("FeatureToggleCard", () => {
     expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
   });
 
+  it("keeps the dropdown open on a click inside it", () => {
+    const flag = makeFlag({ audience: "selected", selected_user_ids: [] });
+
+    render(
+      <FeatureToggleCard flag={flag} allUsers={makeUsers()} isPending={false} onUpdate={vi.fn()} />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /admin\.features/ }));
+    fireEvent.mouseDown(screen.getAllByRole("checkbox")[0]);
+
+    expect(screen.getAllByRole("checkbox").length).toBeGreaterThan(0);
+  });
+
+  it("ignores outside clicks once the picker is gone because the audience changed", () => {
+    const props = { allUsers: makeUsers(), isPending: false, onUpdate: vi.fn() };
+    const { rerender } = render(
+      <FeatureToggleCard flag={makeFlag({ audience: "selected" })} {...props} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /admin\.features/ }));
+
+    rerender(<FeatureToggleCard flag={makeFlag({ audience: "all" })} {...props} />);
+    expect(() => fireEvent.mouseDown(document.body)).not.toThrow();
+
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
+    expect(screen.getByRole("radio", { name: "admin.features.audience.all" })).toBeChecked();
+  });
+
   it("removes a user when toggling an already-selected user", () => {
     const onUpdate = vi.fn();
     const flag = makeFlag({ audience: "selected", selected_user_ids: ["user-1"] });

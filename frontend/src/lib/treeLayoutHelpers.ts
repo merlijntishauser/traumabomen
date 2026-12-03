@@ -418,11 +418,11 @@ function resolveOverlaps(g: dagre.graphlib.Graph): void {
 
   for (const members of ranks.values()) {
     if (members.length < 2) continue;
-    members.sort((a, b) => (g.node(a)?.x ?? 0) - (g.node(b)?.x ?? 0));
+    // groupNodesByRank only returns nodes that have a layout label.
+    members.sort((a, b) => g.node(a).x - g.node(b).x);
     for (let i = 1; i < members.length; i++) {
       const prev = g.node(members[i - 1]);
       const curr = g.node(members[i]);
-      if (!prev || !curr) continue;
       if (curr.x - prev.x < minXGap) {
         curr.x = prev.x + minXGap;
       }

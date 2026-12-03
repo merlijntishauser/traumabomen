@@ -65,8 +65,8 @@ export function FeedbackModal({ onClose }: Props) {
   }, [state.submitting, onClose]);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
+    // The dialog is always rendered, so the ref is set once effects run.
+    const dialog = dialogRef.current as HTMLDialogElement;
     if (!dialog.open) dialog.showModal();
     function handleBackdropClick(e: MouseEvent) {
       if (e.target === dialog) handleClose();

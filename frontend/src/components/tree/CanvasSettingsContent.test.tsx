@@ -141,6 +141,26 @@ describe("CanvasSettingsContent", () => {
     expect(onExportEncrypted).toHaveBeenCalled();
   });
 
+  it("ignores the confirmation when plaintext export is withdrawn while it is open", async () => {
+    const onExportPlaintext = vi.fn().mockResolvedValue(undefined);
+    const props = { settings: DEFAULT_SETTINGS, onUpdate: vi.fn() };
+    const onExportEncrypted = vi.fn().mockResolvedValue(undefined);
+    const { rerender } = render(
+      <CanvasSettingsContent
+        {...props}
+        onExportEncrypted={onExportEncrypted}
+        onExportPlaintext={onExportPlaintext}
+      />,
+    );
+    await userEvent.click(screen.getByText("export.downloadPlaintext"));
+    rerender(<CanvasSettingsContent {...props} onExportEncrypted={onExportEncrypted} />);
+
+    await userEvent.click(screen.getByText("export.confirmDownload"));
+
+    expect(onExportPlaintext).not.toHaveBeenCalled();
+    expect(screen.getByText("export.confirmDownload")).toBeEnabled();
+  });
+
   it("calls onExportPlaintext after confirmation", async () => {
     const onExportPlaintext = vi.fn().mockResolvedValue(undefined);
     renderComponent({ onExportPlaintext });

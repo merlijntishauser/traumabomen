@@ -163,3 +163,43 @@ describe("computeAgeHint", () => {
     expect(hint).toEqual({ age: "60", isDead: true });
   });
 });
+
+describe("dependent field retention", () => {
+  const base = buildPersonDraft(
+    makePerson({
+      birth_year: 1960,
+      birth_month: 6,
+      birth_day: 15,
+      death_year: 2020,
+      death_month: 3,
+      death_day: 2,
+    }),
+  );
+
+  it("setting a birth month keeps the day", () => {
+    const next = withBirthMonth(base, "7");
+    expect(next.birthMonth).toBe("7");
+    expect(next.birthDay).toBe("15");
+  });
+
+  it("setting a death year keeps month and day", () => {
+    const next = withDeathYear(base, "2021");
+    expect(next.deathYear).toBe("2021");
+    expect(next.deathMonth).toBe("3");
+    expect(next.deathDay).toBe("2");
+  });
+
+  it("setting a death month keeps the day", () => {
+    const next = withDeathMonth(base, "4");
+    expect(next.deathMonth).toBe("4");
+    expect(next.deathDay).toBe("2");
+  });
+});
+
+describe("computeAgeHint for impossible dates", () => {
+  it("returns null when death precedes birth", () => {
+    expect(
+      computeAgeHint(buildPersonDraft(makePerson({ birth_year: 1960, death_year: 1950 }))),
+    ).toBeNull();
+  });
+});

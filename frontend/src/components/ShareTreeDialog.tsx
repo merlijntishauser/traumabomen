@@ -90,14 +90,15 @@ export function ShareTreeDialog({ treeId, treeName, accountSharing, guestLinks, 
   const guest = useGuestLinks(treeId);
   // Publishing runs on in the dialog's hooks: closing midway would drop its outcome.
   const busy = state.busy || guest.busy;
+  const { inviteFor } = state;
 
   const handleClose = useCallback(() => {
     if (!busy) onClose();
   }, [busy, onClose]);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
+    // The dialog is always rendered, so the ref is set by the time effects run.
+    const dialog = dialogRef.current as HTMLDialogElement;
     if (!dialog.open) dialog.showModal();
     function handleBackdropClick(e: MouseEvent) {
       if (e.target === dialog) handleClose();
@@ -172,16 +173,16 @@ export function ShareTreeDialog({ treeId, treeName, accountSharing, guestLinks, 
               </div>
             </form>
 
-            {state.inviteFor && (
+            {inviteFor && (
               <div className="share-dialog__invite" role="alert">
-                <p>{t("share.inviteConfirm", { email: state.inviteFor })}</p>
+                <p>{t("share.inviteConfirm", { email: inviteFor })}</p>
                 <p className="share-dialog__invite-note">{t("share.inviteWaitlistNote")}</p>
                 <div className="share-dialog__invite-actions">
                   <button
                     type="button"
                     className="btn btn--primary"
                     disabled={state.busy}
-                    onClick={() => void submit(state.inviteFor ?? "", true)}
+                    onClick={() => void submit(inviteFor, true)}
                   >
                     {t("share.inviteSend")}
                   </button>

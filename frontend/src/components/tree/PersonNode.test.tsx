@@ -108,6 +108,7 @@ interface RenderOptions {
   turningPoints?: DecryptedTurningPoint[];
   selected?: boolean;
   isFriendOnly?: boolean;
+  focusColor?: string;
 }
 
 function renderNode(person: DecryptedPerson, opts: RenderOptions = {}) {
@@ -118,10 +119,11 @@ function renderNode(person: DecryptedPerson, opts: RenderOptions = {}) {
     turningPoints = [],
     selected = false,
     isFriendOnly = false,
+    focusColor,
   } = opts;
   const props = {
     id: person.id,
-    data: { person, events, lifeEvents, classifications, turningPoints, isFriendOnly },
+    data: { person, events, lifeEvents, classifications, turningPoints, isFriendOnly, focusColor },
     selected,
     type: "person",
     isConnectable: true,
@@ -229,6 +231,25 @@ describe("PersonNode", () => {
   it("applies selected class when selected", () => {
     const { container } = renderNode(makePerson(), { selected: true });
     expect(container.querySelector(".person-node--selected")).toBeInTheDocument();
+  });
+
+  it("tints the top border with the focused pattern colour", () => {
+    const { container } = renderNode(makePerson(), { focusColor: "rgb(31, 119, 180)" });
+    expect(container.querySelector<HTMLElement>(".person-node")!.style.borderTopColor).toBe(
+      "rgb(31, 119, 180)",
+    );
+  });
+
+  it("leaves the border untouched without a focus colour", () => {
+    const { container } = renderNode(makePerson());
+    expect(container.querySelector<HTMLElement>(".person-node")!.style.borderTopColor).toBe("");
+  });
+
+  it("shows the adopted label alone, without a leading space, when there are no years", () => {
+    const { container } = renderNode(
+      makePerson({ birth_year: null, death_year: null, is_adopted: true }),
+    );
+    expect(container.querySelector(".person-node__years")!.textContent).toBe("(person.isadopted)");
   });
 
   it("applies friend-only class when isFriendOnly", () => {

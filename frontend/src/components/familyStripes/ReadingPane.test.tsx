@@ -178,3 +178,38 @@ describe("ReadingPane", () => {
     expect(screen.getByRole("button", { name: "mid Smith" }).closest("li")).toHaveClass("is-dim");
   });
 });
+
+describe("ReadingPane extras", () => {
+  it("names the category of a turning point", () => {
+    const turning: StripeEntry = {
+      id: "tp",
+      kind: "turning_point",
+      category: "recovery",
+      title: "Started therapy",
+      personIds: ["mid"],
+      spans: [{ from: 2001, to: 2001 }],
+      approx: false,
+    };
+    renderPane({ value: 2001, reading: readAt(rows, [turning], "years", 2001, NOW) });
+    expect(screen.getByText("Started therapy")).toBeInTheDocument();
+    expect(
+      screen.getByText(/timeline\.entryMeta:.*turningpoint\.category\.recovery/),
+    ).toBeInTheDocument();
+  });
+
+  it("fades the foot of the pane when more of the reading is scrolled out of sight", () => {
+    const scrollHeight = vi
+      .spyOn(HTMLElement.prototype, "scrollHeight", "get")
+      .mockReturnValue(900);
+    const clientHeight = vi
+      .spyOn(HTMLElement.prototype, "clientHeight", "get")
+      .mockReturnValue(300);
+    try {
+      renderPane({});
+      expect(screen.getByRole("complementary")).toHaveClass("fs-pane--more");
+    } finally {
+      scrollHeight.mockRestore();
+      clientHeight.mockRestore();
+    }
+  });
+});

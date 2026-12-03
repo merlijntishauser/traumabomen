@@ -416,6 +416,20 @@ describe("RelationshipDetailPanel", () => {
     expect(screen.queryByText("relationship.addPeriod")).not.toBeInTheDocument();
   });
 
+  it("shows an open-ended read-only period with a trailing dash", () => {
+    const props = defaultProps();
+    props.relationship = makeRelationship({
+      type: RelationshipType.BiologicalSibling,
+      periods: [{ start_year: 1990, end_year: null, status: PartnerStatus.Together }],
+    });
+    const { container } = render(<RelationshipDetailPanel {...props} />);
+
+    expect(container.querySelector(".detail-panel__period")).toHaveTextContent(
+      "relationship.status.together: 1990 -",
+    );
+    expect(container.querySelector(".detail-panel__period")!.textContent).not.toMatch(/- \d/);
+  });
+
   it("resets state when relationship prop changes", () => {
     const props = defaultProps();
     const { rerender } = render(<RelationshipDetailPanel {...props} />);

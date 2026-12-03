@@ -298,6 +298,63 @@ describe("WorkspacePanelHost", () => {
     expect(setJournalPanelOpen).toHaveBeenCalledWith(false);
   });
 
+  it("shows nothing when the selected person is not in the tree", () => {
+    const { container } = render(
+      <WorkspacePanelHost
+        panels={createMockPanels({ selectedPersonId: "gone" })}
+        handlers={createMockHandlers()}
+        entities={createMockEntities()}
+        treeData={createMockTreeData()}
+        visiblePatternIds={new Set()}
+        onTogglePatternVisibility={vi.fn()}
+        showReflectionPrompts={false}
+      />,
+    );
+    expect(container.innerHTML).toBe("");
+  });
+
+  describe("person page tools", () => {
+    function renderPerson(readOnly: boolean) {
+      const openJournal = vi.fn();
+      const create = vi.fn();
+      const persons = new Map<string, DecryptedPerson>([
+        ["p1", { id: "p1", name: "Alice", birth_year: 1990, gender: "female" } as DecryptedPerson],
+      ]);
+      render(
+        <WorkspacePanelHost
+          panels={createMockPanels({
+            selectedPersonId: "p1",
+            openJournal,
+            initialSection: "relationships",
+          })}
+          handlers={createMockHandlers()}
+          entities={createMockEntities()}
+          treeData={{ ...createMockTreeData(), persons }}
+          visiblePatternIds={new Set()}
+          onTogglePatternVisibility={vi.fn()}
+          showReflectionPrompts
+          onCreateSiblingGroup={create}
+          readOnly={readOnly}
+        />,
+      );
+      return { openJournal, create };
+    }
+
+    it("hands the journal and sibling group actions to the person page on an own tree", () => {
+      const { openJournal, create } = renderPerson(false);
+      fireEvent.click(screen.getByRole("button", { name: "personPage.writeJournal" }));
+      expect(openJournal).toHaveBeenCalledTimes(1);
+      fireEvent.click(screen.getByRole("button", { name: "siblingGroup.add" }));
+      expect(create).toHaveBeenCalledTimes(1);
+    });
+
+    it("withholds both from a tree shared read-only", () => {
+      renderPerson(true);
+      expect(screen.queryByText("personPage.writeJournal")).not.toBeInTheDocument();
+      expect(screen.queryByText("siblingGroup.add")).not.toBeInTheDocument();
+    });
+  });
+
   it("never opens the pattern manager or the journal for a shared tree", () => {
     const { container } = render(
       <WorkspacePanelHost

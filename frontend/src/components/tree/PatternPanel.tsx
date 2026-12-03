@@ -147,7 +147,7 @@ export function PatternPanel({
               <PatternEditForm
                 pattern={null}
                 entityMaps={entityMaps}
-                onSave={(_, data) => handleCreate(data)}
+                onSave={handleCreate}
                 onCancel={() => setEditingNew(false)}
                 onDelete={undefined}
               />
@@ -215,9 +215,7 @@ export function PatternPanel({
                   key={pattern.id}
                   pattern={pattern}
                   entityMaps={entityMaps}
-                  onSave={(patternId, data) =>
-                    patternId ? handleAutoSave(patternId, data) : undefined
-                  }
+                  onSave={(data) => handleAutoSave(pattern.id, data)}
                   onCancel={() => setExpandedId(null)}
                   onDelete={() => handleDelete(pattern.id)}
                 />
@@ -233,7 +231,7 @@ export function PatternPanel({
 interface PatternEditFormProps {
   pattern: DecryptedPattern | null;
   entityMaps: EntityMaps;
-  onSave: (patternId: string | null, data: Pattern) => Promise<unknown> | undefined;
+  onSave: (data: Pattern) => Promise<unknown> | undefined;
   onCancel: () => void;
   onDelete: (() => void) | undefined;
 }
@@ -277,7 +275,7 @@ function PatternEditForm({
         linkedEntities: p?.linked_entities ?? [],
       }),
       toData: buildPatternData,
-      onAutoSave: (data) => onSave(pattern?.id ?? null, data),
+      onAutoSave: onSave,
     });
 
   const linkedEntitySet = useMemo(
@@ -300,7 +298,7 @@ function PatternEditForm({
   function handleAdd() {
     const data = buildData();
     if (!data) return;
-    const result = onSave(null, data);
+    const result = onSave(data);
     Promise.resolve(result).then(
       () => report?.("saved"),
       () => report?.("error"),
@@ -308,8 +306,8 @@ function PatternEditForm({
   }
 
   function addEntity(entityType: LinkedEntity["entity_type"], entityId: string) {
-    const key = `${entityType}:${entityId}`;
-    if (linkedEntitySet.has(key)) return;
+    // The picker disables linked entries; this keeps a stray double link out of the data anyway.
+    if (linkedEntitySet.has(`${entityType}:${entityId}`)) return;
     changeAndCommit((d) => ({
       ...d,
       linkedEntities: [...d.linkedEntities, { entity_type: entityType, entity_id: entityId }],

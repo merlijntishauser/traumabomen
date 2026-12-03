@@ -132,6 +132,37 @@ describe("useTreeLayout", () => {
     expect(result.current.edges.length).toBeGreaterThan(0);
   });
 
+  it("adds a node and an edge for each sibling group", () => {
+    const persons = new Map([
+      ["p1", makePerson("p1", "Parent")],
+      ["p2", makePerson("p2", "Child")],
+    ]);
+    const rels = new Map([["r1", makeRel("r1", RelationshipType.BiologicalParent, "p1", "p2")]]);
+    const group = { id: "sg1", person_ids: ["p2"], members: [{ name: "Sib", birth_year: 2000 }] };
+    const layout = (siblingGroups?: Map<string, typeof group>) =>
+      renderHook(() =>
+        useTreeLayout(
+          persons,
+          rels,
+          emptyEvents,
+          null,
+          emptyLifeEvents,
+          { edgeStyle: "curved", showMarkers: false },
+          emptyClassifications,
+          undefined,
+          siblingGroups,
+        ),
+      ).result.current;
+
+    const without = layout();
+    const withGroup = layout(new Map([["sg1", group]]));
+
+    expect(without.nodes.map((n) => n.id)).toEqual(expect.not.arrayContaining(["sg1"]));
+    expect(withGroup.nodes).toHaveLength(without.nodes.length + 1);
+    expect(withGroup.nodes.some((n) => n.type === "siblingGroup")).toBe(true);
+    expect(withGroup.edges.length).toBeGreaterThan(without.edges.length);
+  });
+
   it("marks selected person node", () => {
     const persons = new Map([["p1", makePerson("p1", "Alice")]]);
     const { result } = renderHook(() =>

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type {
   ActivityStats,
@@ -216,6 +216,23 @@ describe("RetentionSection", () => {
     expect(screen.getByText("60%")).toBeInTheDocument();
   });
 
+  it("leaves cells blank, without a colour, for weeks a younger cohort has not reached", () => {
+    const data: RetentionStats = {
+      cohorts: [
+        { week: "2026-W01", signup_count: 10, retention: [100, 80] },
+        { week: "2026-W02", signup_count: 5, retention: [100] },
+      ],
+    };
+    render(<RetentionSection data={data} />);
+    const [, young] = screen.getAllByRole("row").slice(1);
+    const cells = within(young).getAllByRole("cell");
+    expect(cells).toHaveLength(4);
+    expect(cells[2]).toHaveTextContent("100%");
+    expect(cells[2].style.backgroundColor).not.toBe("");
+    expect(cells[3]).toBeEmptyDOMElement();
+    expect(cells[3].style.backgroundColor).toBe("");
+  });
+
   it("renders empty message when no cohorts", () => {
     const data: RetentionStats = { cohorts: [] };
     render(<RetentionSection data={data} />);
@@ -373,6 +390,39 @@ describe("WaitlistSection", () => {
     expect(screen.getByText("admin.waitlist.delete")).toBeInTheDocument();
   });
 
+  it("flags a disabled waitlist beside the capacity and shows when an entry was approved", () => {
+    const data: WaitlistListResponse = {
+      items: [
+        {
+          id: "w3",
+          email: "approved@example.com",
+          status: "approved",
+          created_at: "2026-02-01T00:00:00Z",
+          approved_at: "2026-03-05T12:00:00Z",
+        },
+      ],
+      waiting: 0,
+      approved: 1,
+      registered: 0,
+    };
+    const capacityData: WaitlistCapacity = {
+      active_users: 10,
+      max_active_users: 50,
+      waitlist_enabled: false,
+    };
+    render(
+      <WaitlistSection
+        data={data}
+        capacityData={capacityData}
+        approveMutation={makeMutation() as never}
+        deleteMutation={makeMutation() as never}
+      />,
+    );
+    expect(screen.getByText(/, admin\.waitlist\.disabled\)/)).toBeInTheDocument();
+    expect(screen.getByText("Mar 5, 2026")).toBeInTheDocument();
+    expect(screen.queryByText("common.notAvailable")).not.toBeInTheDocument();
+  });
+
   it("renders empty state when no items", () => {
     render(
       <WaitlistSection
@@ -413,6 +463,31 @@ describe("FeedbackSection", () => {
     expect(screen.getByText("user@example.com")).toBeInTheDocument();
     expect(screen.getByText("admin.feedbackMarkRead")).toBeInTheDocument();
     expect(screen.getByText("admin.feedbackDelete")).toBeInTheDocument();
+  });
+
+  it("cuts a long message to 100 characters and keeps the whole text as its title", () => {
+    const message = `${"a".repeat(100)}tail`;
+    render(
+      <FeedbackSection
+        data={{
+          items: [
+            {
+              id: "f9",
+              category: "general",
+              message,
+              user_email: null,
+              created_at: "2026-02-15T00:00:00Z",
+              is_read: true,
+            } satisfies FeedbackItem,
+          ],
+        }}
+        markReadMutation={makeMutation() as never}
+        deleteFeedbackMutation={makeMutation() as never}
+      />,
+    );
+    const cell = screen.getByText(`${"a".repeat(100)}...`);
+    expect(cell).toHaveAttribute("title", message);
+    expect(screen.queryByText(/tail/)).not.toBeInTheDocument();
   });
 
   it("renders empty state when no feedback", () => {

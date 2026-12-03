@@ -47,4 +47,20 @@ describe("DisplayNameSection", () => {
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
     expect(await screen.findByText("account.displayNameError")).toBeInTheDocument();
   });
+
+  it("shows an empty field when no name is set", async () => {
+    mockGetProfile.mockResolvedValue({ display_name: null });
+    render(<DisplayNameSection />);
+    expect(await screen.findByDisplayValue("")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "common.save" })).toBeDisabled();
+  });
+
+  it("stops loading and leaves the field empty when the profile cannot be read", async () => {
+    mockGetProfile.mockRejectedValue(new Error("offline"));
+    render(<DisplayNameSection />);
+    const input = await screen.findByRole("textbox");
+    expect(input).toHaveValue("");
+    expect(input).toBeEnabled();
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
+  });
 });

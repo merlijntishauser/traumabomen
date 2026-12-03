@@ -18,9 +18,21 @@ vi.mock("@xyflow/react", () => ({
     nodes: { id: string; type: string }[];
     onNodeClick: (event: unknown, node: unknown) => void;
     onPaneClick: () => void;
+    className?: string;
     children?: ReactNode;
   }) => (
-    <div data-testid="flow">
+    <div data-testid="flow" className={props.className}>
+      <button type="button" data-testid="pane" onClick={() => props.onPaneClick()} />
+      <button
+        type="button"
+        data-testid="node-ghost"
+        onClick={(event) => props.onNodeClick(event, { id: "ghost", type: "person" })}
+      />
+      <button
+        type="button"
+        data-testid="node-other"
+        onClick={(event) => props.onNodeClick(event, { id: "other", type: "other" })}
+      />
       {props.nodes.map((node) => (
         <button
           key={node.id}
@@ -168,5 +180,45 @@ describe("GuestTreeView", () => {
     for (const element of container.querySelectorAll("[href]")) {
       expect(element.getAttribute("href")?.startsWith("/trees")).toBe(false);
     }
+  });
+
+  it("leaves the card closed when a node that is not a person is clicked", () => {
+    renderView();
+    fireEvent.click(screen.getByTestId("node-other"));
+    expect(screen.queryByLabelText("Ada")).not.toBeInTheDocument();
+  });
+
+  it("opens no card for a person the copy does not hold", () => {
+    renderView();
+    fireEvent.click(screen.getByTestId("node-ghost"));
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(screen.getByTestId("flow")).toBeInTheDocument();
+  });
+
+  it("closes the person card when the empty canvas is clicked", () => {
+    renderView();
+    fireEvent.click(screen.getByTestId("node-p1"));
+    expect(screen.getByLabelText("Ada")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("pane"));
+    expect(screen.queryByLabelText("Ada")).not.toBeInTheDocument();
+  });
+
+  it("focuses a pattern on the canvas and leaves the focus from its panel", () => {
+    renderView();
+    expect(screen.getByTestId("flow")).not.toHaveClass("tree-canvas--focused");
+
+    fireEvent.click(screen.getByRole("button", { name: "pattern.focus.menu" }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Silence at the table" }));
+    expect(screen.getByTestId("flow")).toHaveClass("tree-canvas--focused");
+    expect(screen.getByRole("heading", { name: "Silence at the table" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "pattern.focus.exit" }));
+    expect(screen.getByTestId("flow")).not.toHaveClass("tree-canvas--focused");
+    expect(screen.queryByRole("heading", { name: "Silence at the table" })).not.toBeInTheDocument();
+  });
+
+  it("shows the view-only label without a date when the publish time is unreadable", () => {
+    render(<GuestTreeView state={state} publishedAt="not a date" />);
+    expect(screen.getByText("guest.view.viewOnly")).toBeInTheDocument();
   });
 });

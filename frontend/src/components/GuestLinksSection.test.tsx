@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import i18next from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
@@ -356,5 +356,40 @@ describe("GuestLinksSection", () => {
     expect(card.getByText(/could not be read/)).toBeInTheDocument();
     expect(card.queryByRole("button", { name: "Update what they see" })).not.toBeInTheDocument();
     expect(card.getByRole("button", { name: "End link" })).toBeInTheDocument();
+  });
+
+  it("says the links could not be listed when the list fails to load", async () => {
+    api.listGuestLinks.mockRejectedValue(new ApiError(500, "boom"));
+    await renderDialog();
+    expect(await screen.findByText(en["guestLinks.listError"])).toBeInTheDocument();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+  });
+
+  it("shows loading instead of counts while the tree is still loading", async () => {
+    mockTree = { ...mockTree, isLoading: true };
+    await renderDialog();
+    await screen.findByRole("heading", { name: "Share by link" });
+    expect(document.querySelector(".guest-links__summary")).toHaveTextContent(en["common.loading"]);
+    expect(screen.queryByText(/people, .* events/)).not.toBeInTheDocument();
+  });
+
+  it("still summarises a tree whose name has not been read yet", async () => {
+    mockTree = { ...mockTree, treeName: undefined as unknown as string };
+    await renderDialog();
+    expect(
+      await screen.findByText("12 people, 34 events, 3 patterns. Not your journal."),
+    ).toBeInTheDocument();
+  });
+
+  it("does not start a second link while one is being created", async () => {
+    mockPublish.mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+    await renderDialog();
+    await user.click(await screen.findByRole("button", { name: "Create link" }));
+    await waitFor(() => expect(mockPublish).toHaveBeenCalledTimes(1));
+
+    const form = document.querySelector(".guest-links__form") as HTMLFormElement;
+    fireEvent.submit(form);
+    expect(mockPublish).toHaveBeenCalledTimes(1);
   });
 });

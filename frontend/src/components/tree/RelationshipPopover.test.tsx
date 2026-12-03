@@ -197,4 +197,46 @@ describe("RelationshipPopover", () => {
     expect(screen.getByText("relationship.type.step_sibling")).toBeInTheDocument();
     expect(screen.getByText("relationship.type.half_sibling")).toBeInTheDocument();
   });
+
+  it("still labels a sibling group pill when the group is unknown", () => {
+    const { container } = render(
+      <RelationshipPopover
+        {...defaultProps}
+        connection={{
+          source: "sibling-group-missing",
+          target: "p2",
+          sourceHandle: null,
+          targetHandle: null,
+        }}
+      />,
+    );
+    const direction = container.querySelector(".relationship-popover__direction span")!;
+    expect(direction.textContent).toContain("siblingGroup.label");
+    expect(direction.textContent).toContain("Bob");
+  });
+
+  it("uses a question mark for an endpoint that is not in the tree", () => {
+    const { container } = render(
+      <RelationshipPopover
+        {...defaultProps}
+        connection={{ source: "ghost", target: "p2", sourceHandle: null, targetHandle: null }}
+      />,
+    );
+    const direction = container.querySelector(".relationship-popover__direction span")!;
+    expect(direction.textContent).toContain("?");
+    expect(direction.textContent).toContain("Bob");
+  });
+
+  it("opens the dialog modally only once when onClose changes", () => {
+    const showModal = vi.spyOn(HTMLDialogElement.prototype, "showModal");
+    showModal.mockClear();
+    const { rerender } = render(<RelationshipPopover {...defaultProps} />);
+    const callsAfterMount = showModal.mock.calls.length;
+
+    rerender(<RelationshipPopover {...defaultProps} onClose={vi.fn()} />);
+
+    expect(callsAfterMount).toBe(1);
+    expect(showModal).toHaveBeenCalledTimes(1);
+    showModal.mockRestore();
+  });
 });

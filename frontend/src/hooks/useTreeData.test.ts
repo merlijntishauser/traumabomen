@@ -360,6 +360,86 @@ describe("useTreeData", () => {
   });
 });
 
+describe("useTreeData corrupt blobs", () => {
+  const CORRUPT = "CORRUPT_DATA";
+
+  function corruptAware() {
+    mockDecrypt.mockImplementation(async (blob: string) => {
+      if (blob === CORRUPT) throw new Error("Decrypt failed");
+      return JSON.parse(blob);
+    });
+  }
+
+  it("skips a person that cannot be decrypted and reports it", async () => {
+    corruptAware();
+    vi.mocked(api.getPersons).mockResolvedValueOnce([
+      {
+        id: "p1",
+        encrypted_data: JSON.stringify({ name: "Alice", birth_year: 1980 }),
+      },
+      { id: "p-corrupt", encrypted_data: CORRUPT },
+    ] as never);
+
+    const { result } = renderHook(() => useTreeData("tree1"), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.persons.size).toBe(1);
+    expect(result.current.persons.get("p1")?.name).toBe("Alice");
+    expect(result.current.persons.has("p-corrupt")).toBe(false);
+    expect(mockCaptureMessage).toHaveBeenCalledWith("Failed to decrypt 1 persons", "warning");
+  });
+
+  it("skips a relationship that cannot be decrypted and reports it", async () => {
+    corruptAware();
+    vi.mocked(api.getRelationships).mockResolvedValueOnce([
+      {
+        id: "r1",
+        source_person_id: "p1",
+        target_person_id: "p2",
+        encrypted_data: JSON.stringify({ type: "partner", periods: [] }),
+      },
+      { id: "r-corrupt", source_person_id: "p1", target_person_id: "p3", encrypted_data: CORRUPT },
+    ] as never);
+
+    const { result } = renderHook(() => useTreeData("tree1"), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.relationships.size).toBe(1);
+    expect(result.current.relationships.has("r1")).toBe(true);
+    expect(result.current.relationships.has("r-corrupt")).toBe(false);
+    expect(mockCaptureMessage).toHaveBeenCalledWith("Failed to decrypt 1 relationships", "warning");
+  });
+
+  it("skips a journal entry that cannot be decrypted and reports it", async () => {
+    corruptAware();
+    vi.mocked(api.getJournalEntries).mockResolvedValueOnce([
+      {
+        id: "j1",
+        encrypted_data: JSON.stringify({ text: "Kept", linked_entities: [] }),
+        created_at: "2025-01-01T00:00:00Z",
+        updated_at: "2025-01-02T00:00:00Z",
+      },
+      {
+        id: "j-corrupt",
+        encrypted_data: CORRUPT,
+        created_at: "2025-01-01T00:00:00Z",
+        updated_at: "2025-01-01T00:00:00Z",
+      },
+    ] as never);
+
+    const { result } = renderHook(() => useTreeData("tree1"), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.journalEntries.size).toBe(1);
+    expect(result.current.journalEntries.get("j1")?.updated_at).toBe("2025-01-02T00:00:00Z");
+    expect(result.current.journalEntries.has("j-corrupt")).toBe(false);
+    expect(mockCaptureMessage).toHaveBeenCalledWith(
+      "Failed to decrypt 1 journal entries",
+      "warning",
+    );
+  });
+});
+
 describe("treeQueryKeys", () => {
   it("generates correct query keys", () => {
     expect(treeQueryKeys.tree("abc")).toEqual(["trees", "abc"]);

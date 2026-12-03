@@ -11,7 +11,11 @@ const mockUseStore = vi.fn().mockReturnValue(null);
 
 vi.mock("@xyflow/react", () => ({
   BaseEdge: (props: Record<string, unknown>) => (
-    <path data-testid="base-edge" d={props.path as string} />
+    <path
+      data-testid="base-edge"
+      d={props.path as string}
+      data-stroke-width={(props.style as { strokeWidth?: number } | undefined)?.strokeWidth}
+    />
   ),
   EdgeLabelRenderer: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="edge-label-renderer">{children}</div>
@@ -426,5 +430,44 @@ describe("RelationshipEdge", () => {
     const namesEl = tooltip!.querySelector(".edge-tooltip__names");
     // Should show "?" for missing names
     expect(namesEl!.textContent).toContain("?");
+  });
+
+  it("treats missing offsets as zero", () => {
+    const data = { ...baseProps().data };
+    delete data.sourceOffset;
+    delete data.targetOffset;
+    const props = baseProps({ data: { ...data, markerShape: "square" } });
+
+    render(
+      <svg>
+        <RelationshipEdge {...(props as EdgeProps<RelationshipEdgeData>)} />
+      </svg>,
+    );
+
+    const markers = screen
+      .getByTestId("edge-label-renderer")
+      .querySelectorAll(".edge-marker--square");
+    expect((markers[0] as HTMLElement).style.transform).toContain("translate(100px, 200px)");
+    expect((markers[1] as HTMLElement).style.transform).toContain("translate(300px, 200px)");
+  });
+
+  it("draws a selected edge two pixels thicker", () => {
+    const plain = render(
+      <svg>
+        <RelationshipEdge {...(baseProps() as EdgeProps<RelationshipEdgeData>)} />
+      </svg>,
+    );
+    const base = Number(plain.getByTestId("base-edge").getAttribute("data-stroke-width"));
+    plain.unmount();
+
+    render(
+      <svg>
+        <RelationshipEdge {...(baseProps({ selected: true }) as EdgeProps<RelationshipEdgeData>)} />
+      </svg>,
+    );
+
+    expect(Number(screen.getByTestId("base-edge").getAttribute("data-stroke-width"))).toBe(
+      base + 2,
+    );
   });
 });

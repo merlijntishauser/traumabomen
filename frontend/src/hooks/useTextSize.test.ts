@@ -49,6 +49,17 @@ describe("useTextSize", () => {
     expect(document.documentElement.getAttribute("data-text-size")).toBe("large");
   });
 
+  it("falls back to normal where there is no storage at all", () => {
+    vi.stubGlobal("localStorage", undefined);
+    try {
+      const { result } = renderHook(() => useTextSize());
+      expect(result.current.textSize).toBe("normal");
+      expect(document.documentElement.hasAttribute("data-text-size")).toBe(false);
+    } finally {
+      vi.stubGlobal("localStorage", localStorageMock);
+    }
+  });
+
   it("falls back to normal when storage throws", () => {
     const spy = vi.spyOn(localStorageMock, "getItem").mockImplementation(() => {
       throw new Error("SecurityError");

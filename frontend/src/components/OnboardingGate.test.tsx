@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { OnboardingGate } from "./OnboardingGate";
 
@@ -15,6 +16,19 @@ vi.mock("../lib/api", () => ({
 }));
 
 describe("OnboardingGate", () => {
+  it("opens the modal once when effects run twice, as in strict mode", () => {
+    const showModal = vi.spyOn(HTMLDialogElement.prototype, "showModal");
+    render(
+      <StrictMode>
+        <OnboardingGate onAcknowledged={vi.fn()} />
+      </StrictMode>,
+    );
+
+    expect(screen.getByRole("dialog", { hidden: true })).toHaveAttribute("open");
+    expect(showModal).toHaveBeenCalledTimes(1);
+    showModal.mockRestore();
+  });
+
   it("renders all four information blocks", () => {
     const onAcknowledged = vi.fn();
     render(<OnboardingGate onAcknowledged={onAcknowledged} />);

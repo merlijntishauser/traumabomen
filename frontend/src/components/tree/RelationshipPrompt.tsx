@@ -33,10 +33,12 @@ export function RelationshipPrompt({
     personYear != null && targetYear != null ? personYear < targetYear : true;
   const sourceIsNew = swapped ? !defaultSourceIsNew : defaultSourceIsNew;
 
-  const sourceId = sourceIsNew ? person.id : (targetPersonId ?? "");
-  const targetId = sourceIsNew ? (targetPersonId ?? "") : person.id;
-  const sourceName = sourceIsNew ? person.name : (targetPerson?.name ?? "");
-  const targetName = sourceIsNew ? (targetPerson?.name ?? "") : person.name;
+  const otherId = targetPersonId ?? "";
+  const otherName = targetPerson?.name ?? "";
+  const sourceId = sourceIsNew ? person.id : otherId;
+  const targetId = sourceIsNew ? otherId : person.id;
+  const sourceName = sourceIsNew ? person.name : otherName;
+  const targetName = sourceIsNew ? otherName : person.name;
 
   const otherPersons = Array.from(allPersons.entries()).filter(([id]) => id !== person.id);
 

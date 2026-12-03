@@ -283,7 +283,7 @@ export function AuthModal({ mode, hint, salt, onUnlockSuccess, onReauthSuccess, 
                   {t("auth.passphrase")}
                 </label>
                 <PassphraseInput
-                  ref={showCredentials ? undefined : inputRef}
+                  ref={inputRef}
                   id="auth-modal-passphrase"
                   required
                   value={state.passphrase}

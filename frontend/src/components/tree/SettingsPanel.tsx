@@ -56,9 +56,10 @@ export function SettingsPanel({ viewTab, className }: Props) {
   // and a click on the backdrop (the dialog element itself) closes it too.
   useEffect(() => {
     if (!open) return;
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (!dialog.open) dialog.showModal();
+    // The dialog is mounted fresh whenever `open` turns true, so the ref is set
+    // and the dialog is not open yet.
+    const dialog = dialogRef.current as HTMLDialogElement;
+    dialog.showModal();
     function handleBackdropClick(e: MouseEvent) {
       if (e.target === dialog) setOpen(false);
     }

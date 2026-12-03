@@ -36,6 +36,11 @@ function resolve(ref: JournalLinkedRef, overrides: Partial<typeof emptyMaps> = {
 }
 
 describe("resolveChipLabel", () => {
+  it("falls back to the id for an entity type this version does not know", () => {
+    const ref = { entity_type: "from_the_future", entity_id: "x1" } as unknown as JournalLinkedRef;
+    expect(resolve(ref)).toBe("x1");
+  });
+
   it("resolves person name", () => {
     const persons = new Map([["p1", { id: "p1", name: "Alice" } as DecryptedPerson]]);
     expect(resolve({ entity_type: "person", entity_id: "p1" }, { persons })).toBe("Alice");

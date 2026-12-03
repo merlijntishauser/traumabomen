@@ -22,11 +22,10 @@ export function CanvasSettingsContent({
   const [exporting, setExporting] = useState(false);
   const [confirmPlaintext, setConfirmPlaintext] = useState(false);
 
-  async function handleExportEncrypted() {
-    if (!onExportEncrypted) return;
+  async function handleExportEncrypted(exportEncrypted: () => Promise<void>) {
     setExporting(true);
     try {
-      await onExportEncrypted();
+      await exportEncrypted();
     } finally {
       setExporting(false);
     }
@@ -190,7 +189,7 @@ export function CanvasSettingsContent({
               <button
                 type="button"
                 className="settings-panel__btn"
-                onClick={handleExportEncrypted}
+                onClick={() => handleExportEncrypted(onExportEncrypted)}
                 disabled={exporting}
               >
                 {t("export.downloadBackup")}

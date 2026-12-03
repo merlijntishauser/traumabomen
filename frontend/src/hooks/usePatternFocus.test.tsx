@@ -41,6 +41,14 @@ describe("usePatternFocus", () => {
     expect(result.current.displayNodes[1].className).toContain("rf-node-dimmed");
   });
 
+  it("treats a focus id that no longer matches a pattern as no spotlight", () => {
+    const { result } = renderHook(() => usePatternFocus(patterns, nodes, "gone"));
+    expect(result.current.focusedPatternId).toBe("gone");
+    expect(result.current.focusedPattern).toBeNull();
+    expect(result.current.focusColor).toBeNull();
+    expect(result.current.displayNodes).toBe(nodes);
+  });
+
   it("honours an initial focus id", () => {
     const { result } = renderHook(() => usePatternFocus(patterns, nodes, "p1"));
     expect(result.current.focusedPattern?.id).toBe("p1");

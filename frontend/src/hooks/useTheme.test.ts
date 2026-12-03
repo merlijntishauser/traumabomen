@@ -52,6 +52,16 @@ describe("useTheme", () => {
     spy.mockRestore();
   });
 
+  it("falls back to dark when localStorage does not exist", () => {
+    vi.stubGlobal("localStorage", undefined);
+    try {
+      const { result } = renderHook(() => useTheme());
+      expect(result.current.theme).toBe("dark");
+    } finally {
+      vi.stubGlobal("localStorage", localStorageMock);
+    }
+  });
+
   it("reads stored theme from localStorage", () => {
     localStorage.setItem(STORAGE_KEY, "light");
     const { result } = renderHook(() => useTheme());

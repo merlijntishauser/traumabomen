@@ -65,8 +65,7 @@ function endedByDeath(
 
 function partnerRole(rel: DecryptedRelationship, deathYearOf: DeathYearOf): GlanceRole {
   if (rel.periods.length === 0) return "partnerOf";
-  const latest = rel.periods.toSorted((a, b) => a.start_year - b.start_year).at(-1);
-  if (!latest) return "formerPartnerOf";
+  const latest = rel.periods.reduce((a, b) => (b.start_year >= a.start_year ? b : a));
   if (latest.status === PartnerStatus.Separated || latest.status === PartnerStatus.Divorced) {
     return "formerPartnerOf";
   }

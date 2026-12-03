@@ -29,6 +29,12 @@ describe("registrationErrorFor", () => {
     });
   });
 
+  it("does not blame the email for a 422 whose detail is not a list of issues", () => {
+    expect(registrationErrorFor(new ApiError(422, "Unprocessable"))).toEqual({
+      key: "auth.registerError",
+    });
+  });
+
   it("maps invite errors", () => {
     expect(registrationErrorFor(new ApiError(400, "invalid_or_expired_invite"))).toEqual({
       key: "waitlist.invalidInvite",

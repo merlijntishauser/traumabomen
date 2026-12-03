@@ -441,7 +441,7 @@ export function StripesField(props: StripesFieldProps) {
                 row={row}
                 y={y}
                 cell={geometryCell}
-                entries={byPerson.get(row.person.id) ?? []}
+                entries={byPerson.get(row.person.id) as StripeEntry[]}
                 lit={lit}
                 hatch={hatch}
               />

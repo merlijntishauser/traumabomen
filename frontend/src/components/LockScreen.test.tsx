@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { LockScreen } from "./LockScreen";
 
@@ -11,6 +12,21 @@ vi.mock("react-i18next", () => ({
 }));
 
 describe("LockScreen", () => {
+  it("opens the modal once when effects run twice", () => {
+    const showModal = vi.spyOn(HTMLDialogElement.prototype, "showModal");
+    try {
+      render(
+        <StrictMode>
+          <LockScreen wrongAttempts={0} onUnlock={vi.fn()} onLogout={vi.fn()} />
+        </StrictMode>,
+      );
+      expect(showModal).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole("dialog")).toHaveAttribute("open");
+    } finally {
+      showModal.mockRestore();
+    }
+  });
+
   it("renders lock screen with title and input", () => {
     const onUnlock = vi.fn();
     render(<LockScreen wrongAttempts={0} onUnlock={onUnlock} onLogout={vi.fn()} />);

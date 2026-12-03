@@ -474,3 +474,89 @@ describe("parseGuestCopy", () => {
     expect(Object.getPrototypeOf(parsed.persons[0])).toBe(Object.prototype);
   });
 });
+
+describe("guest copy gaps in older records and validation edges", () => {
+  it("builds empty lists and a null active period for a relationship that lacks them", () => {
+    const state = demoState();
+    const [rel] = state.relationships.values();
+    const legacy: Partial<typeof rel> = { ...rel };
+    delete legacy.periods;
+    delete legacy.active_period;
+    state.relationships.set(rel.id, legacy as typeof rel);
+    const out = buildGuestCopy(state, NOW, "en").relationships.find((r) => r.id === rel.id);
+    expect(out?.periods).toEqual([]);
+    expect(out?.active_period).toBeNull();
+  });
+
+  it("keeps only the known fields of an active period", () => {
+    const state = demoState();
+    const [rel] = state.relationships.values();
+    state.relationships.set(rel.id, {
+      ...rel,
+      active_period: { start_year: 1990, end_year: 1995, secret: "x" },
+    } as unknown as typeof rel);
+    const out = buildGuestCopy(state, NOW, "en").relationships.find((r) => r.id === rel.id);
+    expect(out?.active_period).toEqual({ start_year: 1990, end_year: 1995 });
+  });
+
+  it("gives an event with no tags an empty tag list", () => {
+    const state = demoState();
+    const [ev] = state.events.values();
+    const legacy: Partial<typeof ev> = { ...ev };
+    delete legacy.tags;
+    state.events.set(ev.id, legacy as typeof ev);
+    const out = buildGuestCopy(state, NOW, "en").events.find((e) => e.id === ev.id);
+    expect(out?.tags).toEqual([]);
+  });
+
+  it("turns an empty subcategory into null and a missing period list into an empty one", () => {
+    const state = demoState();
+    const [c] = state.classifications.values();
+    const legacy: Partial<typeof c> = { ...c, dsm_subcategory: "" };
+    delete legacy.periods;
+    state.classifications.set(c.id, legacy as typeof c);
+    const out = buildGuestCopy(state, NOW, "en").classifications.find((x) => x.id === c.id);
+    expect(out?.dsm_subcategory).toBeNull();
+    expect(out?.periods).toEqual([]);
+  });
+
+  it("rejects an object with a foreign prototype, accepts one with none", () => {
+    class Evil {
+      version = GUEST_COPY_VERSION;
+    }
+    expectRejected(Object.assign(new Evil(), demoCopy()));
+    expectRejected(new Date());
+    const copy = demoCopy();
+    copy.persons[0] = Object.assign(Object.create(null), copy.persons[0]);
+    expect(() => parseGuestCopy(copy)).not.toThrow();
+  });
+
+  it("rejects a non-finite or huge canvas coordinate", () => {
+    for (const bad of [Number.POSITIVE_INFINITY, 1e12, "5"]) {
+      const copy = demoCopy();
+      copy.persons[0].position = { x: bad as number, y: 0 };
+      expectRejected(copy);
+    }
+  });
+
+  it("rejects a non-boolean where a boolean belongs", () => {
+    const copy = demoCopy();
+    (copy.persons[0] as unknown as { is_adopted: string }).is_adopted = "yes";
+    expectRejected(copy);
+  });
+
+  it("parses a sibling group with a canvas position", () => {
+    const copy = demoCopy();
+    copy.siblingGroups.push({
+      id: "sg-pos",
+      person_ids: [copy.persons[0].id],
+      members: [],
+      position: { x: 4, y: -2 },
+    });
+    expect(parseGuestCopy(copy).siblingGroups.at(-1)?.position).toEqual({ x: 4, y: -2 });
+  });
+
+  it("rejects a publish time that matches the shape but is not a date", () => {
+    expectRejected({ ...demoCopy(), publishedAt: "2026-13-45T25:61:61Z" });
+  });
+});

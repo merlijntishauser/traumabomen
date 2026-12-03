@@ -51,6 +51,18 @@ describe("PersonLinkField", () => {
     expect(screen.getByText("Alice, Bob")).toBeInTheDocument();
   });
 
+  it("leaves out selected ids that are not in the tree when naming the links", () => {
+    render(
+      <PersonLinkField
+        allPersons={allPersons}
+        selectedIds={new Set(["a", "gone", "b"])}
+        onChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Alice, Bob")).toBeInTheDocument();
+  });
+
   it("collapses checkboxes when button clicked again", () => {
     render(
       <PersonLinkField allPersons={allPersons} selectedIds={new Set(["a"])} onChange={vi.fn()} />,

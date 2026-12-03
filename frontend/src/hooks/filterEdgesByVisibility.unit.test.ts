@@ -109,6 +109,34 @@ describe("filterEdgesByVisibility", () => {
     expect(result[0].id).toBe("3");
   });
 
+  it("keeps edges whose type has no visibility toggle", () => {
+    const edges = [makeEdge("1", "unknown_type" as RelationshipType)];
+    const none = {
+      showParentEdges: false,
+      showPartnerEdges: false,
+      showSiblingEdges: false,
+      showFriendEdges: false,
+    };
+    expect(filterEdgesByVisibility(edges, none).map((e) => e.id)).toEqual(["1"]);
+  });
+
+  it("keeps edges that carry neither a relationship nor an inferred type", () => {
+    const bare: RelationshipEdgeType = {
+      id: "bare",
+      type: "relationship",
+      source: "a",
+      target: "b",
+      data: { edgeStyle: "curved" },
+    };
+    const none = {
+      showParentEdges: false,
+      showPartnerEdges: false,
+      showSiblingEdges: false,
+      showFriendEdges: false,
+    };
+    expect(filterEdgesByVisibility([bare], none).map((e) => e.id)).toEqual(["bare"]);
+  });
+
   it("can hide multiple types simultaneously", () => {
     const edges = [
       makeEdge("1", RelationshipType.BiologicalParent),

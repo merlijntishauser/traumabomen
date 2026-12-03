@@ -575,4 +575,39 @@ describe("RelationshipsTab", () => {
       expect(screen.getByText("Charlie")).toBeInTheDocument();
     });
   });
+
+  describe("inferred siblings with unknown people", () => {
+    it("shows question marks for a sibling and shared parent missing from the tree", () => {
+      const props = defaultProps();
+      props.inferredSiblings = [
+        { personAId: "p1", personBId: "ghost", type: "half_sibling", sharedParentIds: ["gone"] },
+      ];
+      render(<RelationshipsTab {...props} />);
+
+      expect(screen.getByText("relationship.type.half_sibling")).toBeInTheDocument();
+      expect(screen.getByText("?")).toBeInTheDocument();
+      expect(screen.getByText("relationship.viaParent:?")).toBeInTheDocument();
+    });
+
+    it("names the shared parents that are known", () => {
+      const props = defaultProps();
+      props.inferredSiblings = [
+        { personAId: "p2", personBId: "p1", type: "full_sibling", sharedParentIds: ["p3"] },
+      ];
+      render(<RelationshipsTab {...props} />);
+
+      expect(screen.getByText("Bob")).toBeInTheDocument();
+      expect(screen.getByText("relationship.viaParent:Charlie")).toBeInTheDocument();
+    });
+  });
+
+  describe("partner with a person missing from the tree", () => {
+    it("shows a question mark for the unknown partner", () => {
+      const props = defaultProps();
+      props.relationships = [makeRelationship({ target_person_id: "ghost" })];
+      render(<RelationshipsTab {...props} />);
+
+      expect(screen.getByText("?")).toBeInTheDocument();
+    });
+  });
 });

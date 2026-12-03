@@ -35,6 +35,8 @@ const mockGetKeyRing = vi.fn();
 const mockSyncTree = vi.fn();
 const mockUpdateKeyRing = vi.fn();
 const mockUpdateSalt = vi.fn();
+const mockGetProfile = vi.fn();
+let mockFlags: Record<string, boolean> = {};
 
 vi.mock("../../lib/api", () => ({
   changePassword: (...args: unknown[]) => mockChangePassword(...args),
@@ -43,6 +45,7 @@ vi.mock("../../lib/api", () => ({
   getClassifications: (...args: unknown[]) => mockGetClassifications(...args),
   getEvents: (...args: unknown[]) => mockGetEvents(...args),
   getJournalEntries: (...args: unknown[]) => mockGetJournalEntries(...args),
+  getProfile: (...args: unknown[]) => mockGetProfile(...args),
   getKeyRing: (...args: unknown[]) => mockGetKeyRing(...args),
   getLifeEvents: (...args: unknown[]) => mockGetLifeEvents(...args),
   getPatterns: (...args: unknown[]) => mockGetPatterns(...args),
@@ -58,7 +61,7 @@ vi.mock("../../lib/api", () => ({
 }));
 
 vi.mock("../../hooks/useFeatureFlags", () => ({
-  useFeatureFlags: () => ({ data: {} }),
+  useFeatureFlags: () => ({ data: mockFlags }),
 }));
 
 const mockDecryptFromApi = vi.fn();
@@ -169,6 +172,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockI18nLanguage = "en";
   mockIsMigrated = false;
+  mockFlags = {};
+  mockGetProfile.mockResolvedValue({ display_name: null });
   mockGetEncryptionSalt.mockResolvedValue({
     encryption_salt: "salt",
     passphrase_hint: null,
@@ -509,6 +514,27 @@ describe("SettingsPanel", () => {
       expect(screen.getByPlaceholderText("account.currentPassword")).toBeInTheDocument();
       expect(screen.getByText("account.changePassphrase")).toBeInTheDocument();
       expect(screen.getByPlaceholderText("account.currentPassphrase")).toBeInTheDocument();
+    });
+
+    it("shows the display name section only when tree sharing is on", async () => {
+      const user = userEvent.setup();
+      mockFlags = { tree_sharing: true };
+      renderPanel();
+      await openPanel(user);
+      await switchToTab(user, "settings.security");
+
+      expect(await screen.findByLabelText("account.displayName")).toBeInTheDocument();
+    });
+
+    it("hides the display name section while tree sharing is off", async () => {
+      const user = userEvent.setup();
+      renderPanel();
+      await openPanel(user);
+      await switchToTab(user, "settings.security");
+
+      expect(screen.getByText("account.changePassphrase")).toBeInTheDocument();
+      expect(screen.queryByLabelText("account.displayName")).not.toBeInTheDocument();
+      expect(mockGetProfile).not.toHaveBeenCalled();
     });
 
     it("delete tab shows delete account section", async () => {

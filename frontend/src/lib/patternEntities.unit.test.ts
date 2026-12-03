@@ -10,6 +10,7 @@ import type { LinkedEntity } from "../types/domain";
 import {
   buildPersonEntityGroups,
   classificationLabel,
+  countGenerations,
   derivePersonIds,
   type EntityMaps,
   resolveLinkedEntity,
@@ -169,7 +170,73 @@ describe("resolveLinkedEntity", () => {
   });
 });
 
+describe("countGenerations", () => {
+  const persons = new Map([
+    ["a", makePerson("a", "A")],
+    ["b", { ...makePerson("b", "B"), birth_year: 2030 }],
+    ["d", { ...makePerson("d", "D"), birth_year: 2000 }],
+    ["c", { ...makePerson("c", "C"), birth_year: null }],
+  ]);
+
+  it("counts one generation for a single birth year", () => {
+    expect(countGenerations(["a"], persons)).toBe(1);
+  });
+
+  it("rounds the birth-year range up to 25-year generations", () => {
+    expect(countGenerations(["a", "b"], persons)).toBe(2);
+    expect(countGenerations(["a", "d"], persons)).toBe(1);
+  });
+
+  it("ignores people without a birth year and people not in the tree", () => {
+    expect(countGenerations(["a", "c", "ghost"], persons)).toBe(1);
+  });
+});
+
+describe("resolveLinkedEntity fallbacks", () => {
+  it("leaves the person name empty when the person is not in the tree", () => {
+    const maps = emptyMaps();
+    maps.events.set("e1", makeEvent("e1", "Loss", ["ghost"]));
+    const result = resolveLinkedEntity({ entity_type: "trauma_event", entity_id: "e1" }, maps, t);
+    expect(result).toEqual({ label: "Loss", personName: "", personId: "ghost" });
+  });
+
+  it("leaves person fields empty for an event attached to nobody", () => {
+    const maps = emptyMaps();
+    maps.events.set("e1", makeEvent("e1", "Loss", []));
+    const result = resolveLinkedEntity({ entity_type: "trauma_event", entity_id: "e1" }, maps, t);
+    expect(result).toEqual({ label: "Loss", personName: "", personId: "" });
+  });
+
+  it("falls back to a placeholder label for a missing classification", () => {
+    const result = resolveLinkedEntity(
+      { entity_type: "classification", entity_id: "nope" },
+      emptyMaps(),
+      t,
+    );
+    expect(result).toEqual({ label: "?", personName: "", personId: "" });
+  });
+
+  it("leaves the person name empty for a classification whose person is missing", () => {
+    const maps = emptyMaps();
+    maps.classifications.set("c1", makeClassification("c1", ["ghost"]));
+    const result = resolveLinkedEntity({ entity_type: "classification", entity_id: "c1" }, maps, t);
+    expect(result).toEqual({ label: "dsm.anxiety", personName: "", personId: "ghost" });
+  });
+
+  it("leaves person fields empty for a classification attached to nobody", () => {
+    const maps = emptyMaps();
+    maps.classifications.set("c1", makeClassification("c1", []));
+    const result = resolveLinkedEntity({ entity_type: "classification", entity_id: "c1" }, maps, t);
+    expect(result).toEqual({ label: "dsm.anxiety", personName: "", personId: "" });
+  });
+});
+
 describe("derivePersonIds", () => {
+  it("ignores linked entities of an unknown type", () => {
+    const entities = [{ entity_type: "mystery" as LinkedEntity["entity_type"], entity_id: "x" }];
+    expect(derivePersonIds(entities, emptyMaps())).toEqual([]);
+  });
+
   it("collects person IDs from mixed entity types", () => {
     const maps = emptyMaps();
     maps.events.set("e1", makeEvent("e1", "X", ["p1", "p2"]));
@@ -230,6 +297,19 @@ describe("buildPersonEntityGroups", () => {
     expect(groups[0].entities.map((e) => e.type).sort()).toEqual([
       "classification",
       "turning_point",
+    ]);
+  });
+
+  it("names a person missing from the tree with a placeholder", () => {
+    const maps = emptyMaps();
+    maps.events.set("e1", makeEvent("e1", "Loss", ["ghost"]));
+    const groups = buildPersonEntityGroups(maps, t);
+    expect(groups).toEqual([
+      {
+        personId: "ghost",
+        personName: "?",
+        entities: [{ type: "trauma_event", id: "e1", label: "Loss" }],
+      },
     ]);
   });
 
