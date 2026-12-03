@@ -72,6 +72,10 @@ elif [[ "$LANG" == "typescript" ]]; then
   LINE_BASELINE=$(jq -r ".typescript_lines" "$BASELINE_FILE")
   LINE_CURRENT=$(jq '.total.lines.pct | floor' "$COVERAGE_FILE")
   check_gate "typescript/lines" "$LINE_CURRENT" "$LINE_BASELINE" || FAILED=1
+
+  BRANCH_BASELINE=$(jq -r ".typescript_branches" "$BASELINE_FILE")
+  BRANCH_CURRENT=$(jq '.total.branches.pct | floor' "$COVERAGE_FILE")
+  check_gate "typescript/branches" "$BRANCH_CURRENT" "$BRANCH_BASELINE" || FAILED=1
 fi
 
 exit "$FAILED"

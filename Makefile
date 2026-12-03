@@ -145,8 +145,9 @@ ratchet: ## Update coverage baseline to current values
 	@PY=$$(docker compose exec api python3 -c "import json; d=json.load(open('coverage.json')); print(int(d['totals']['percent_covered']))"); \
 	TS_STMT=$$(docker compose exec frontend node -e "const d=require('./coverage/coverage-summary.json'); console.log(Math.floor(d.total.statements.pct))"); \
 	TS_LINE=$$(docker compose exec frontend node -e "const d=require('./coverage/coverage-summary.json'); console.log(Math.floor(d.total.lines.pct))"); \
-	echo "{\"python\": $$PY, \"typescript_statements\": $$TS_STMT, \"typescript_lines\": $$TS_LINE}" > .coverage-baseline.json; \
-	echo "Updated baseline: python=$$PY% typescript statements=$$TS_STMT% lines=$$TS_LINE%"
+	TS_BRANCH=$$(docker compose exec frontend node -e "const d=require('./coverage/coverage-summary.json'); console.log(Math.floor(d.total.branches.pct))"); \
+	echo "{\"python\": $$PY, \"typescript_statements\": $$TS_STMT, \"typescript_lines\": $$TS_LINE, \"typescript_branches\": $$TS_BRANCH}" > .coverage-baseline.json; \
+	echo "Updated baseline: python=$$PY% typescript statements=$$TS_STMT% lines=$$TS_LINE% branches=$$TS_BRANCH%"
 
 # --- Performance ---
 
