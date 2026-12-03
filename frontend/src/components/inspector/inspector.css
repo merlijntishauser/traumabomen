@@ -155,6 +155,12 @@
   box-shadow: none;
 }
 
+/* The range keeps no border or shadow, so keyboard focus needs its own ring. */
+.inspector-field input[type="range"]:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+
 fieldset.inspector-field {
   border: none;
   padding: 0;

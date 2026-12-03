@@ -36,6 +36,12 @@
   border-bottom: 1px solid var(--color-border-secondary);
 }
 
+/* The visibility switch is a sibling of the header button (a control may not
+   sit inside a button), laid over the slot the header keeps for it. */
+.pattern-panel__item-row {
+  position: relative;
+}
+
 .pattern-panel__item-header {
   display: flex;
   align-items: center;
@@ -76,7 +82,18 @@
   flex-shrink: 0;
 }
 
+.pattern-panel__visibility-slot {
+  width: calc(14px + 2 * var(--space-1));
+  flex-shrink: 0;
+}
+
 .pattern-panel__visibility-btn {
+  position: absolute;
+  top: 50%;
+  /* Right padding of the header, the chevron and the gap before it. */
+  right: calc(var(--space-5) + 14px + var(--space-2\.5));
+  translate: 0 -50%;
+  display: flex;
   background: none;
   border: none;
   cursor: pointer;

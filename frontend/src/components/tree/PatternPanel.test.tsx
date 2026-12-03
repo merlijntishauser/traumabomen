@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type {
   DecryptedClassification,
@@ -241,7 +242,7 @@ describe("PatternPanel", () => {
     const patterns = new Map<string, DecryptedPattern>([["pat1", mockPattern]]);
     const props = renderPanel({ patterns, visiblePatternIds: new Set(["pat1"]) });
 
-    const visibilityBtn = screen.getByLabelText("pattern.visible");
+    const visibilityBtn = screen.getByRole("switch", { name: "pattern.showOnCanvas" });
     fireEvent.click(visibilityBtn);
 
     expect(props.onToggleVisibility).toHaveBeenCalledWith("pat1");
@@ -693,31 +694,43 @@ describe("PatternPanel", () => {
   describe("visibility switch", () => {
     const patterns = new Map<string, DecryptedPattern>([["pat1", mockPattern]]);
 
-    it("marks a hidden pattern as off and labels it hidden", () => {
+    it("marks a hidden pattern as off", () => {
       renderPanel({ patterns, visiblePatternIds: new Set() });
-      const toggle = screen.getByRole("switch", { name: "pattern.hidden" });
+      const toggle = screen.getByRole("switch", { name: "pattern.showOnCanvas" });
       expect(toggle).toHaveAttribute("aria-checked", "false");
       expect(toggle).toHaveClass("pattern-panel__visibility-btn--hidden");
-      expect(screen.queryByLabelText("pattern.visible")).not.toBeInTheDocument();
+    });
+
+    it("is a real button beside the row's expand button, not inside it", () => {
+      renderPanel({ patterns, visiblePatternIds: new Set(["pat1"]) });
+      const toggle = screen.getByRole("switch");
+      expect(toggle.tagName).toBe("BUTTON");
+      expect(toggle.closest(".pattern-panel__item-header")).toBeNull();
+      const header = document.querySelector(".pattern-panel__item-header");
+      expect(header).toHaveAttribute("aria-expanded", "false");
     });
 
     it("marks a visible pattern as on without the hidden modifier", () => {
       renderPanel({ patterns, visiblePatternIds: new Set(["pat1"]) });
-      const toggle = screen.getByRole("switch", { name: "pattern.visible" });
+      const toggle = screen.getByRole("switch", { name: "pattern.showOnCanvas" });
       expect(toggle).toHaveAttribute("aria-checked", "true");
       expect(toggle).not.toHaveClass("pattern-panel__visibility-btn--hidden");
     });
 
-    it.each(["Enter", " "])("toggles on the %j key without expanding the row", (key) => {
+    it.each(["{Enter}", " "])("toggles on %j without expanding the row", async (key) => {
+      const user = userEvent.setup();
       const props = renderPanel({ patterns, visiblePatternIds: new Set(["pat1"]) });
-      fireEvent.keyDown(screen.getByRole("switch"), { key });
+      screen.getByRole("switch").focus();
+      await user.keyboard(key);
       expect(props.onToggleVisibility).toHaveBeenCalledWith("pat1");
       expect(screen.queryByTestId("pattern-name-input")).not.toBeInTheDocument();
     });
 
-    it("ignores other keys", () => {
+    it("ignores other keys", async () => {
+      const user = userEvent.setup();
       const props = renderPanel({ patterns, visiblePatternIds: new Set(["pat1"]) });
-      fireEvent.keyDown(screen.getByRole("switch"), { key: "a" });
+      screen.getByRole("switch").focus();
+      await user.keyboard("a");
       expect(props.onToggleVisibility).not.toHaveBeenCalled();
     });
   });

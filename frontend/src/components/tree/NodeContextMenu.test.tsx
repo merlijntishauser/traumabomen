@@ -94,6 +94,97 @@ describe("NodeContextMenu", () => {
     expect(props.onClose).toHaveBeenCalled();
   });
 
+  describe("keyboard", () => {
+    it("is named, and moves focus to the first item when it opens", () => {
+      renderMenu();
+      expect(screen.getByRole("menu", { name: "nodeMenu.label" })).toBeInTheDocument();
+      expect(screen.getByRole("menuitem", { name: "nodeMenu.addTrauma" })).toHaveFocus();
+    });
+
+    it("moves between items with the arrow keys, Home and End, wrapping at the ends", async () => {
+      const user = userEvent.setup();
+      renderMenu();
+      await user.keyboard("{ArrowDown}");
+      expect(screen.getByRole("menuitem", { name: "nodeMenu.addLifeEvent" })).toHaveFocus();
+      await user.keyboard("{End}");
+      expect(screen.getByRole("menuitem", { name: "nodeMenu.deletePerson" })).toHaveFocus();
+      await user.keyboard("{ArrowDown}");
+      expect(screen.getByRole("menuitem", { name: "nodeMenu.addTrauma" })).toHaveFocus();
+      await user.keyboard("{ArrowUp}");
+      expect(screen.getByRole("menuitem", { name: "nodeMenu.deletePerson" })).toHaveFocus();
+      await user.keyboard("{Home}");
+      expect(screen.getByRole("menuitem", { name: "nodeMenu.addTrauma" })).toHaveFocus();
+    });
+
+    it("activates the focused item with Enter", async () => {
+      const user = userEvent.setup();
+      const props = renderMenu();
+      await user.keyboard("{ArrowDown}{Enter}");
+      expect(props.onOpenSection).toHaveBeenCalledWith("p1", "life_event");
+    });
+
+    it("keeps focus on the delete control while confirming and cancelling", async () => {
+      const user = userEvent.setup();
+      renderMenu();
+      await user.keyboard("{End}{Enter}");
+      expect(screen.getByRole("menuitem", { name: "nodeMenu.confirmDelete" })).toHaveFocus();
+      await user.keyboard("{ArrowDown}{Enter}");
+      expect(screen.getByRole("menuitem", { name: "nodeMenu.deletePerson" })).toHaveFocus();
+    });
+
+    it("gives focus back to what had it before when it closes", () => {
+      const trigger = document.createElement("button");
+      document.body.appendChild(trigger);
+      trigger.focus();
+      try {
+        const { unmount } = render(
+          <NodeContextMenu
+            personId="p1"
+            x={0}
+            y={0}
+            onOpenSection={vi.fn()}
+            onOpenDetails={vi.fn()}
+            onAddRelated={vi.fn()}
+            onDelete={vi.fn()}
+            onClose={vi.fn()}
+          />,
+        );
+        expect(trigger).not.toHaveFocus();
+        unmount();
+        expect(trigger).toHaveFocus();
+      } finally {
+        trigger.remove();
+      }
+    });
+
+    it("leaves focus alone on close when it already moved elsewhere", () => {
+      const trigger = document.createElement("button");
+      const elsewhere = document.createElement("input");
+      document.body.append(trigger, elsewhere);
+      trigger.focus();
+      try {
+        const { unmount } = render(
+          <NodeContextMenu
+            personId="p1"
+            x={0}
+            y={0}
+            onOpenSection={vi.fn()}
+            onOpenDetails={vi.fn()}
+            onAddRelated={vi.fn()}
+            onDelete={vi.fn()}
+            onClose={vi.fn()}
+          />,
+        );
+        elsewhere.focus();
+        unmount();
+        expect(elsewhere).toHaveFocus();
+      } finally {
+        trigger.remove();
+        elsewhere.remove();
+      }
+    });
+  });
+
   it("closes on Escape and on outside click", () => {
     const onClose = vi.fn();
     renderMenu({ onClose });

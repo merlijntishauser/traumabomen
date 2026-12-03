@@ -107,6 +107,43 @@ describe("LockScreen", () => {
     expect(prevented).toBe(true);
   });
 
+  it("names the passphrase field with the unlock prompt", () => {
+    render(<LockScreen wrongAttempts={0} onUnlock={vi.fn()} onLogout={vi.fn()} />);
+    const input = document.querySelector("input[type='password']") as HTMLInputElement;
+    expect(input).toHaveAccessibleName("safety.lock.passphrase");
+  });
+
+  it("lets keys on its own buttons keep their default action but stops them reaching the app", () => {
+    const appShortcut = vi.fn();
+    document.addEventListener("keydown", appShortcut);
+    try {
+      render(<LockScreen wrongAttempts={0} onUnlock={vi.fn()} onLogout={vi.fn()} />);
+      const switchAccount = screen.getByRole("button", { name: "auth.switchAccount" });
+      for (const key of ["Tab", "Enter", " "]) {
+        const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+        switchAccount.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+      expect(appShortcut).not.toHaveBeenCalled();
+    } finally {
+      document.removeEventListener("keydown", appShortcut);
+    }
+  });
+
+  it("can tab from the passphrase field to the switch-account button and press it", async () => {
+    const user = userEvent.setup();
+    const onLogout = vi.fn();
+    render(<LockScreen wrongAttempts={0} onUnlock={vi.fn()} onLogout={onLogout} />);
+    await user.type(document.querySelector("input[type='password']") as HTMLInputElement, "x");
+    // Field, show toggle (not tabbable), Unlock, Switch account.
+    await user.tab();
+    expect(screen.getByRole("button", { name: "safety.lock.unlock" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "auth.switchAccount" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(onLogout).toHaveBeenCalledTimes(1);
+  });
+
   it("allows Escape key to propagate through", () => {
     const onUnlock = vi.fn();
     render(<LockScreen wrongAttempts={0} onUnlock={onUnlock} onLogout={vi.fn()} />);

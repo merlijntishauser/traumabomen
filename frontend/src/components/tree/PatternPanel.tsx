@@ -165,50 +165,45 @@ export function PatternPanel({
               onMouseEnter={() => onHoverPattern?.(pattern.id)}
               onMouseLeave={() => onHoverPattern?.(null)}
             >
-              <button
-                type="button"
-                className="pattern-panel__item-header"
-                onClick={() => handleToggleExpand(pattern.id)}
-              >
-                <div
-                  className="pattern-panel__color-dot"
-                  style={{ backgroundColor: getPatternColor(pattern.color) }}
-                />
-                <span className="pattern-panel__item-name">{pattern.name}</span>
-                <span className="pattern-panel__item-count">{pattern.linked_entities.length}</span>
-                <span
+              <div className="pattern-panel__item-row">
+                <button
+                  type="button"
+                  className="pattern-panel__item-header"
+                  aria-expanded={expandedId === pattern.id}
+                  onClick={() => handleToggleExpand(pattern.id)}
+                >
+                  <div
+                    className="pattern-panel__color-dot"
+                    style={{ backgroundColor: getPatternColor(pattern.color) }}
+                  />
+                  <span className="pattern-panel__item-name">{pattern.name}</span>
+                  <span className="pattern-panel__item-count">
+                    {pattern.linked_entities.length}
+                  </span>
+                  {/* Keeps the switch's place in the row; the switch sits on top of it. */}
+                  <span className="pattern-panel__visibility-slot" aria-hidden="true" />
+                  <ChevronRight
+                    size={14}
+                    className={`pattern-panel__chevron ${
+                      expandedId === pattern.id ? "pattern-panel__chevron--open" : ""
+                    }`}
+                  />
+                </button>
+                <button
+                  type="button"
                   role="switch"
-                  tabIndex={0}
                   aria-checked={visiblePatternIds.has(pattern.id)}
+                  aria-label={t("pattern.showOnCanvas", { name: pattern.name })}
                   className={`pattern-panel__visibility-btn ${
                     !visiblePatternIds.has(pattern.id)
                       ? "pattern-panel__visibility-btn--hidden"
                       : ""
                   }`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleVisibility(pattern.id);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      onToggleVisibility(pattern.id);
-                    }
-                  }}
-                  aria-label={
-                    visiblePatternIds.has(pattern.id) ? t("pattern.visible") : t("pattern.hidden")
-                  }
+                  onClick={() => onToggleVisibility(pattern.id)}
                 >
                   {visiblePatternIds.has(pattern.id) ? <Eye size={14} /> : <EyeOff size={14} />}
-                </span>
-                <ChevronRight
-                  size={14}
-                  className={`pattern-panel__chevron ${
-                    expandedId === pattern.id ? "pattern-panel__chevron--open" : ""
-                  }`}
-                />
-              </button>
+                </button>
+              </div>
 
               {expandedId === pattern.id && (
                 <PatternEditForm

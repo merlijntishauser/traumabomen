@@ -1,5 +1,5 @@
 import { Lock } from "lucide-react";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./LockScreen.css";
 import { PassphraseInput } from "./PassphraseInput";
@@ -18,6 +18,7 @@ export function LockScreen({ wrongAttempts, onUnlock, onLogout }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const prevAttemptsRef = useRef(wrongAttempts);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const promptId = useId();
 
   // Open as a modal dialog and auto-focus the input on mount
   useEffect(() => {
@@ -42,15 +43,17 @@ export function LockScreen({ wrongAttempts, onUnlock, onLogout }: Props) {
     return () => clearTimeout(id);
   }, [shakeNonce]);
 
-  // Capture all keyboard events except those in the passphrase input
+  // Keep keyboard shortcuts from reaching the app behind the lock screen.
+  // The passphrase input is left alone, and Escape propagates for double-Esc
+  // detection. Keys on the lock screen's own buttons keep their default
+  // action, so Tab, Enter and Space still move focus and press them.
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      const target = e.target as HTMLElement;
+      const target = e.target as Node;
       if (target === inputRef.current) return;
-      // Allow Escape to propagate (for double-Esc detection)
       if (e.key === "Escape") return;
       e.stopPropagation();
-      e.preventDefault();
+      if (!dialogRef.current?.contains(target)) e.preventDefault();
     }
 
     document.addEventListener("keydown", handleKeyDown, true);
@@ -94,12 +97,15 @@ export function LockScreen({ wrongAttempts, onUnlock, onLogout }: Props) {
             <Lock size={24} aria-hidden="true" />
           </div>
           <h2 className="lock-screen__title">{t("safety.lock.title")}</h2>
-          <p className="lock-screen__subtitle">{t("safety.lock.passphrase")}</p>
+          <p id={promptId} className="lock-screen__subtitle">
+            {t("safety.lock.passphrase")}
+          </p>
 
           <form className="lock-screen__form" onSubmit={handleSubmit}>
             <div className="lock-screen__input-wrapper">
               <PassphraseInput
                 ref={inputRef}
+                aria-labelledby={promptId}
                 className={`lock-screen__input${shaking ? " lock-screen__input--shake" : ""}`}
                 value={passphrase}
                 onChange={(e) => setPassphrase(e.target.value)}

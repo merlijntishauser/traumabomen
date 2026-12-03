@@ -1,6 +1,7 @@
 import { Circle, Square, Star, Trash2, Triangle, User } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useMenuKeyboard } from "../../hooks/useMenuKeyboard";
 import type { RelatedPersonKind } from "../../lib/relatedPersonPlan";
 import type { PersonDetailSection } from "./PersonDetailPanel";
 import "./NodeContextMenu.css";
@@ -35,6 +36,16 @@ export function NodeContextMenu({
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pos, setPos] = useState(() => flip(x, y, MENU_WIDTH, MENU_HEIGHT_ESTIMATE));
+  const onMenuKeyDown = useMenuKeyboard(menuRef);
+  const confirmShownRef = useRef(false);
+
+  // The delete button is swapped for the confirmation (and back), so move focus
+  // to the danger button now on screen instead of losing it to the page.
+  useEffect(() => {
+    if (!confirmDelete && !confirmShownRef.current) return;
+    confirmShownRef.current = true;
+    menuRef.current?.querySelector<HTMLButtonElement>(".node-menu__item--danger")?.focus();
+  }, [confirmDelete]);
 
   // Re-measure once mounted so the flip uses the true size (skip when the
   // layout box is unavailable, e.g. jsdom, keeping the estimate-based flip).
@@ -71,7 +82,15 @@ export function NodeContextMenu({
   };
 
   return (
-    <div ref={menuRef} className="node-menu" style={{ left: pos.left, top: pos.top }} role="menu">
+    <div
+      ref={menuRef}
+      className="node-menu"
+      style={{ left: pos.left, top: pos.top }}
+      role="menu"
+      tabIndex={-1}
+      aria-label={t("nodeMenu.label")}
+      onKeyDown={onMenuKeyDown}
+    >
       <button
         type="button"
         className="node-menu__item"
@@ -153,6 +172,7 @@ export function NodeContextMenu({
           <button
             type="button"
             className="node-menu__item node-menu__item--danger"
+            role="menuitem"
             onClick={() => {
               onDelete(personId);
               onClose();
@@ -164,6 +184,7 @@ export function NodeContextMenu({
           <button
             type="button"
             className="node-menu__item node-menu__item--muted"
+            role="menuitem"
             onClick={() => setConfirmDelete(false)}
           >
             {t("common.cancel")}
