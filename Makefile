@@ -44,7 +44,7 @@ format: ## Auto-format code (biome + ruff)
 	docker compose exec api uv run ruff check --fix app/
 
 typecheck: ## Run type checkers (tsc + mypy)
-	cd frontend && npx tsc --noEmit
+	cd frontend && npx tsc -b
 	docker compose exec api uv run mypy app
 
 # Pin react-doctor to the same version as CI (.github/workflows/ci.yml
