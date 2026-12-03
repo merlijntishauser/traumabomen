@@ -41,7 +41,7 @@ cd mobile/core
 gradle jvmTest
 ```
 
-Needs a JDK (toolchain 17, auto-provisioned via foojay) and Gradle 9+.
+Needs a JDK (toolchain 21, auto-provisioned via foojay) and Gradle 9+.
 
 ## Running on iOS
 

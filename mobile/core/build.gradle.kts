@@ -40,7 +40,7 @@ val generateCryptoFixture = tasks.register("generateCryptoFixture") {
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
 
     compilerOptions {
         // expect/actual classes are the designed seam between commonMain and
