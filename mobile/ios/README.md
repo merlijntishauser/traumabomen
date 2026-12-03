@@ -85,7 +85,7 @@ Because the project (`Traumatrees.xcodeproj`) and the core framework are both
 generated build outputs (gitignored), Xcode Cloud can't build them from a bare
 clone. `ci_scripts/ci_post_clone.sh` reconstructs them on each run: it installs
 xcodegen and a JVM, builds the KMP core XCFramework via the committed Gradle
-wrapper (`mobile/core/gradlew`, pinned to 9.6.1), and runs `xcodegen generate`.
+wrapper (`mobile/core/gradlew`, pinned to 9.9.3), and runs `xcodegen generate`.
 Xcode Cloud only runs that script because it is named exactly
 `ci_scripts/ci_post_clone.sh`, sits next to the project, and is executable.
 

@@ -1,7 +1,7 @@
 plugins {
-    kotlin("multiplatform") version "2.3.21"
-    kotlin("plugin.serialization") version "2.3.21"
-    id("app.cash.sqldelight") version "2.3.2"
+    kotlin("multiplatform") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
+    id("app.cash.sqldelight") version "2.4.1"
 }
 
 group = "org.traumabomen"
@@ -98,19 +98,19 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
-            implementation("app.cash.sqldelight:runtime:2.3.2")
+            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+            implementation("app.cash.sqldelight:runtime:2.4.1")
             // HTTP only; JSON stays explicit kotlinx-serialization so every
             // payload byte is visible in this codebase.
-            implementation("io.ktor:ktor-client-core:3.5.1")
+            implementation("io.ktor:ktor-client-core:3.6.2")
         }
         iosMain.dependencies {
-            implementation("io.ktor:ktor-client-darwin:3.5.1")
-            implementation("app.cash.sqldelight:native-driver:2.3.2")
+            implementation("io.ktor:ktor-client-darwin:3.6.2")
+            implementation("app.cash.sqldelight:native-driver:2.4.1")
         }
         jvmMain.dependencies {
-            implementation("io.ktor:ktor-client-cio:3.5.1")
-            implementation("app.cash.sqldelight:sqlite-driver:2.3.2")
+            implementation("io.ktor:ktor-client-cio:3.6.2")
+            implementation("app.cash.sqldelight:sqlite-driver:2.4.1")
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -119,8 +119,8 @@ kotlin {
             kotlin.srcDir(generateCryptoFixture)
         }
         jvmTest.dependencies {
-            implementation("app.cash.sqldelight:sqlite-driver:2.3.2")
-            implementation("io.ktor:ktor-client-mock:3.5.1")
+            implementation("app.cash.sqldelight:sqlite-driver:2.4.1")
+            implementation("io.ktor:ktor-client-mock:3.6.2")
         }
         jvmMain.dependencies {
             // Argon2id for the JVM actual. The web derivation equivalence of
@@ -128,7 +128,7 @@ kotlin {
             // mobile/spikes/crypto-compat; this suite proves BC against the
             // same fixture, so all three implementations are pinned to one
             // golden derivation.
-            implementation("org.bouncycastle:bcprov-jdk18on:1.84")
+            implementation("org.bouncycastle:bcprov-jdk18on:1.87")
         }
     }
 }

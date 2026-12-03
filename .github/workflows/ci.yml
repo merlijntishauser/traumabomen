@@ -177,7 +177,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: "9.6.1"
+          gradle-version: "9.9.3"
       # Runs the shared crypto compatibility suite against the golden fixture
       # in frontend/src/fixtures; the frontend asserts the same fixture in its
       # vitest job, so a format drift on either side fails CI.
