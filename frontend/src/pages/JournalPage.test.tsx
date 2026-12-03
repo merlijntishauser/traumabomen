@@ -114,7 +114,11 @@ describe("JournalPage", () => {
   it("returns to the tree when a new page is cancelled", () => {
     render(<JournalPage />);
     fireEvent.change(screen.getByTestId("journal-textarea"), { target: { value: "Draft" } });
-    fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
+    // Typed text is only discarded after a confirmation.
+    fireEvent.click(screen.getByRole("button", { name: "journal.discard" }));
+    expect(navigate).not.toHaveBeenCalled();
+    expect(screen.getByText("journal.confirmDiscard")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "journal.discard" }));
     expect(navigate).toHaveBeenCalledWith("/trees/tree-1");
     expect(mutations.createJournalEntry.mutate).not.toHaveBeenCalled();
   });

@@ -251,7 +251,7 @@ describe("PatternView", () => {
     const entityItems = card.querySelectorAll(".pattern-view__card-entity");
     expect(entityItems).toHaveLength(4);
     // "+2 more" overflow indicator
-    expect(screen.getByText("+2 more")).toBeTruthy();
+    expect(screen.getByText("pattern.moreEntities")).toBeTruthy();
   });
 
   it("clicking a card expands it to show detail view", () => {
@@ -546,5 +546,16 @@ describe("PatternView", () => {
       fireEvent.click(screen.getAllByTestId("pattern-card")[0]);
       expect(screen.queryByText(/^prompt\.pattern\./)).not.toBeInTheDocument();
     });
+  });
+
+  it("moves focus into the detail on open and back to the card on close", () => {
+    const props = { ...defaultProps(), patterns: new Map([["pat1", makePattern()]]) };
+    render(<PatternView {...props} />);
+
+    fireEvent.click(screen.getByTestId("pattern-card"));
+    expect(screen.getByRole("region", { name: "Test Pattern" })).toHaveFocus();
+
+    fireEvent.click(screen.getByText("common.close"));
+    expect(screen.getByTestId("pattern-card")).toHaveFocus();
   });
 });

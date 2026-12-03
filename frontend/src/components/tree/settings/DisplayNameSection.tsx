@@ -84,8 +84,10 @@ export function DisplayNameSection() {
         placeholder={t("account.displayNamePlaceholder")}
         aria-label={t("account.displayName")}
       />
-      {state.error && <p className="auth-error">{t("account.displayNameError")}</p>}
-      {state.success && <p className="auth-success">{t("account.displayNameSaved")}</p>}
+      <div aria-live="polite">
+        {state.error && <p className="auth-error">{t("account.displayNameError")}</p>}
+        {state.success && <p className="auth-success">{t("account.displayNameSaved")}</p>}
+      </div>
       <button
         type="button"
         className="settings-panel__btn"

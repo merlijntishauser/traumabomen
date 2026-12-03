@@ -1,5 +1,5 @@
 import type { Connection } from "@xyflow/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { DecryptedPerson, DecryptedSiblingGroup } from "../../hooks/useTreeData";
 import { siblingGroupIdFromNodeId } from "../../lib/siblingGroupConnect";
@@ -31,6 +31,7 @@ export function RelationshipPopover({
 }) {
   const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   // A sibling-group pill endpoint stands in for the in-tree siblings it links.
   const endpointName = (id: string | null | undefined): string => {
     const groupId = siblingGroupIdFromNodeId(id);
@@ -57,6 +58,7 @@ export function RelationshipPopover({
     <dialog
       ref={dialogRef}
       className="relationship-popover"
+      aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -68,7 +70,7 @@ export function RelationshipPopover({
         onKeyDown={(e) => e.stopPropagation()}
         role="presentation"
       >
-        <h3>{t("relationship.selectType")}</h3>
+        <h3 id={titleId}>{t("relationship.selectType")}</h3>
         <div className="relationship-popover__direction">
           <span>
             {sourceName} &rarr; {targetName}

@@ -348,4 +348,44 @@ describe("TraumaEventForm", () => {
     expect(props.onSave).toHaveBeenCalledOnce();
     expect(props.onSave.mock.calls[0][1]).toEqual(["p1", "p2"]);
   });
+
+  describe("add feedback", () => {
+    it("says what is missing when add is clicked without a title", async () => {
+      const user = userEvent.setup();
+      const props = defaultProps();
+      render(<TraumaEventForm {...props} />);
+
+      await user.click(screen.getByText("common.add"));
+
+      expect(props.onSave).not.toHaveBeenCalled();
+      expect(screen.getByRole("alert")).toHaveTextContent("inspector.addNeedsTitle");
+      expect(screen.getByRole("alert")).not.toHaveTextContent("inspector.addNeedsPerson");
+    });
+
+    it("says a person is needed when none is linked", async () => {
+      const user = userEvent.setup();
+      const props = { ...defaultProps(), initialPersonIds: [] as string[] };
+      render(<TraumaEventForm {...props} />);
+
+      await user.type(screen.getByRole("textbox", { name: "trauma.title" }), "Something");
+      await user.click(screen.getByText("common.add"));
+
+      expect(props.onSave).not.toHaveBeenCalled();
+      expect(screen.getByRole("alert")).toHaveTextContent("inspector.addNeedsPerson");
+    });
+
+    it("clears the hint once add succeeds", async () => {
+      const user = userEvent.setup();
+      const props = defaultProps();
+      render(<TraumaEventForm {...props} />);
+
+      await user.click(screen.getByText("common.add"));
+      expect(screen.getByRole("alert")).toBeInTheDocument();
+      await user.type(screen.getByRole("textbox", { name: "trauma.title" }), "Something");
+      await user.click(screen.getByText("common.add"));
+
+      expect(props.onSave).toHaveBeenCalledOnce();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+  });
 });

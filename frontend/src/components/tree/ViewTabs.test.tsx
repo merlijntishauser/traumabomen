@@ -100,4 +100,10 @@ describe("ViewTabs", () => {
     expect(href).not.toContain(TREE_UUID);
     expect(href).toContain("/timeline");
   });
+
+  it("marks only the active tab as the current page", () => {
+    renderTabs("timeline");
+    expect(getTab("tree.timeline")).toHaveAttribute("aria-current", "page");
+    expect(getTab("tree.canvas")).not.toHaveAttribute("aria-current");
+  });
 });

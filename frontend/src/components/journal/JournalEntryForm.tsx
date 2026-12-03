@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronRight, Link2, RefreshCw, X } from "lucide-react";
-import { useCallback, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Markdown from "react-markdown";
 import type {
@@ -167,6 +167,19 @@ export function JournalEntryForm({
     getRandomJournalPrompts(t, isSheet ? SHEET_QUESTION_COUNT : undefined),
   );
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const promptsId = useId();
+
+  // Something typed that is not already saved: discarding it asks first.
+  const [initialText] = useState(state.text);
+  const hasUnsavedText = state.text.trim() !== "" && state.text !== initialText;
+  useEffect(() => {
+    if (!hasUnsavedText) return;
+    function warn(e: BeforeUnloadEvent) {
+      e.preventDefault();
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasUnsavedText]);
 
   // Measure on mount and whenever the textarea re-appears (switching back into
   // write mode). Typing and applied prompts resize it in their event handlers.
@@ -206,6 +219,7 @@ export function JournalEntryForm({
         <button
           type="button"
           className={state.mode === "write" ? WRITE_ACTIVE : WRITE_CLASS}
+          aria-pressed={state.mode === "write"}
           onClick={() => dispatch({ type: "SET_MODE", mode: "write" })}
         >
           {t("journal.write")}
@@ -213,6 +227,7 @@ export function JournalEntryForm({
         <button
           type="button"
           className={state.mode === "preview" ? WRITE_ACTIVE : WRITE_CLASS}
+          aria-pressed={state.mode === "preview"}
           onClick={() => dispatch({ type: "SET_MODE", mode: "preview" })}
         >
           {t("journal.preview")}
@@ -249,9 +264,10 @@ export function JournalEntryForm({
         <button
           type="button"
           className="detail-panel__btn--small journal-form__link-btn"
+          aria-expanded={state.showPicker}
           onClick={() => dispatch({ type: "TOGGLE_PICKER" })}
         >
-          <Link2 size={12} />
+          <Link2 size={12} aria-hidden="true" />
           {t("journal.linkEntity")}
         </button>
 
@@ -297,7 +313,7 @@ export function JournalEntryForm({
                 onClick={() => dispatch({ type: "REMOVE_LINK", index })}
                 aria-label={t("common.remove")}
               >
-                <X size={10} />
+                <X size={10} aria-hidden="true" />
               </button>
             </span>
           ))}
@@ -309,13 +325,23 @@ export function JournalEntryForm({
           <button
             type="button"
             className="journal-form__prompts-toggle"
+            aria-expanded={state.showPrompts}
+            aria-controls={promptsId}
             onClick={() => dispatch({ type: "SET_SHOW_PROMPTS", value: !state.showPrompts })}
           >
-            {state.showPrompts ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+            {state.showPrompts ? (
+              <ChevronDown size={14} aria-hidden="true" />
+            ) : (
+              <ChevronRight size={14} aria-hidden="true" />
+            )}
             {t("journal.inspiration")}
           </button>
           {state.showPrompts && (
-            <div className="journal-form__prompts-list" data-testid="journal-prompts">
+            <div
+              className="journal-form__prompts-list"
+              id={promptsId}
+              data-testid="journal-prompts"
+            >
               {prompts.map((prompt) => (
                 <button
                   key={prompt}
@@ -345,9 +371,18 @@ export function JournalEntryForm({
         >
           {t("journal.save")}
         </button>
-        <button type="button" className="btn" onClick={onCancel}>
-          {t("common.cancel")}
-        </button>
+        {hasUnsavedText ? (
+          <ConfirmDeleteButton
+            onConfirm={onCancel}
+            label={t("journal.discard")}
+            confirmLabel={t("journal.confirmDiscard")}
+            className="btn"
+          />
+        ) : (
+          <button type="button" className="btn" onClick={onCancel}>
+            {t("common.cancel")}
+          </button>
+        )}
         {onDelete && (
           <ConfirmDeleteButton
             onConfirm={onDelete}

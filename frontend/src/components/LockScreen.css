@@ -242,3 +242,9 @@
 .lock-screen:focus-within ~ .app-layout * {
   visibility: hidden;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .lock-screen__input--shake {
+    animation: none;
+  }
+}

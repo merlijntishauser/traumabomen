@@ -17,10 +17,10 @@ export function DateReadingHint({ id, text, personIds, allPersons }: DateReading
     return person ? [{ name: person.name, birthYear: person.birth_year }] : [];
   });
   const sentence = dateReadingSentence(text, people, t, i18n?.language ?? "en");
-  if (!sentence) return null;
+  // Stays mounted while empty so the live region is announced when its text changes.
   return (
     <p id={id} className="inspector-hint date-reading-hint" aria-live="polite">
-      {sentence}
+      {sentence ?? ""}
     </p>
   );
 }

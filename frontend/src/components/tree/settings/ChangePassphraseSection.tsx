@@ -283,27 +283,32 @@ export function ChangePassphraseSection() {
     <div className="settings-panel__section">
       <h4 className="settings-panel__section-title">{t("account.changePassphrase")}</h4>
       <div className="settings-panel__warning">{t("account.passphraseWarning")}</div>
-      {state.message && (
-        <div className={`settings-panel__message settings-panel__message--${state.message.type}`}>
-          {state.message.text}
-        </div>
-      )}
-      {state.progress && <div className="settings-panel__progress">{state.progress}</div>}
+      <div aria-live="polite">
+        {state.message && (
+          <div className={`settings-panel__message settings-panel__message--${state.message.type}`}>
+            {state.message.text}
+          </div>
+        )}
+        {state.progress && <div className="settings-panel__progress">{state.progress}</div>}
+      </div>
       <PassphraseInput
         className="settings-panel__input"
         placeholder={t("account.currentPassphrase")}
+        aria-label={t("account.currentPassphrase")}
         value={state.current}
         onChange={(e) => dispatch({ type: "SET_FIELD", field: "current", value: e.target.value })}
       />
       <PassphraseInput
         className="settings-panel__input"
         placeholder={t("account.newPassphrase")}
+        aria-label={t("account.newPassphrase")}
         value={state.newPp}
         onChange={(e) => dispatch({ type: "SET_FIELD", field: "newPp", value: e.target.value })}
       />
       <PassphraseInput
         className="settings-panel__input"
         placeholder={t("account.confirmNewPassphrase")}
+        aria-label={t("account.confirmNewPassphrase")}
         value={state.confirm}
         onChange={(e) => dispatch({ type: "SET_FIELD", field: "confirm", value: e.target.value })}
       />

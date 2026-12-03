@@ -119,14 +119,31 @@ export function EntityLinkPicker({
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
 
+  // The control that opened the picker, so Escape and choosing an item can return focus to it.
+  const triggerRef = useRef<HTMLElement | null>(
+    typeof document !== "undefined" && document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null,
+  );
+
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) {
         onClose();
       }
     }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      onClose();
+      triggerRef.current?.focus();
+    }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, [onClose]);
 
   const groups = buildGroups(
@@ -160,6 +177,7 @@ export function EntityLinkPicker({
               onClick={() => {
                 onSelect({ entity_type: item.entityType, entity_id: item.id });
                 onClose();
+                triggerRef.current?.focus();
               }}
             >
               {item.label}

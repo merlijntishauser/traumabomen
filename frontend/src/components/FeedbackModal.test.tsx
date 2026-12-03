@@ -217,3 +217,20 @@ describe("FeedbackModal", () => {
     expect(screen.queryByText("feedback.success")).not.toBeInTheDocument();
   });
 });
+
+describe("FeedbackModal success", () => {
+  it("announces success in a status region and offers a close control", async () => {
+    mockSubmitFeedback.mockResolvedValue(undefined);
+    const onClose = vi.fn();
+    render(<FeedbackModal onClose={onClose} />);
+    fireEvent.change(screen.getByLabelText("feedback.message"), { target: { value: "Test" } });
+    fireEvent.click(screen.getByText("feedback.submit"));
+    await waitFor(() => {
+      expect(document.querySelector("[aria-live='polite']")).toHaveTextContent("feedback.success");
+    });
+    const close = screen.getByRole("button", { name: "common.close" });
+    expect(close).toHaveFocus();
+    fireEvent.click(close);
+    expect(onClose).toHaveBeenCalled();
+  });
+});

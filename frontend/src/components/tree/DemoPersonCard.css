@@ -135,3 +135,13 @@
   line-height: 1.5;
   color: var(--color-text-secondary);
 }
+
+.demo-card:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-card {
+    animation: none;
+  }
+}

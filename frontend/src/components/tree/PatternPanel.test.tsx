@@ -562,9 +562,11 @@ describe("PatternPanel", () => {
     fireEvent.click(screen.getByText("Test Pattern"));
 
     // Find the color swatches and click a different one
-    const swatches = screen.getAllByRole("button", { name: /^#/ });
-    // Click a swatch that is NOT the current color (#818cf8)
-    const differentSwatch = swatches.find((s) => s.getAttribute("aria-label") !== "#818cf8");
+    const swatches = screen.getAllByRole("button", { name: /^pattern\.color\./ });
+    // Click a swatch that is NOT the current color (#818cf8, indigo)
+    const differentSwatch = swatches.find(
+      (s) => s.getAttribute("aria-label") !== "pattern.color.indigo",
+    );
     expect(differentSwatch).toBeTruthy();
     // Swatch clicks commit immediately
     fireEvent.click(differentSwatch!);
@@ -572,7 +574,7 @@ describe("PatternPanel", () => {
     expect(props.onSave).toHaveBeenCalledWith(
       "pat1",
       expect.objectContaining({
-        color: differentSwatch!.getAttribute("aria-label"),
+        color: "#f472b6",
       }),
       expect.any(Array),
     );
@@ -676,7 +678,9 @@ describe("PatternPanel", () => {
       fireEvent.click(screen.getByText("common.add"));
     });
     expect(onSave).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("inspector.saveFailed")).toBeInTheDocument();
+    expect(document.querySelector("[aria-live='polite']")).toHaveTextContent(
+      "inspector.saveFailed",
+    );
   });
 
   it("cancel button on new pattern form hides the form", () => {
@@ -772,5 +776,25 @@ describe("PatternPanel", () => {
     fireEvent.click(linked);
     expect(props.onSave).not.toHaveBeenCalled();
     expect(within(section).getByText("Broke the cycle").closest("button")).toBeEnabled();
+  });
+
+  it("names every colour swatch instead of announcing its hex code", () => {
+    const patterns = new Map<string, DecryptedPattern>([["pat1", mockPattern]]);
+    renderPanel({ patterns, visiblePatternIds: new Set(["pat1"]) });
+    fireEvent.click(screen.getByText("Test Pattern"));
+
+    const names = screen
+      .getAllByRole("button", { name: /^pattern\.color\./ })
+      .map((s) => s.getAttribute("aria-label"));
+    expect(names).toEqual([
+      "pattern.color.indigo",
+      "pattern.color.pink",
+      "pattern.color.orange",
+      "pattern.color.yellow",
+      "pattern.color.green",
+      "pattern.color.sky",
+      "pattern.color.violet",
+      "pattern.color.red",
+    ]);
   });
 });

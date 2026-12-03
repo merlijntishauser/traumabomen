@@ -78,13 +78,15 @@ export function DeleteAccountSection() {
       ) : (
         <div className="settings-panel__delete-confirm">
           <div className="settings-panel__warning">{t("account.deleteWarning")}</div>
-          {state.message && (
-            <div
-              className={`settings-panel__message settings-panel__message--${state.message.type}`}
-            >
-              {state.message.text}
-            </div>
-          )}
+          <div role="alert">
+            {state.message && (
+              <div
+                className={`settings-panel__message settings-panel__message--${state.message.type}`}
+              >
+                {state.message.text}
+              </div>
+            )}
+          </div>
           <input
             type="text"
             className="settings-panel__input"
@@ -98,6 +100,7 @@ export function DeleteAccountSection() {
           <PasswordInput
             className="settings-panel__input"
             placeholder={t("account.deletePassword")}
+            aria-label={t("account.deletePassword")}
             value={state.password}
             onChange={(e) =>
               dispatch({ type: "SET_FIELD", field: "password", value: e.target.value })

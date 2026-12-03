@@ -1,4 +1,5 @@
 import { X } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { type DecryptedPerson, filterByPerson, type TreeEntityMaps } from "../../lib/treeEntities";
@@ -33,9 +34,38 @@ export function DemoPersonCard({ person, state, onClose, linksToApp = true }: De
   const lifeEvents = filterByPerson(state.lifeEvents, person.id);
   const classifications = filterByPerson(state.classifications, person.id);
   const years = formatYears(person);
+  const cardRef = useRef<HTMLElement | null>(null);
+
+  // Remember what had focus when the card opened and give it back on close.
+  useEffect(() => {
+    const card = cardRef.current;
+    const previous = document.activeElement as HTMLElement | null;
+    return () => {
+      const active = document.activeElement;
+      const lost = !active || active === document.body || card?.contains(active);
+      if (lost && previous?.isConnected) previous.focus();
+    };
+  }, []);
+
+  // Escape closes the card while focus is inside it.
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    card.addEventListener("keydown", onKeyDown);
+    return () => card.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
+  // Move focus into the card on open and whenever another person is shown.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refocus on person change
+  useEffect(() => {
+    cardRef.current?.focus();
+  }, [person.id]);
 
   return (
-    <aside className="demo-card" aria-label={person.name}>
+    <aside className="demo-card" aria-label={person.name} ref={cardRef} tabIndex={-1}>
       <div className="demo-card__header">
         <div className="demo-card__heading">
           <div className="demo-card__name">{person.name}</div>

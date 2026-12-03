@@ -320,7 +320,7 @@ describe("ClassificationForm", () => {
         "sub.adhd",
       );
 
-      expect(optionValues()).toEqual(["neurodevelopmental", "neurodevelopmental::adhd"]);
+      expect(optionValues()).toEqual(["anxiety", "neurodevelopmental", "neurodevelopmental::adhd"]);
     });
 
     it("matches a subcategory by its code", async () => {
@@ -332,7 +332,7 @@ describe("ClassificationForm", () => {
         "f90",
       );
 
-      expect(optionValues()).toEqual(["neurodevelopmental", "neurodevelopmental::adhd"]);
+      expect(optionValues()).toEqual(["anxiety", "neurodevelopmental", "neurodevelopmental::adhd"]);
     });
 
     it("lists no categories when nothing matches", async () => {
@@ -344,7 +344,37 @@ describe("ClassificationForm", () => {
         "zzzz",
       );
 
-      expect(screen.queryAllByRole("option")).toHaveLength(0);
+      // Only the current value stays, so the select is never empty or unmatched.
+      expect(optionValues()).toEqual(["anxiety"]);
+      expect(screen.getByRole("status")).toHaveTextContent("classification.noResults");
+    });
+
+    it("announces how many options match while searching", async () => {
+      const user = userEvent.setup();
+      render(<ClassificationForm {...defaultProps()} />);
+      const status = screen.getByRole("status");
+      expect(status).toBeEmptyDOMElement();
+
+      await user.type(
+        screen.getByRole("textbox", { name: "classification.searchPlaceholder" }),
+        "f90",
+      );
+
+      expect(status).toHaveTextContent("classification.resultCount");
+    });
+
+    it("keeps the current value selected when the search filters it out", async () => {
+      const user = userEvent.setup();
+      render(<ClassificationForm {...defaultProps()} />);
+
+      await user.type(
+        screen.getByRole("textbox", { name: "classification.searchPlaceholder" }),
+        "f90",
+      );
+
+      expect(screen.getByRole("combobox", { name: "classification.category" })).toHaveValue(
+        "anxiety",
+      );
     });
 
     it("commits a chosen subcategory and clears the search", async () => {
@@ -547,5 +577,13 @@ describe("ClassificationForm", () => {
 
     expect(props.onSave).toHaveBeenCalledOnce();
     expect(props.onSave.mock.calls[0][0].status).toBe("suspected");
+  });
+
+  describe("ClassificationForm groups", () => {
+    it("names the status and periods groups with a legend", () => {
+      render(<ClassificationForm {...defaultProps()} />);
+      expect(screen.getByRole("group", { name: "classification.status" })).toBeInTheDocument();
+      expect(screen.getByRole("group", { name: "classification.periods" })).toBeInTheDocument();
+    });
   });
 });

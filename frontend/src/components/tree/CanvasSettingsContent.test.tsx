@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { CanvasSettings } from "../../hooks/useCanvasSettings";
@@ -178,5 +178,27 @@ describe("CanvasSettingsContent", () => {
     await userEvent.click(screen.getByText("export.downloadPlaintext"));
     await userEvent.click(screen.getByText("export.confirmDownload"));
     expect(onExportPlaintext).toHaveBeenCalled();
+  });
+});
+
+describe("CanvasSettingsContent accessibility", () => {
+  it("names the edge style radio group", () => {
+    renderComponent();
+    const group = screen.getByRole("group", { name: "canvas.edgeStyle" });
+    expect(within(group).getAllByRole("radio")).toHaveLength(3);
+  });
+
+  it("announces the plaintext warning and moves focus into it", async () => {
+    renderComponent({ onExportPlaintext: vi.fn() });
+    await userEvent.click(screen.getByText("export.downloadPlaintext"));
+    expect(screen.getByRole("alert")).toHaveTextContent("export.plaintextWarning");
+    expect(screen.getByRole("button", { name: "common.cancel" })).toHaveFocus();
+  });
+
+  it("returns focus to the plaintext button when the warning is cancelled", async () => {
+    renderComponent({ onExportPlaintext: vi.fn() });
+    await userEvent.click(screen.getByText("export.downloadPlaintext"));
+    await userEvent.click(screen.getByRole("button", { name: "common.cancel" }));
+    expect(screen.getByRole("button", { name: "export.downloadPlaintext" })).toHaveFocus();
   });
 });

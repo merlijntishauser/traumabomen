@@ -132,3 +132,22 @@ describe("PassphraseHintSection", () => {
     });
   });
 });
+
+describe("PassphraseHintSection announcements", () => {
+  it("announces the saved message through the status region", async () => {
+    mockGetEncryptionSalt.mockResolvedValue({
+      encryption_salt: "salt",
+      passphrase_hint: "Old hint",
+    });
+    render(<PassphraseHintSection />);
+    const input = await screen.findByDisplayValue("Old hint");
+    expect(document.querySelector("[aria-live='polite']")).toBeEmptyDOMElement();
+    fireEvent.change(input, { target: { value: "New hint" } });
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() =>
+      expect(document.querySelector("[aria-live='polite']")).toHaveTextContent(
+        "settings.hintSaved",
+      ),
+    );
+  });
+});

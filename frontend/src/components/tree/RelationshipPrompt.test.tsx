@@ -166,4 +166,28 @@ describe("RelationshipPrompt", () => {
     expect(screen.getByText("Carol")).toBeInTheDocument();
     expect(screen.queryByText("Alice")).not.toBeInTheDocument();
   });
+
+  it("labels the prompt and focuses it so the step is announced", () => {
+    render(<RelationshipPrompt {...defaultProps} />);
+    const dialog = screen.getByRole("region", { name: "relationship.promptConnect" });
+    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+  });
+
+  it("keeps focus inside the prompt when the step changes", () => {
+    render(<RelationshipPrompt {...defaultProps} />);
+    fireEvent.click(screen.getByText("common.yes"));
+    const dialog = screen.getByRole("region", { name: "relationship.promptConnectTo" });
+    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+
+    fireEvent.click(screen.getByText("Bob (1990)"));
+    expect(screen.getByRole("region")).toContainElement(document.activeElement as HTMLElement);
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
+  it("dismisses on Escape", () => {
+    const onDismiss = vi.fn();
+    render(<RelationshipPrompt {...defaultProps} onDismiss={onDismiss} />);
+    fireEvent.keyDown(screen.getByText("common.yes"), { key: "Escape" });
+    expect(onDismiss).toHaveBeenCalledOnce();
+  });
 });

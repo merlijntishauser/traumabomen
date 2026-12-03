@@ -149,6 +149,7 @@ export function LifeEventForm({
           min="1"
           max="10"
           value={draft.impact || "5"}
+          aria-valuetext={draft.impact ? undefined : t("lifeEvent.impactNotSet")}
           onChange={(e) => {
             update((d) => ({ ...d, impact: e.target.value }));
             scheduleCommit();

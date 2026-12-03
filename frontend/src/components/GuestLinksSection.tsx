@@ -136,6 +136,9 @@ function CopyRow({ label, value, copyLabel }: { label: string; value: string; co
       >
         {copied ? t("guestLinks.copied") : t("guestLinks.copy")}
       </button>
+      <span className="sr-only" aria-live="polite">
+        {copied ? t("guestLinks.copied") : ""}
+      </span>
     </div>
   );
 }

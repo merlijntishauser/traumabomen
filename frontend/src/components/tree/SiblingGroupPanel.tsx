@@ -1,8 +1,9 @@
-import { ArrowUpRight, Plus, Trash2, User, X } from "lucide-react";
+import { ArrowUpRight, Plus, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAutosaveForm } from "../../hooks/useAutosaveForm";
 import type { DecryptedPerson, DecryptedSiblingGroup } from "../../hooks/useTreeData";
 import type { SiblingGroupMember } from "../../types/domain";
+import { ConfirmDeleteButton } from "../ConfirmDeleteButton";
 import { blurOnEnter, sanitizeYearInput } from "../inspector/fieldHelpers";
 import { InspectorField } from "../inspector/InspectorField";
 import { InspectorSaveWhisper, useInspectorStatus } from "../inspector/InspectorStatus";
@@ -203,18 +204,16 @@ export function SiblingGroupPanel({
                   >
                     <ArrowUpRight size={14} />
                   </button>
-                  <button
-                    type="button"
-                    className="sibling-group-panel__icon-btn sibling-group-panel__icon-btn--danger"
-                    title={t("common.remove")}
-                    onClick={() =>
+                  <ConfirmDeleteButton
+                    className="detail-panel__btn--small detail-panel__btn--danger"
+                    label={t("common.remove")}
+                    confirmLabel={t("siblingGroup.confirmRemoveMember")}
+                    onConfirm={() =>
                       updateAndCommit((d) => ({
                         members: d.members.filter((m) => m._key !== member._key),
                       }))
                     }
-                  >
-                    <X size={14} />
-                  </button>
+                  />
                 </div>
               )}
             </div>
@@ -231,14 +230,12 @@ export function SiblingGroupPanel({
 
       {!readOnly && (
         <div className="sibling-group-panel__footer">
-          <button
-            type="button"
+          <ConfirmDeleteButton
             className="sibling-group-panel__delete-btn"
-            onClick={() => onDelete(group.id)}
-          >
-            <Trash2 size={12} />
-            {t("siblingGroup.deleteGroup")}
-          </button>
+            label={t("siblingGroup.deleteGroup")}
+            confirmLabel={t("siblingGroup.confirmDeleteGroup")}
+            onConfirm={() => onDelete(group.id)}
+          />
         </div>
       )}
     </div>

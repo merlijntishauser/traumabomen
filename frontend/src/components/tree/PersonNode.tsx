@@ -1,5 +1,5 @@
 import { Handle, type NodeProps, Position } from "@xyflow/react";
-import { memo } from "react";
+import { memo, useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { PersonNodeData } from "../../hooks/useTreeLayout";
 import { formatAge } from "../../lib/age";
@@ -16,8 +16,22 @@ function badgeInitial(label: string): string {
   return label.charAt(0).toUpperCase();
 }
 
+function tooltipId(uid: string, id: string): string {
+  return `${uid}-${id}-details`;
+}
+
+/**
+ * A badge is an image named by its tooltip text, so screen reader users get the
+ * details. Badges are not tab stops: a tree has many, and the person page lists
+ * every entry for keyboard users.
+ */
+function badgeProps(uid: string, id: string) {
+  return { role: "img", "aria-labelledby": tooltipId(uid, id) } as const;
+}
+
 function PersonNodeComponent({ data, selected }: NodeProps & { data: PersonNodeData }) {
   const { t } = useTranslation();
+  const uid = useId();
   const {
     person,
     events,
@@ -115,6 +129,7 @@ function PersonNodeComponent({ data, selected }: NodeProps & { data: PersonNodeD
               className="person-node__badge-wrap"
               data-badge-type="trauma_event"
               data-badge-id={event.id}
+              {...badgeProps(uid, event.id)}
             >
               <span
                 className={`person-node__badge${showTraumaInitials ? BADGE_INITIAL_CLASS : ""}`}
@@ -122,7 +137,7 @@ function PersonNodeComponent({ data, selected }: NodeProps & { data: PersonNodeD
               >
                 {showTraumaInitials && badgeInitial(t(`trauma.category.${event.category}`))}
               </span>
-              <span className="person-node__tooltip">
+              <span className="person-node__tooltip" id={tooltipId(uid, event.id)}>
                 <span className="person-node__tooltip-title">
                   <span
                     className="person-node__tooltip-dot"
@@ -149,6 +164,7 @@ function PersonNodeComponent({ data, selected }: NodeProps & { data: PersonNodeD
               className="person-node__badge-wrap"
               data-badge-type="life_event"
               data-badge-id={event.id}
+              {...badgeProps(uid, event.id)}
             >
               <span
                 className={`person-node__badge person-node__badge--life${showLifeInitials ? BADGE_INITIAL_CLASS : ""}`}
@@ -156,7 +172,7 @@ function PersonNodeComponent({ data, selected }: NodeProps & { data: PersonNodeD
               >
                 {showLifeInitials && badgeInitial(t(`lifeEvent.category.${event.category}`))}
               </span>
-              <span className="person-node__tooltip">
+              <span className="person-node__tooltip" id={tooltipId(uid, event.id)}>
                 <span className="person-node__tooltip-title">
                   <span
                     className="person-node__tooltip-dot person-node__tooltip-dot--life"
@@ -185,6 +201,7 @@ function PersonNodeComponent({ data, selected }: NodeProps & { data: PersonNodeD
                 className="person-node__badge-wrap"
                 data-badge-type="classification"
                 data-badge-id={cls.id}
+                {...badgeProps(uid, cls.id)}
               >
                 <span
                   className={`person-node__badge person-node__badge--classification${showClassInitials ? BADGE_INITIAL_CLASS : ""}`}
@@ -192,7 +209,7 @@ function PersonNodeComponent({ data, selected }: NodeProps & { data: PersonNodeD
                 >
                   {showClassInitials && badgeInitial(t(`classification.status.${cls.status}`))}
                 </span>
-                <span className="person-node__tooltip">
+                <span className="person-node__tooltip" id={tooltipId(uid, cls.id)}>
                   <span className="person-node__tooltip-title">
                     <span
                       className="person-node__tooltip-dot person-node__tooltip-dot--classification"
@@ -222,6 +239,7 @@ function PersonNodeComponent({ data, selected }: NodeProps & { data: PersonNodeD
                 className="person-node__badge-wrap"
                 data-badge-type="turning_point"
                 data-badge-id={tp.id}
+                {...badgeProps(uid, tp.id)}
               >
                 <span
                   className={`person-node__badge person-node__badge--turning-point${showTpInitials ? BADGE_INITIAL_CLASS : ""}`}
@@ -229,7 +247,7 @@ function PersonNodeComponent({ data, selected }: NodeProps & { data: PersonNodeD
                 >
                   {showTpInitials && badgeInitial(t(`turningPoint.category.${tp.category}`))}
                 </span>
-                <span className="person-node__tooltip">
+                <span className="person-node__tooltip" id={tooltipId(uid, tp.id)}>
                   <span className="person-node__tooltip-title">
                     <span
                       className="person-node__tooltip-dot person-node__tooltip-dot--turning-point"

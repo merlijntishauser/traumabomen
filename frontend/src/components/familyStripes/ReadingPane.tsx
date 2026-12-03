@@ -232,11 +232,10 @@ export function ReadingPane(props: ReadingPaneProps) {
       ref={paneRef}
       onScroll={onPaneScroll}
       className={moreBelow ? "fs-pane fs-pane--more" : "fs-pane"}
-      aria-live="polite"
       aria-label={t(`timeline.reading.${unit}`)}
     >
       <div className="fs-pane__head">
-        <p className="fs-pane__value">
+        <p className="fs-pane__value" aria-live="polite" aria-atomic="true">
           {mode === "age" && <span className="fs-pane__value-unit">{t("timeline.age")}</span>}
           {value}
         </p>

@@ -251,6 +251,19 @@ describe("GuestLinksSection", () => {
     expect(card.getByRole("button", { name: "Copy link" })).not.toHaveTextContent("Copied");
   });
 
+  it("announces the copy in a status region", async () => {
+    api.listGuestLinks.mockResolvedValue([fixtureLink()]);
+    const user = userEvent.setup();
+    await renderDialog();
+    const card = within(await screen.findByRole("listitem"));
+    await user.click(card.getByRole("button", { name: "Copy link" }));
+    expect(
+      Array.from(document.querySelectorAll("[aria-live='polite']")).some(
+        (el) => el.textContent === "Copied",
+      ),
+    ).toBe(true);
+  });
+
   it.each([
     [{ network_count: 100 }, "Opened 3 times, last on November 28, from 100 or more networks."],
     [{ network_count: null }, "Opened 3 times, last on November 28. Networks unavailable."],

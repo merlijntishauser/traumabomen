@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CanvasSettings, EdgeStyle } from "../../hooks/useCanvasSettings";
 import { ThemeLanguageSettings } from "./ThemeLanguageSettings";
@@ -21,6 +21,20 @@ export function CanvasSettingsContent({
   const { t } = useTranslation();
   const [exporting, setExporting] = useState(false);
   const [confirmPlaintext, setConfirmPlaintext] = useState(false);
+  const plaintextTriggerRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const wasConfirming = useRef(false);
+
+  // The button that opened the warning unmounts, so move focus into the warning
+  // (on the safe choice) and hand it back when the warning closes.
+  useEffect(() => {
+    if (confirmPlaintext) {
+      cancelRef.current?.focus();
+    } else if (wasConfirming.current) {
+      plaintextTriggerRef.current?.focus();
+    }
+    wasConfirming.current = confirmPlaintext;
+  }, [confirmPlaintext]);
 
   async function handleExportEncrypted(exportEncrypted: () => Promise<void>) {
     setExporting(true);
@@ -70,8 +84,8 @@ export function CanvasSettingsContent({
 
       <div className="settings-panel__divider" />
 
-      <div className="settings-panel__group">
-        <span className="settings-panel__label">{t("canvas.edgeStyle")}</span>
+      <fieldset className="settings-panel__group">
+        <legend className="settings-panel__label">{t("canvas.edgeStyle")}</legend>
         <div className="settings-panel__radios">
           {EDGE_STYLES.map((style) => (
             <label key={style} className="settings-panel__radio">
@@ -86,7 +100,7 @@ export function CanvasSettingsContent({
             </label>
           ))}
         </div>
-      </div>
+      </fieldset>
 
       <div className="settings-panel__divider" />
 
@@ -197,6 +211,7 @@ export function CanvasSettingsContent({
             )}
             {onExportPlaintext && !confirmPlaintext && (
               <button
+                ref={plaintextTriggerRef}
                 type="button"
                 className="settings-panel__btn"
                 onClick={() => setConfirmPlaintext(true)}
@@ -207,7 +222,9 @@ export function CanvasSettingsContent({
             )}
             {confirmPlaintext && (
               <div className="settings-panel__export-confirm">
-                <div className="settings-panel__warning">{t("export.plaintextWarning")}</div>
+                <div className="settings-panel__warning" role="alert">
+                  {t("export.plaintextWarning")}
+                </div>
                 <div className="settings-panel__export-confirm-actions">
                   <button
                     type="button"
@@ -218,6 +235,7 @@ export function CanvasSettingsContent({
                     {t("export.confirmDownload")}
                   </button>
                   <button
+                    ref={cancelRef}
                     type="button"
                     className="settings-panel__btn"
                     onClick={() => setConfirmPlaintext(false)}

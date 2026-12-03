@@ -108,6 +108,7 @@ export function SettingsPanel({ viewTab, className }: Props) {
                     key={item.id}
                     type="button"
                     className={`settings-modal__nav-item${tab === item.id ? " settings-modal__nav-item--active" : ""}${item.danger ? " settings-modal__nav-item--danger" : ""}`}
+                    aria-current={tab === item.id ? "page" : undefined}
                     onClick={() => setTab(item.id)}
                   >
                     {item.icon}

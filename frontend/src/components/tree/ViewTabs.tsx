@@ -39,7 +39,11 @@ export function ViewTabs({ treeId, activeView, readOnly = false }: ViewTabsProps
       {tabs.map((tab) => {
         const Icon = TAB_ICONS[tab.view];
         return tab.view === activeView ? (
-          <span key={tab.view} className="tree-toolbar__tab tree-toolbar__tab--active">
+          <span
+            key={tab.view}
+            className="tree-toolbar__tab tree-toolbar__tab--active"
+            aria-current="page"
+          >
             <Icon size={14} />
             <span className="tree-toolbar__tab-label">{tab.label}</span>
           </span>

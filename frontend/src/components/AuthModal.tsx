@@ -243,6 +243,8 @@ export function AuthModal({ mode, hint, salt, onUnlockSuccess, onReauthSuccess, 
                   ref={inputRef}
                   id="auth-modal-email"
                   type="email"
+                  name="email"
+                  autoComplete="email"
                   required
                   value={state.email}
                   onChange={(e) =>

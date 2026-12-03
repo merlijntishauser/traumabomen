@@ -2,6 +2,7 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "../../hooks/useAdminData";
 import type { WaitlistCapacity, WaitlistEntry, WaitlistListResponse } from "../../types/api";
+import { ConfirmDeleteButton } from "../ConfirmDeleteButton";
 
 export function WaitlistSection({
   data,
@@ -76,23 +77,19 @@ export function WaitlistSection({
                     </td>
                     <td className="admin-waitlist-actions">
                       {entry.status === "waiting" && (
-                        <button
-                          type="button"
+                        <ConfirmDeleteButton
                           className="admin-waitlist-btn admin-waitlist-btn--approve"
-                          onClick={() => approveMutation.mutate(entry.id)}
-                          disabled={approveMutation.isPending}
-                        >
-                          {t("admin.waitlist.approve")}
-                        </button>
+                          label={t("admin.waitlist.approve")}
+                          confirmLabel={t("admin.waitlist.approveConfirm")}
+                          onConfirm={() => approveMutation.mutate(entry.id)}
+                        />
                       )}
-                      <button
-                        type="button"
+                      <ConfirmDeleteButton
                         className="admin-waitlist-btn admin-waitlist-btn--delete"
-                        onClick={() => deleteMutation.mutate(entry.id)}
-                        disabled={deleteMutation.isPending}
-                      >
-                        {t("admin.waitlist.delete")}
-                      </button>
+                        label={t("admin.waitlist.delete")}
+                        confirmLabel={t("admin.waitlist.deleteConfirm")}
+                        onConfirm={() => deleteMutation.mutate(entry.id)}
+                      />
                     </td>
                   </tr>
                 ))}

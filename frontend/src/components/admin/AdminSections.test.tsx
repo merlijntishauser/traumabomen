@@ -202,6 +202,11 @@ describe("GrowthSection", () => {
     expect(d3Calls.extent).toEqual([new Date("2026-01-01"), new Date("2026-01-08")]);
     expect(d3Calls.max).toEqual([5, 12]);
   });
+
+  it("labels the chart for assistive technology", () => {
+    render(<GrowthSection points={[{ date: "2026-01-01", total: 5 }]} />);
+    expect(screen.getByRole("img")).toHaveAttribute("aria-label", "admin.growthChartLabel");
+  });
 });
 
 // ActivitySection
@@ -217,6 +222,15 @@ describe("ActivitySection", () => {
     // Hour labels 0-23 should be present
     expect(screen.getByText("0")).toBeInTheDocument();
     expect(screen.getByText("23")).toBeInTheDocument();
+  });
+
+  it("gives every heatmap cell an accessible label with its count", () => {
+    render(<ActivitySection data={{ cells: [{ day: 0, hour: 9, count: 5 }] }} />);
+    const cells = document.querySelectorAll(".admin-heatmap__cell");
+    expect(cells).toHaveLength(7 * 24);
+    for (const cell of Array.from(cells)) {
+      expect(cell.querySelector(".sr-only")?.textContent).toBe("admin.heatmapTooltip");
+    }
   });
 });
 
@@ -589,7 +603,10 @@ describe("FeedbackSection", () => {
         deleteFeedbackMutation={deleteMut as never}
       />,
     );
-    fireEvent.click(screen.getByText("admin.feedbackDelete"));
+    fireEvent.click(screen.getByRole("button", { name: "admin.feedbackDelete" }));
+    expect(deleteMut.mutate).not.toHaveBeenCalled();
+    expect(screen.getByText("admin.feedbackDeleteConfirm")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "admin.feedbackDelete" }));
     expect(deleteMut.mutate).toHaveBeenCalledWith("f4");
   });
 });
@@ -620,7 +637,10 @@ describe("WaitlistSection button clicks", () => {
         deleteMutation={makeMutation() as never}
       />,
     );
-    fireEvent.click(screen.getByText("admin.waitlist.approve"));
+    fireEvent.click(screen.getByRole("button", { name: "admin.waitlist.approve" }));
+    expect(approveMut.mutate).not.toHaveBeenCalled();
+    expect(screen.getByText("admin.waitlist.approveConfirm")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "admin.waitlist.approve" }));
     expect(approveMut.mutate).toHaveBeenCalledWith("w2");
   });
 
@@ -648,7 +668,10 @@ describe("WaitlistSection button clicks", () => {
         deleteMutation={deleteMut as never}
       />,
     );
-    fireEvent.click(screen.getByText("admin.waitlist.delete"));
+    fireEvent.click(screen.getByRole("button", { name: "admin.waitlist.delete" }));
+    expect(deleteMut.mutate).not.toHaveBeenCalled();
+    expect(screen.getByText("admin.waitlist.deleteConfirm")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "admin.waitlist.delete" }));
     expect(deleteMut.mutate).toHaveBeenCalledWith("w3");
   });
 });
@@ -689,5 +712,17 @@ describe("FeatureToggleCard", () => {
     const selectedRadio = screen.getByDisplayValue("selected");
     fireEvent.click(selectedRadio);
     expect(onUpdate).toHaveBeenCalledWith("selected", ["u1"]);
+  });
+
+  it("exposes the user picker state on its trigger", () => {
+    const flag = { key: "my_flag", audience: "selected" as const, selected_user_ids: [] };
+    render(<FeatureToggleCard flag={flag} allUsers={[]} isPending={false} onUpdate={vi.fn()} />);
+    const trigger = screen.getByRole("button", { name: /admin.features.noUsersSelected/ });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const id = trigger.getAttribute("aria-controls");
+    expect(id).toBeTruthy();
+    expect(document.getElementById(id as string)).not.toBeNull();
   });
 });

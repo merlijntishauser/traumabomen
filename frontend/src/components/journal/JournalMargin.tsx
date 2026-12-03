@@ -52,6 +52,7 @@ export function JournalMargin({ entries, entities, selectedId, onSelect }: Journ
                   refs={entry.linked_entities}
                   entities={entities}
                   limit={MARGIN_CHIPS}
+                  inline
                 />
               </button>
             </li>

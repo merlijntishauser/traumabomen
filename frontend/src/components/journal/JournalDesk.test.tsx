@@ -123,6 +123,22 @@ describe("JournalMargin", () => {
   });
 });
 
+describe("JournalMargin chips", () => {
+  it("keeps the chips inside the button as plain text, not a nested list", () => {
+    render(
+      <JournalMargin
+        entries={[entry()]}
+        entities={entities}
+        selectedId={null}
+        onSelect={vi.fn()}
+      />,
+    );
+    const item = screen.getByRole("button", { name: /12 September 2026/ });
+    expect(item.querySelector("ul, ol, li")).toBeNull();
+    expect(within(item).getByText("Margriet")).toBeInTheDocument();
+  });
+});
+
 describe("JournalReader", () => {
   it("shows the date, the text and who it is about", () => {
     render(

@@ -197,6 +197,11 @@ export function FaqSection() {
       <div className="admin-section__title">{t("admin.faq.title")}</div>
       {isLoading && <div className="admin-loading">{t("common.loading")}</div>}
       {error && <div className="admin-error">{t("admin.loadError")}</div>}
+      {(createMutation.isError || updateMutation.isError || deleteMutation.isError) && (
+        <div className="admin-error" role="alert">
+          {t("admin.faq.mutationFailed")}
+        </div>
+      )}
       {!isLoading && !error && (
         <div className="admin-faq">
           {entries.length === 0 && <p className="admin-faq__empty">{t("admin.faq.empty")}</p>}

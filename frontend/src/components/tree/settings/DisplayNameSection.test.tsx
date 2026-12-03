@@ -64,3 +64,20 @@ describe("DisplayNameSection", () => {
     expect(mockUpdateProfile).not.toHaveBeenCalled();
   });
 });
+
+describe("DisplayNameSection announcements", () => {
+  it("announces a save failure through the status region", async () => {
+    mockGetProfile.mockReset().mockResolvedValue({ display_name: "Anna" });
+    mockUpdateProfile.mockReset().mockRejectedValue(new Error("nope"));
+    render(<DisplayNameSection />);
+    const input = await screen.findByDisplayValue("Anna");
+    expect(document.querySelector("[aria-live='polite']")).toBeEmptyDOMElement();
+    fireEvent.change(input, { target: { value: "Bea" } });
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() =>
+      expect(document.querySelector("[aria-live='polite']")).toHaveTextContent(
+        "account.displayNameError",
+      ),
+    );
+  });
+});

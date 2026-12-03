@@ -11,8 +11,8 @@ export function ThemeLanguageSettings() {
 
   return (
     <>
-      <div className="settings-panel__group">
-        <span className="settings-panel__label">{t("settings.theme")}</span>
+      <fieldset className="settings-panel__group">
+        <legend className="settings-panel__label">{t("settings.theme")}</legend>
         <div className="settings-panel__radios">
           {availableThemes.map((t_theme) => (
             <label key={t_theme} className="settings-panel__radio">
@@ -27,10 +27,10 @@ export function ThemeLanguageSettings() {
             </label>
           ))}
         </div>
-      </div>
+      </fieldset>
 
-      <div className="settings-panel__group">
-        <span className="settings-panel__label">{t("settings.textSize")}</span>
+      <fieldset className="settings-panel__group">
+        <legend className="settings-panel__label">{t("settings.textSize")}</legend>
         <div className="settings-panel__radios">
           {TEXT_SIZES.map((size) => (
             <label key={size} className="settings-panel__radio">
@@ -45,10 +45,10 @@ export function ThemeLanguageSettings() {
             </label>
           ))}
         </div>
-      </div>
+      </fieldset>
 
-      <div className="settings-panel__group">
-        <span className="settings-panel__label">{t("settings.language")}</span>
+      <fieldset className="settings-panel__group">
+        <legend className="settings-panel__label">{t("settings.language")}</legend>
         <div className="settings-panel__radios">
           <label className="settings-panel__radio">
             <input
@@ -71,7 +71,7 @@ export function ThemeLanguageSettings() {
             <span>Nederlands</span>
           </label>
         </div>
-      </div>
+      </fieldset>
     </>
   );
 }

@@ -42,7 +42,10 @@ export function AppFooter({ onLock }: Props) {
       setMenuOpen(false);
     }
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        toggleRef.current?.focus();
+      }
     }
     document.addEventListener("mousedown", onDocMouseDown);
     document.addEventListener("keydown", onKey);
@@ -50,6 +53,12 @@ export function AppFooter({ onLock }: Props) {
       document.removeEventListener("mousedown", onDocMouseDown);
       document.removeEventListener("keydown", onKey);
     };
+  }, [menuOpen]);
+
+  // Move focus into the menu when it opens so keyboard users land on its first item.
+  useEffect(() => {
+    if (!menuOpen) return;
+    menuRef.current?.querySelector<HTMLElement>("a, button")?.focus();
   }, [menuOpen]);
 
   const closeMenu = () => setMenuOpen(false);
@@ -108,7 +117,6 @@ export function AppFooter({ onLock }: Props) {
             className="app-footer__menu-toggle"
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
-            aria-haspopup="true"
             aria-controls="app-footer-menu"
             aria-label={t("safety.footer.menu")}
           >

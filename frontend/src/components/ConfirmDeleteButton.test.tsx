@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConfirmDeleteButton } from "./ConfirmDeleteButton";
@@ -85,5 +85,32 @@ describe("ConfirmDeleteButton", () => {
       />,
     );
     expect(screen.getByRole("button")).toHaveClass("custom-class");
+  });
+});
+
+describe("ConfirmDeleteButton focus", () => {
+  it("moves focus to cancel when the strip opens and back to the trigger on cancel", () => {
+    render(<ConfirmDeleteButton onConfirm={vi.fn()} label="Delete" confirmLabel="Sure?" />);
+    const trigger = screen.getByRole("button", { name: "Delete" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const cancel = screen.getByRole("button", { name: "common.cancel" });
+    expect(cancel).toHaveFocus();
+    fireEvent.click(cancel);
+    expect(screen.getByRole("button", { name: "Delete" })).toHaveFocus();
+  });
+
+  it("returns focus to the trigger when the strip times out", () => {
+    vi.useFakeTimers();
+    try {
+      render(<ConfirmDeleteButton onConfirm={vi.fn()} label="Delete" confirmLabel="Sure?" />);
+      fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+      act(() => {
+        vi.advanceTimersByTime(10000);
+      });
+      expect(screen.getByRole("button", { name: "Delete" })).toHaveFocus();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

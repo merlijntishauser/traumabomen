@@ -229,3 +229,7 @@
 .pattern-view__detail-actions .btn {
   text-decoration: none;
 }
+
+.pattern-view__detail:focus {
+  outline: none;
+}

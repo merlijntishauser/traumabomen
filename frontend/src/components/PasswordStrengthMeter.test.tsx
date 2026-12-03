@@ -11,9 +11,22 @@ vi.mock("react-i18next", () => ({
 }));
 
 describe("PasswordStrengthMeter", () => {
-  it("renders nothing when password is empty", () => {
-    const { container } = render(<PasswordStrengthMeter password="" />);
-    expect(container.firstChild).toBeNull();
+  it("renders only an empty live region when password is empty", () => {
+    render(<PasswordStrengthMeter password="" />);
+    expect(document.querySelector("[aria-live='polite']")).toBeEmptyDOMElement();
+  });
+
+  it("announces the level through a live region that stays mounted while typing", () => {
+    const { rerender } = render(<PasswordStrengthMeter password="" />);
+    const region = document.querySelector("[aria-live='polite']");
+    rerender(<PasswordStrengthMeter password="abc" />);
+    expect(document.querySelector("[aria-live='polite']")).toBe(region);
+    expect(region).toHaveTextContent("password.weak");
+  });
+
+  it("hides the decorative bar segments from assistive tech", () => {
+    const { container } = render(<PasswordStrengthMeter password="abc" />);
+    expect(container.querySelector(".password-meter__bar")).toHaveAttribute("aria-hidden", "true");
   });
 
   it("shows weak label for a weak password", () => {

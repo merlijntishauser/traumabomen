@@ -1,4 +1,4 @@
-import { act, render, renderHook, screen } from "@testing-library/react";
+import { act, render, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { InspectorSaveWhisper, useInspectorStatus } from "./InspectorStatus";
 
@@ -41,23 +41,42 @@ describe("useInspectorStatus", () => {
 });
 
 describe("InspectorSaveWhisper", () => {
-  it("renders the saved text invisibly when idle", () => {
-    render(<InspectorSaveWhisper status="idle" />);
-    const whisper = screen.getByText("inspector.saved").closest(".inspector-whisper");
+  it("keeps the live region mounted but empty when idle", () => {
+    const { container } = render(<InspectorSaveWhisper status="idle" />);
+    const live = container.querySelector("[aria-live='polite']");
+    expect(live).toBeEmptyDOMElement();
+    // The visible whisper keeps its text so it can fade out, hidden from screen readers.
+    const whisper = container.querySelector(".inspector-whisper");
     expect(whisper).not.toHaveClass("inspector-whisper--visible");
+    expect(whisper).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("shows saved with aria-live when saved", () => {
-    render(<InspectorSaveWhisper status="saved" />);
-    const whisper = screen.getByText("inspector.saved").closest(".inspector-whisper");
+  it("puts the text into the same live region when a save lands", () => {
+    const { container, rerender } = render(<InspectorSaveWhisper status="idle" />);
+    const live = container.querySelector("[aria-live='polite']");
+    rerender(<InspectorSaveWhisper status="saved" />);
+    expect(container.querySelector("[aria-live='polite']")).toBe(live);
+    expect(live).toHaveTextContent("inspector.saved");
+  });
+
+  it("shows saved when saved and keeps the text through the fade back to idle", () => {
+    const { container, rerender } = render(<InspectorSaveWhisper status="saved" />);
+    const whisper = container.querySelector(".inspector-whisper");
     expect(whisper).toHaveClass("inspector-whisper--visible");
-    expect(whisper).toHaveAttribute("aria-live", "polite");
+    expect(whisper).toHaveTextContent("inspector.saved");
+    rerender(<InspectorSaveWhisper status="idle" />);
+    expect(whisper).not.toHaveClass("inspector-whisper--visible");
+    expect(whisper).toHaveTextContent("inspector.saved");
   });
 
-  it("shows a persistent error message on error", () => {
-    render(<InspectorSaveWhisper status="error" />);
-    const whisper = screen.getByText("inspector.saveFailed").closest(".inspector-whisper");
+  it("shows and announces a persistent error message on error", () => {
+    const { container } = render(<InspectorSaveWhisper status="error" />);
+    const whisper = container.querySelector(".inspector-whisper");
     expect(whisper).toHaveClass("inspector-whisper--visible");
     expect(whisper).toHaveClass("inspector-whisper--error");
+    expect(whisper).toHaveTextContent("inspector.saveFailed");
+    expect(container.querySelector("[aria-live='polite']")).toHaveTextContent(
+      "inspector.saveFailed",
+    );
   });
 });

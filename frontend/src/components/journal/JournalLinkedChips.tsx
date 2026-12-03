@@ -24,20 +24,24 @@ interface JournalLinkedChipsProps {
   entities: JournalEntityMaps;
   /** Show at most this many, then "+n". */
   limit?: number;
+  /** Plain spans instead of a list, for placing the chips inside a button. */
+  inline?: boolean;
 }
 
 /** The people, events and patterns an entry is about, as quiet coloured chips. */
-export function JournalLinkedChips({ refs, entities, limit }: JournalLinkedChipsProps) {
+export function JournalLinkedChips({ refs, entities, limit, inline }: JournalLinkedChipsProps) {
   const { t } = useTranslation();
   if (refs.length === 0) return null;
   const shown = limit ? refs.slice(0, limit) : refs;
   const { persons, events, lifeEvents, turningPoints, classifications, patterns } = entities;
+  const List = inline ? "span" : "ul";
+  const Item = inline ? "span" : "li";
   return (
-    <ul className="journal-chips" aria-label={t("journal.linkedEntities")}>
+    <List className="journal-chips" aria-label={inline ? undefined : t("journal.linkedEntities")}>
       {shown.map((ref) => {
         const color = getChipColor(ref, patterns);
         return (
-          <li
+          <Item
             key={`${ref.entity_type}-${ref.entity_id}`}
             className="journal-chips__chip"
             style={{
@@ -56,12 +60,12 @@ export function JournalLinkedChips({ refs, entities, limit }: JournalLinkedChips
               classifications,
               patterns,
             )}
-          </li>
+          </Item>
         );
       })}
       {limit && refs.length > limit && (
-        <li className="journal-chips__more">+{refs.length - limit}</li>
+        <Item className="journal-chips__more">+{refs.length - limit}</Item>
       )}
-    </ul>
+    </List>
   );
 }

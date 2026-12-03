@@ -1,6 +1,6 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AdminFeatureFlag, AdminFeaturesResponse, UserRow } from "../../types/api";
 
@@ -26,6 +26,7 @@ export function FeatureToggleCard({
   );
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const dropdownId = useId();
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // Close dropdown on outside click
@@ -126,6 +127,8 @@ export function FeatureToggleCard({
             type="button"
             className="admin-ft-users__trigger"
             onClick={() => setUserDropdownOpen((o) => !o)}
+            aria-expanded={userDropdownOpen}
+            aria-controls={dropdownId}
             disabled={isPending}
           >
             <span className="admin-ft-users__summary">
@@ -136,11 +139,12 @@ export function FeatureToggleCard({
             <ChevronDown
               size={14}
               className={`admin-ft-users__chevron${userDropdownOpen ? " admin-ft-users__chevron--open" : ""}`}
+              aria-hidden="true"
             />
           </button>
 
           {userDropdownOpen && (
-            <div className="admin-ft-users__dropdown">
+            <div className="admin-ft-users__dropdown" id={dropdownId}>
               {allUsers.length === 0 ? (
                 <div className="admin-ft-users__empty">{t("common.loading")}</div>
               ) : (

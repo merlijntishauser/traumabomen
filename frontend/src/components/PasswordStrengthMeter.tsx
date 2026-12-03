@@ -9,13 +9,14 @@ interface Props {
 export function PasswordStrengthMeter({ password }: Props) {
   const { t } = useTranslation();
 
-  if (!password) return null;
+  // The live region stays mounted while empty so the first level is announced too.
+  if (!password) return <div aria-live="polite" />;
 
   const { level } = getPasswordStrength(password);
 
   return (
-    <div className={`password-meter password-meter--${level}`}>
-      <div className="password-meter__bar">
+    <div className={`password-meter password-meter--${level}`} aria-live="polite">
+      <div className="password-meter__bar" aria-hidden="true">
         <div className="password-meter__segment" />
         <div className="password-meter__segment" />
         <div className="password-meter__segment" />

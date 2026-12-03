@@ -44,18 +44,17 @@ export function ActivitySection({ data }: { data: ActivityStats }) {
             <div className="admin-heatmap__day">{dayLabel}</div>
             {Array.from({ length: 24 }, (_, h) => {
               const count = activityGrid.get(`${dayIdx}-${h}`) ?? 0;
+              const label = t("admin.heatmapTooltip", { day: dayLabel, hour: h, count });
               return (
                 <div
                   // biome-ignore lint/suspicious/noArrayIndexKey: static hour cells
                   key={h}
                   className="admin-heatmap__cell"
                   style={{ backgroundColor: heatmapColor(count, activityMax) }}
-                  title={t("admin.heatmapTooltip", {
-                    day: dayLabel,
-                    hour: h,
-                    count,
-                  })}
-                />
+                  title={label}
+                >
+                  <span className="sr-only">{label}</span>
+                </div>
               );
             })}
           </div>

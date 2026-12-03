@@ -239,4 +239,12 @@ describe("RelationshipPopover", () => {
     expect(showModal).toHaveBeenCalledTimes(1);
     showModal.mockRestore();
   });
+
+  it("names the dialog after its heading", () => {
+    const { container } = render(<RelationshipPopover {...defaultProps} />);
+    const dialog = container.querySelector("dialog") as HTMLDialogElement;
+    const heading = screen.getByText("relationship.selectType");
+    expect(heading.id).not.toBe("");
+    expect(dialog).toHaveAttribute("aria-labelledby", heading.id);
+  });
 });

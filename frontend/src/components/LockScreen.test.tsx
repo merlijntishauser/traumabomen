@@ -135,7 +135,9 @@ describe("LockScreen", () => {
     const onLogout = vi.fn();
     render(<LockScreen wrongAttempts={0} onUnlock={vi.fn()} onLogout={onLogout} />);
     await user.type(document.querySelector("input[type='password']") as HTMLInputElement, "x");
-    // Field, show toggle (not tabbable), Unlock, Switch account.
+    // Field, show toggle, Unlock, Switch account.
+    await user.tab();
+    expect(screen.getByRole("button", { name: "common.showPassphrase" })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole("button", { name: "safety.lock.unlock" })).toHaveFocus();
     await user.tab();

@@ -75,14 +75,17 @@ export function ChangePasswordSection() {
   return (
     <div className="settings-panel__section">
       <h4 className="settings-panel__section-title">{t("account.changePassword")}</h4>
-      {state.message && (
-        <div className={`settings-panel__message settings-panel__message--${state.message.type}`}>
-          {state.message.text}
-        </div>
-      )}
+      <div aria-live="polite">
+        {state.message && (
+          <div className={`settings-panel__message settings-panel__message--${state.message.type}`}>
+            {state.message.text}
+          </div>
+        )}
+      </div>
       <PasswordInput
         className="settings-panel__input"
         placeholder={t("account.currentPassword")}
+        aria-label={t("account.currentPassword")}
         value={state.current}
         onChange={(e) => dispatch({ type: "SET_FIELD", field: "current", value: e.target.value })}
         autoComplete="current-password"
@@ -90,6 +93,7 @@ export function ChangePasswordSection() {
       <PasswordInput
         className="settings-panel__input"
         placeholder={t("account.newPassword")}
+        aria-label={t("account.newPassword")}
         value={state.newPw}
         maxLength={64}
         onChange={(e) => dispatch({ type: "SET_FIELD", field: "newPw", value: e.target.value })}
@@ -99,6 +103,7 @@ export function ChangePasswordSection() {
       <PasswordInput
         className="settings-panel__input"
         placeholder={t("account.confirmNewPassword")}
+        aria-label={t("account.confirmNewPassword")}
         value={state.confirm}
         onChange={(e) => dispatch({ type: "SET_FIELD", field: "confirm", value: e.target.value })}
         autoComplete="new-password"

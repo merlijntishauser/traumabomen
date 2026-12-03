@@ -200,3 +200,27 @@ describe("ChangePasswordSection", () => {
     );
   });
 });
+
+describe("ChangePasswordSection accessibility", () => {
+  it("names the fields and keeps a status region mounted", () => {
+    render(<ChangePasswordSection />);
+    expect(screen.getByLabelText("account.currentPassword")).toBeInTheDocument();
+    expect(screen.getByLabelText("account.newPassword")).toBeInTheDocument();
+    expect(screen.getByLabelText("account.confirmNewPassword")).toBeInTheDocument();
+    // The message region and the strength meter's region, both mounted and empty.
+    const regions = Array.from(document.querySelectorAll("[aria-live='polite']"));
+    expect(regions).toHaveLength(2);
+    for (const region of regions) expect(region).toBeEmptyDOMElement();
+  });
+
+  it("announces the mismatch inside the status region", async () => {
+    const user = userEvent.setup();
+    render(<ChangePasswordSection />);
+    await user.type(screen.getByLabelText("account.currentPassword"), CURRENT_PW);
+    await user.type(screen.getByLabelText("account.newPassword"), NEW_PW);
+    await user.type(screen.getByLabelText("account.confirmNewPassword"), "other");
+    await user.click(screen.getByText("common.save"));
+    const regions = Array.from(document.querySelectorAll("[aria-live='polite']"));
+    expect(regions.some((r) => r.textContent === "account.passwordMismatch")).toBe(true);
+  });
+});

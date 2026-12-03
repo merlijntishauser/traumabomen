@@ -227,4 +227,13 @@ describe("ReadingPane extras", () => {
       clientHeight.mockRestore();
     }
   });
+
+  it("announces only the value, not the whole pane", () => {
+    renderPane({});
+    const pane = screen.getByRole("complementary");
+    expect(pane).not.toHaveAttribute("aria-live");
+    const live = pane.querySelector("[aria-live]");
+    expect(live).toHaveClass("fs-pane__value");
+    expect(live).toHaveAttribute("aria-live", "polite");
+  });
 });

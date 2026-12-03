@@ -214,6 +214,13 @@ describe("AuthModal", () => {
       expect(screen.queryByLabelText("auth.passphrase")).not.toBeInTheDocument();
     });
 
+    it("labels the email field for password managers", () => {
+      render(<AuthModal {...makeProps({ mode: "reauth" })} />);
+      const email = screen.getByLabelText("auth.email");
+      expect(email).toHaveAttribute("name", "email");
+      expect(email).toHaveAttribute("autocomplete", "email");
+    });
+
     it("shows step indicators", () => {
       render(<AuthModal {...makeProps({ mode: "reauth" })} />);
       expect(screen.getByText("1")).toBeInTheDocument();

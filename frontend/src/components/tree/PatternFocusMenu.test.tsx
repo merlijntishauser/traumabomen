@@ -219,3 +219,37 @@ describe("PatternFocusMenu", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 });
+
+describe("PatternFocusMenu keyboard", () => {
+  function renderMenu() {
+    render(
+      <PatternFocusMenu
+        patterns={patterns}
+        focusedPatternId={null}
+        onFocus={vi.fn()}
+        onManage={vi.fn()}
+      />,
+    );
+  }
+
+  it("moves focus into the menu and navigates with arrows", () => {
+    renderMenu();
+    openMenu();
+    const items = screen.getAllByRole("menuitemradio");
+    expect(items[0]).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "ArrowDown" });
+    expect(items[1]).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "End" });
+    expect(screen.getByRole("menuitem", { name: "pattern.focus.manage" })).toHaveFocus();
+  });
+
+  it("returns focus to the trigger when Escape closes the menu", () => {
+    renderMenu();
+    const trigger = screen.getByRole("button", { name: "pattern.focus.menu" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+});

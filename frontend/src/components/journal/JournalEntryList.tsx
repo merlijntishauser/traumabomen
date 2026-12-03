@@ -12,6 +12,7 @@ import type {
   DecryptedTurningPoint,
 } from "../../hooks/useTreeData";
 import { getChipColor, resolveChipLabel } from "../../lib/journalChips";
+import { entryExcerpt, formatEntryDate } from "../../lib/journalExcerpt";
 import type { JournalEntry, JournalLinkedRef } from "../../types/domain";
 import { ALLOWED_MARKDOWN_ELEMENTS } from "./allowedMarkdownElements";
 import { JournalEntryForm } from "./JournalEntryForm";
@@ -64,7 +65,7 @@ export function JournalEntryList({
   initialPrompt,
   initialLinkedRef,
 }: JournalEntryListProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [editingId, setEditingId] = useState<string | null | "new">(null);
 
   // The id of the entry being edited; null while writing a new one or when closed.
@@ -93,7 +94,7 @@ export function JournalEntryList({
         className="btn btn--primary journal-list__new-btn"
         onClick={() => setEditingId("new")}
       >
-        <Plus size={14} />
+        <Plus size={14} aria-hidden="true" />
         {t("journal.newEntry")}
       </button>
 
@@ -129,7 +130,10 @@ export function JournalEntryList({
             type="button"
             className="journal-list__card-button"
             onClick={() => setEditingId(entry.id)}
-            aria-label={t("journal.editEntry")}
+            aria-label={t("journal.editEntryNamed", {
+              date: formatEntryDate(entry.created_at, i18n.language),
+              excerpt: entryExcerpt(entry.text),
+            })}
             data-testid={`journal-edit-${entry.id}`}
           />
           <div className="journal-list__card-header">

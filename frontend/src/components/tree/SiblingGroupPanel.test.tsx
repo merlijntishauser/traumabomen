@@ -152,9 +152,11 @@ describe("SiblingGroupPanel", () => {
     const props = defaultProps();
     render(<SiblingGroupPanel {...props} />);
 
-    // Remove Alice (first remove button)
-    const removeButtons = screen.getAllByTitle("common.remove");
+    // Remove Alice (first remove button), then confirm
+    const removeButtons = screen.getAllByText("common.remove");
     await user.click(removeButtons[0]);
+    expect(screen.getByDisplayValue("Alice")).toBeInTheDocument();
+    await user.click(screen.getAllByText("common.remove")[0]);
 
     // Alice should be gone, Bob should remain
     expect(screen.queryByDisplayValue("Alice")).not.toBeInTheDocument();
@@ -169,6 +171,9 @@ describe("SiblingGroupPanel", () => {
     const props = defaultProps();
     render(<SiblingGroupPanel {...props} />);
 
+    await user.click(screen.getByText("siblingGroup.deleteGroup"));
+    expect(props.onDelete).not.toHaveBeenCalled();
+    expect(screen.getByText("siblingGroup.confirmDeleteGroup")).toBeInTheDocument();
     await user.click(screen.getByText("siblingGroup.deleteGroup"));
 
     expect(props.onDelete).toHaveBeenCalledWith("sg1");
@@ -272,5 +277,17 @@ describe("SiblingGroupPanel", () => {
     render(<SiblingGroupPanel {...props} />);
 
     expect(screen.getByText("?")).toBeInTheDocument();
+  });
+
+  it("asks for confirmation before removing a member and can be cancelled", async () => {
+    const user = userEvent.setup();
+    render(<SiblingGroupPanel {...defaultProps()} />);
+
+    await user.click(screen.getAllByText("common.remove")[0]);
+    expect(screen.getByText("siblingGroup.confirmRemoveMember")).toBeInTheDocument();
+    await user.click(screen.getByText("common.cancel"));
+
+    expect(screen.getByDisplayValue("Alice")).toBeInTheDocument();
+    expect(screen.queryByText("siblingGroup.confirmRemoveMember")).not.toBeInTheDocument();
   });
 });

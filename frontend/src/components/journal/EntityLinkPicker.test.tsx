@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
   DecryptedClassification,
   DecryptedEvent,
@@ -201,5 +201,42 @@ describe("EntityLinkPicker", () => {
     expect(screen.getByText("journal.entityType.person")).toBeInTheDocument();
     expect(screen.getByText("journal.entityType.traumaEvent")).toBeInTheDocument();
     expect(screen.getByText("journal.entityType.pattern")).toBeInTheDocument();
+  });
+
+  describe("keyboard", () => {
+    afterEach(() => {
+      for (const b of document.body.querySelectorAll(":scope > button")) b.remove();
+    });
+
+    it("closes on Escape and returns focus to the trigger", () => {
+      const trigger = document.createElement("button");
+      document.body.appendChild(trigger);
+      trigger.focus();
+      const props = renderPicker({ persons: new Map([["p1", mockPerson]]) });
+
+      fireEvent.keyDown(document, { key: "Escape" });
+
+      expect(props.onClose).toHaveBeenCalledTimes(1);
+      expect(trigger).toHaveFocus();
+    });
+
+    it("ignores other keys", () => {
+      const props = renderPicker({ persons: new Map([["p1", mockPerson]]) });
+
+      fireEvent.keyDown(document, { key: "a" });
+
+      expect(props.onClose).not.toHaveBeenCalled();
+    });
+
+    it("returns focus to the trigger after choosing an item", () => {
+      const trigger = document.createElement("button");
+      document.body.appendChild(trigger);
+      trigger.focus();
+      renderPicker({ persons: new Map([["p1", mockPerson]]) });
+
+      fireEvent.click(screen.getByText("Alice"));
+
+      expect(trigger).toHaveFocus();
+    });
   });
 });

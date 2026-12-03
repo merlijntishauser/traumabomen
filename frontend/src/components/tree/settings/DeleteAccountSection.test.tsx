@@ -230,3 +230,16 @@ describe("DeleteAccountSection", () => {
     expect(screen.getByText("account.deleteButton")).toBeDisabled();
   });
 });
+
+describe("DeleteAccountSection accessibility", () => {
+  it("names the password field and keeps an alert region mounted", async () => {
+    const user = userEvent.setup();
+    render(<DeleteAccountSection />);
+    const trigger = screen
+      .getAllByText("account.deleteAccount")
+      .find((el) => el.tagName === "BUTTON") as HTMLElement;
+    await user.click(trigger);
+    expect(screen.getByLabelText("account.deletePassword")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toBeEmptyDOMElement();
+  });
+});

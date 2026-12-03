@@ -34,12 +34,26 @@ describe("DateReadingHint", () => {
     expect(hint).toHaveAttribute("aria-live", "polite");
   });
 
-  it("renders nothing when the text has no reading", () => {
+  it("keeps an empty live region mounted when the text has no reading", () => {
     sentenceSpy.mockReturnValue(null);
     const { container } = render(
       <DateReadingHint id="hint-1" text="whenever" personIds={[]} allPersons={new Map()} />,
     );
-    expect(container).toBeEmptyDOMElement();
+    const region = container.querySelector("#hint-1");
+    expect(region).toHaveAttribute("aria-live", "polite");
+    expect(region).toBeEmptyDOMElement();
+  });
+
+  it("fills the same live region element when a reading appears", () => {
+    sentenceSpy.mockReturnValue(null);
+    const { container, rerender } = render(
+      <DateReadingHint id="hint-1" text="" personIds={[]} allPersons={new Map()} />,
+    );
+    const region = container.querySelector("#hint-1");
+    sentenceSpy.mockReturnValue("Read as 1985");
+    rerender(<DateReadingHint id="hint-1" text="'85" personIds={[]} allPersons={new Map()} />);
+    expect(container.querySelector("#hint-1")).toBe(region);
+    expect(region).toHaveTextContent("Read as 1985");
   });
 
   it("passes the people it knows and skips ids missing from the tree", () => {

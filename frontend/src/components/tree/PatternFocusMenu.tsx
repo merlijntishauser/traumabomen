@@ -1,6 +1,7 @@
 import { Check, ChevronDown, ChevronUp, Plus, Settings2, Waypoints } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useMenuKeyboard } from "../../hooks/useMenuKeyboard";
 import type { DecryptedPattern } from "../../hooks/useTreeData";
 import { getPatternColor } from "../../lib/patternColors";
 import "./PatternFocusMenu.css";
@@ -21,6 +22,23 @@ interface PatternFocusMenuProps {
   iconSize?: number;
   // "side" opens the dropdown beside the trigger (the workspace rail).
   placement?: "below" | "side";
+}
+
+/** The open dropdown: mounted only while open, so it owns focus entry, arrows and focus return. */
+function FocusDropdown({ children }: { children: ReactNode }) {
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const onKeyDown = useMenuKeyboard(menuRef);
+  return (
+    <div
+      className="pattern-focus-menu__dropdown"
+      role="menu"
+      tabIndex={-1}
+      ref={menuRef}
+      onKeyDown={onKeyDown}
+    >
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -93,7 +111,7 @@ export function PatternFocusMenu({
       )}
 
       {open && (
-        <div className="pattern-focus-menu__dropdown" role="menu">
+        <FocusDropdown>
           {list.length === 0 ? (
             <div className="pattern-focus-menu__empty">{t("pattern.empty")}</div>
           ) : (
@@ -141,6 +159,7 @@ export function PatternFocusMenu({
           {onCreate && (
             <button
               type="button"
+              role="menuitem"
               className="pattern-focus-menu__manage"
               onClick={() => {
                 onCreate();
@@ -154,6 +173,7 @@ export function PatternFocusMenu({
           {onManage && (
             <button
               type="button"
+              role="menuitem"
               className="pattern-focus-menu__manage"
               onClick={() => {
                 onManage();
@@ -164,7 +184,7 @@ export function PatternFocusMenu({
               {t("pattern.focus.manage")}
             </button>
           )}
-        </div>
+        </FocusDropdown>
       )}
     </div>
   );

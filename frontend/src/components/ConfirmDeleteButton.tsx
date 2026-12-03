@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./ConfirmDeleteButton.css";
 
@@ -17,6 +17,21 @@ export function ConfirmDeleteButton({
 }: ConfirmDeleteButtonProps) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
+  const wasConfirming = useRef(false);
+
+  // Keep the keyboard user's place: into the strip when it opens (on the safe
+  // choice), back to the trigger when it closes without a confirm. Focus is
+  // only restored when it was lost (on the body), never stolen from elsewhere.
+  useEffect(() => {
+    if (confirming) {
+      cancelRef.current?.focus();
+    } else if (wasConfirming.current && document.activeElement === document.body) {
+      triggerRef.current?.focus();
+    }
+    wasConfirming.current = confirming;
+  }, [confirming]);
 
   useEffect(() => {
     if (!confirming) return;
@@ -26,7 +41,12 @@ export function ConfirmDeleteButton({
 
   if (!confirming) {
     return (
-      <button type="button" className={className} onClick={() => setConfirming(true)}>
+      <button
+        type="button"
+        ref={triggerRef}
+        className={className}
+        onClick={() => setConfirming(true)}
+      >
         {label}
       </button>
     );
@@ -45,6 +65,7 @@ export function ConfirmDeleteButton({
         </button>
         <button
           type="button"
+          ref={cancelRef}
           className="confirm-delete__btn confirm-delete__btn--cancel"
           onClick={() => setConfirming(false)}
         >

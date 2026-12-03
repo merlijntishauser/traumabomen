@@ -334,4 +334,19 @@ describe("LifeEventForm", () => {
     expect(props.onSave).toHaveBeenCalledOnce();
     expect(props.onSave.mock.calls[0][1]).toEqual(["p1", "p2"]);
   });
+
+  describe("impact slider", () => {
+    it("says the impact is not set while it is empty", () => {
+      render(<LifeEventForm {...defaultProps()} />);
+      expect(screen.getByRole("slider")).toHaveAttribute(
+        "aria-valuetext",
+        "lifeEvent.impactNotSet",
+      );
+    });
+
+    it("drops the not set text once an impact exists", () => {
+      render(<LifeEventForm {...defaultProps(makeLifeEvent({ impact: 7 }))} />);
+      expect(screen.getByRole("slider")).not.toHaveAttribute("aria-valuetext");
+    });
+  });
 });

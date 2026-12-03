@@ -558,4 +558,25 @@ describe("PersonNode", () => {
     expect(overflow).toBeInTheDocument();
     expect(overflow?.textContent).toBe("+1");
   });
+
+  it("gives every badge an image role named by its tooltip, without adding tab stops", () => {
+    const { container } = renderNode(makePerson(), {
+      events: [makeEvent({ id: "e1", title: "War years" })],
+      lifeEvents: [makeLifeEvent({ id: "le1", title: "Moved abroad" })],
+      classifications: [makeClassification({ id: "cls1" })],
+      turningPoints: [makeTurningPoint({ id: "tp1", title: "Got help" })],
+    });
+
+    const wraps = container.querySelectorAll(".person-node__badge-wrap");
+    expect(wraps).toHaveLength(4);
+    for (const wrap of Array.from(wraps)) {
+      expect(wrap).not.toHaveAttribute("tabindex");
+      expect(wrap).toHaveAttribute("role", "img");
+      const tooltip = container.querySelector(`[id="${wrap.getAttribute("aria-labelledby")}"]`);
+      expect(tooltip).toHaveClass("person-node__tooltip");
+      expect(wrap.contains(tooltip)).toBe(true);
+    }
+    expect(screen.getByRole("img", { name: /War years/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Got help/ })).toBeInTheDocument();
+  });
 });

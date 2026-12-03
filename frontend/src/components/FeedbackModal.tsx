@@ -59,6 +59,7 @@ export function FeedbackModal({ onClose }: Props) {
   const { t } = useTranslation();
   const [state, dispatch] = useReducer(feedbackReducer, feedbackInitialState);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const successCloseRef = useRef<HTMLButtonElement>(null);
 
   const handleClose = useCallback(() => {
     if (!state.submitting) onClose();
@@ -77,6 +78,7 @@ export function FeedbackModal({ onClose }: Props) {
 
   useEffect(() => {
     if (!state.success) return;
+    successCloseRef.current?.focus();
     const timer = setTimeout(onClose, 3000);
     return () => clearTimeout(timer);
   }, [state.success, onClose]);
@@ -114,8 +116,20 @@ export function FeedbackModal({ onClose }: Props) {
       aria-label={t("feedback.title")}
     >
       <div className="feedback-card">
+        <div aria-live="polite">
+          {state.success && <div className="feedback-success">{t("feedback.success")}</div>}
+        </div>
         {state.success ? (
-          <div className="feedback-success">{t("feedback.success")}</div>
+          <div className="feedback-actions">
+            <button
+              type="button"
+              ref={successCloseRef}
+              className="feedback-actions__cancel"
+              onClick={onClose}
+            >
+              {t("common.close")}
+            </button>
+          </div>
         ) : (
           <form onSubmit={handleSubmit}>
             <h2 className="feedback-card__title">{t("feedback.title")}</h2>

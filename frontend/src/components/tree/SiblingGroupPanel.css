@@ -216,3 +216,12 @@
   color: var(--color-danger);
   background: var(--color-danger-bg);
 }
+
+/* A member's remove confirmation takes its own line, so the fields keep their width. */
+.sibling-group-panel__card:has(.confirm-delete) {
+  flex-wrap: wrap;
+}
+
+.sibling-group-panel__card-actions:has(.confirm-delete) {
+  flex-basis: 100%;
+}

@@ -15,6 +15,7 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, unknown>) => {
       if (opts?.count !== undefined) return `${key} (${opts.count})`;
+      if (opts?.date !== undefined) return `${key}: ${opts.date}, ${opts.excerpt}`;
       return key;
     },
     i18n: { language: "en" },
@@ -299,5 +300,16 @@ describe("JournalEntryList", () => {
     fireEvent.click(screen.getByText("journal.delete"));
 
     expect(props.onDelete).toHaveBeenCalledWith("j1");
+  });
+
+  it("names each card's edit button by its date and opening", () => {
+    renderList({ entries: [mockEntry, mockEntryOld] });
+
+    const first = screen.getByTestId("journal-edit-j1").getAttribute("aria-label");
+    const second = screen.getByTestId("journal-edit-j2").getAttribute("aria-label");
+    expect(first).toContain("journal.editEntryNamed");
+    expect(first).toContain("This is my first journal entry");
+    expect(second).toContain("An older entry");
+    expect(first).not.toBe(second);
   });
 });

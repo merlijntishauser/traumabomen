@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { uuidToCompact } from "../lib/compactId";
@@ -80,6 +80,22 @@ export function PatternView({
 }: PatternViewProps) {
   const { t } = useTranslation();
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  // The card that was open when the detail closed, so focus can return to it.
+  const returnFocusId = useRef<string | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (expandedId !== null || returnFocusId.current === null) return;
+    const id = returnFocusId.current;
+    returnFocusId.current = null;
+    const cards = gridRef.current?.querySelectorAll<HTMLElement>("[data-pattern-id]") ?? [];
+    for (const card of cards) {
+      if (card.dataset.patternId === id) {
+        card.focus();
+        break;
+      }
+    }
+  }, [expandedId]);
 
   const patternList = useMemo(() => Array.from(patterns.values()), [patterns]);
   const compactId = uuidToCompact(treeId);
@@ -119,13 +135,16 @@ export function PatternView({
             </Link>
           </div>
         )}
-        <div className="pattern-view__grid">
+        <div className="pattern-view__grid" ref={gridRef}>
           {expandedPattern && (
             <PatternDetail
               pattern={expandedPattern}
               entityMaps={{ events, lifeEvents, turningPoints, classifications, persons }}
               treeId={treeId}
-              onClose={() => setExpandedId(null)}
+              onClose={() => {
+                returnFocusId.current = expandedPattern.id;
+                setExpandedId(null);
+              }}
               showReflectionPrompts={showReflectionPrompts}
               onOpenJournal={onOpenJournal}
               readOnly={readOnly}
@@ -152,6 +171,7 @@ export function PatternView({
                 className="pattern-view__card"
                 onClick={() => setExpandedId(pattern.id)}
                 data-testid="pattern-card"
+                data-pattern-id={pattern.id}
               >
                 <div className="pattern-view__card-header">
                   <div
@@ -181,7 +201,7 @@ export function PatternView({
                     ))}
                     {displays.length > MAX_CARD_ENTITIES && (
                       <span className="pattern-view__card-more">
-                        +{displays.length - MAX_CARD_ENTITIES} more
+                        {t("pattern.moreEntities", { count: displays.length - MAX_CARD_ENTITIES })}
                       </span>
                     )}
                   </div>
@@ -219,6 +239,12 @@ function PatternDetail({
   linksToApp: boolean;
 }) {
   const { t } = useTranslation();
+  const detailRef = useRef<HTMLDivElement>(null);
+
+  // The card that opened this detail unmounts, so move focus here.
+  useEffect(() => {
+    detailRef.current?.focus();
+  }, []);
 
   // Stable prompt per pattern: re-roll the random selection during render when a
   // different pattern is shown, then translate live so it follows the language.
@@ -233,7 +259,12 @@ function PatternDetail({
   const displays = getEntityDisplays(pattern, entityMaps, t);
 
   return (
-    <div className="pattern-view__detail">
+    <section
+      className="pattern-view__detail"
+      ref={detailRef}
+      tabIndex={-1}
+      aria-label={pattern.name}
+    >
       <div className="pattern-view__detail-header">
         <div
           className="pattern-view__card-dot"
@@ -295,6 +326,6 @@ function PatternDetail({
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

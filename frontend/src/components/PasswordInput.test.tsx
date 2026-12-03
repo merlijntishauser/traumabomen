@@ -89,9 +89,9 @@ describe("PasswordInput", () => {
     expect(input.style.paddingRight).toBe("36px");
   });
 
-  it("toggle button has tabIndex -1 to stay out of tab order", () => {
+  it("toggle button stays in the tab order so keyboard users can reveal the password", () => {
     render(<PasswordInput value="" onChange={() => {}} />);
     const toggleBtn = screen.getByRole("button", { name: "common.showPassword" });
-    expect(toggleBtn.tabIndex).toBe(-1);
+    expect(toggleBtn.tabIndex).toBe(0);
   });
 });

@@ -176,3 +176,28 @@ describe("DemoPersonCard", () => {
     expect(screen.getByText("found late")).toBeInTheDocument();
   });
 });
+
+describe("DemoPersonCard keyboard", () => {
+  it("takes focus on open and closes on Escape", () => {
+    const onClose = renderCard();
+    const card = screen.getByRole("complementary");
+    expect(card).toHaveFocus();
+    fireEvent.keyDown(card, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives focus back to what opened it", () => {
+    const opener = document.createElement("button");
+    document.body.appendChild(opener);
+    opener.focus();
+    const { unmount } = render(
+      <MemoryRouter>
+        <DemoPersonCard person={person} state={state} onClose={vi.fn()} />
+      </MemoryRouter>,
+    );
+    expect(opener).not.toHaveFocus();
+    unmount();
+    expect(opener).toHaveFocus();
+    opener.remove();
+  });
+});

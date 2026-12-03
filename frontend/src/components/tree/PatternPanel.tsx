@@ -29,6 +29,9 @@ import {
 import { useEntityAutosave } from "../inspector/useEntityAutosave";
 import "./PatternPanel.css";
 
+// Names for PATTERN_COLORS, in the same order, so swatches are announced by name.
+const PATTERN_COLOR_NAMES = ["indigo", "pink", "orange", "yellow", "green", "sky", "violet", "red"];
+
 interface PatternPanelProps {
   patterns: Map<string, DecryptedPattern>;
   events: Map<string, DecryptedEvent>;
@@ -340,7 +343,7 @@ function PatternEditForm({
       <div className="pattern-panel__field">
         <span>{t("pattern.color")}</span>
         <div className="pattern-panel__colors">
-          {PATTERN_COLORS.map((c) => (
+          {PATTERN_COLORS.map((c, i) => (
             <button
               key={c}
               type="button"
@@ -349,7 +352,7 @@ function PatternEditForm({
               }`}
               style={{ backgroundColor: getPatternColor(c) }}
               onClick={() => changeAndCommit((d) => ({ ...d, color: c }))}
-              aria-label={c}
+              aria-label={t(`pattern.color.${PATTERN_COLOR_NAMES[i]}`)}
               aria-pressed={draft.color === c}
             />
           ))}

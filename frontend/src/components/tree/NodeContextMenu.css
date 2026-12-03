@@ -93,3 +93,9 @@
   display: flex;
   flex-direction: column;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .node-menu {
+    animation: none;
+  }
+}

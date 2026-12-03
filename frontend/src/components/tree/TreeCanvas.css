@@ -287,8 +287,17 @@
 }
 
 @media (max-width: 960px) {
+  /* Visually hidden, not removed, so icon-only tabs keep their name. */
   .tree-toolbar__tab-label {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .tree-toolbar__tab svg {

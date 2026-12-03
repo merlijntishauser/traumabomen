@@ -90,8 +90,10 @@ export function PassphraseHintSection() {
         placeholder={t("auth.hintPlaceholder")}
         aria-label={t("settings.passphraseHint")}
       />
-      {state.error && <p className="auth-error">{state.error}</p>}
-      {state.success && <p className="auth-success">{t("settings.hintSaved")}</p>}
+      <div aria-live="polite">
+        {state.error && <p className="auth-error">{state.error}</p>}
+        {state.success && <p className="auth-success">{t("settings.hintSaved")}</p>}
+      </div>
       <button
         type="button"
         className="settings-panel__btn"

@@ -30,7 +30,6 @@ export function PasswordInput({ showLabel, hideLabel, style, ref, ...props }: Pa
         className="password-input__toggle"
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? hide : show}
-        tabIndex={-1}
       >
         <Icon size={16} aria-hidden="true" />
       </button>

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { DecryptedPerson, DecryptedRelationship } from "../../hooks/useTreeData";
@@ -141,7 +141,11 @@ describe("RelationshipDetailPanel", () => {
 
     await user.selectOptions(getTypeSelect(), RelationshipType.Friend);
 
-    expect(await screen.findByText("inspector.saveFailed")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(document.querySelector("[aria-live='polite']")).toHaveTextContent(
+        "inspector.saveFailed",
+      ),
+    );
   });
 
   it("whispers saved when the type change is accepted", async () => {
@@ -150,7 +154,9 @@ describe("RelationshipDetailPanel", () => {
 
     await user.selectOptions(getTypeSelect(), RelationshipType.Friend);
 
-    expect(await screen.findByText("inspector.saved")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(document.querySelector("[aria-live='polite']")).toHaveTextContent("inspector.saved"),
+    );
   });
 
   it("clears periods when changing from partner to non-partner type", async () => {

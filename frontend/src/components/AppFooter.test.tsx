@@ -354,3 +354,22 @@ describe("AppFooter", () => {
     expect(version).toBeNull();
   });
 });
+
+describe("AppFooter menu keyboard", () => {
+  it("is a disclosure, not an ARIA menu", () => {
+    render(<AppFooter />);
+    expect(screen.getByLabelText("safety.footer.menu")).not.toHaveAttribute("aria-haspopup");
+  });
+
+  it("moves focus into the menu on open and back to the toggle on Escape", () => {
+    const { container } = render(<AppFooter />);
+    const toggle = screen.getByLabelText("safety.footer.menu");
+    toggle.focus();
+    fireEvent.click(toggle);
+    const menu = container.querySelector(".app-footer__menu") as HTMLElement;
+    expect(menu.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(container.querySelector(".app-footer__menu")).toBeNull();
+    expect(toggle).toHaveFocus();
+  });
+});

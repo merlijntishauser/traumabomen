@@ -5,6 +5,11 @@ import type { GrowthPoint } from "../../types/api";
 
 function GrowthChart({ points }: { points: GrowthPoint[] }) {
   const svgRef = useRef<SVGSVGElement>(null);
+  const { t } = useTranslation();
+  const last = points[points.length - 1];
+  const label = last
+    ? t("admin.growthChartLabel", { total: last.total, date: last.date })
+    : t("admin.userGrowth");
 
   useEffect(() => {
     if (!svgRef.current || points.length === 0) return;
@@ -82,7 +87,7 @@ function GrowthChart({ points }: { points: GrowthPoint[] }) {
       .call((g) => g.selectAll(".tick line").attr("stroke", "var(--color-border-secondary)"));
   }, [points]);
 
-  return <svg ref={svgRef} className="admin-growth-svg" />;
+  return <svg ref={svgRef} className="admin-growth-svg" role="img" aria-label={label} />;
 }
 
 export function GrowthSection({ points }: { points: GrowthPoint[] }) {

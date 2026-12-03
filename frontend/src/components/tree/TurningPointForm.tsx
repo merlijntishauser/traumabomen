@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { DecryptedPerson, DecryptedTurningPoint } from "../../hooks/useTreeData";
 import type { TurningPoint } from "../../types/domain";
@@ -59,6 +59,7 @@ export function TurningPointForm({
   const { t } = useTranslation();
   const dateHintId = useId();
   const report = useSaveReporter();
+  const [addBlocked, setAddBlocked] = useState(false);
 
   const { isNew, draft, update, commit, changeAndCommit, scheduleCommit, buildData } =
     useEntityAutosave({
@@ -78,7 +79,11 @@ export function TurningPointForm({
 
   function handleAdd() {
     const payload = buildData();
-    if (!payload) return;
+    if (!payload) {
+      setAddBlocked(true);
+      return;
+    }
+    setAddBlocked(false);
     const result = onSave(payload.data, payload.personIds);
     Promise.resolve(result).then(
       () => report?.("saved"),
@@ -177,6 +182,16 @@ export function TurningPointForm({
           <button type="button" className="btn btn--primary" onClick={handleAdd}>
             {t("common.add")}
           </button>
+          {addBlocked && (
+            <p role="alert" className="inspector-hint">
+              {[
+                !draft.title.trim() && t("inspector.addNeedsTitle"),
+                draft.personIds.length === 0 && t("inspector.addNeedsPerson"),
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            </p>
+          )}
         </div>
       ) : (
         onDelete && (

@@ -416,4 +416,79 @@ describe("JournalEntryForm", () => {
       expect(screen.getByTestId("journal-entry-form")).toHaveClass("journal-form--sheet");
     });
   });
+
+  it("reports the write and preview state with aria-pressed", () => {
+    renderForm();
+
+    expect(screen.getByText("journal.write")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("journal.preview")).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(screen.getByText("journal.preview"));
+    expect(screen.getByText("journal.write")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByText("journal.preview")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("reports the inspiration list state with aria-expanded", () => {
+    renderForm();
+    const toggle = screen.getByText("journal.inspiration").closest("button") as HTMLElement;
+
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(toggle.getAttribute("aria-controls")).toBe(
+      screen.getByTestId("journal-prompts").getAttribute("id"),
+    );
+  });
+
+  it("cancels at once when nothing was typed", () => {
+    const props = renderForm();
+
+    fireEvent.click(screen.getByText("common.cancel"));
+
+    expect(props.onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks before discarding typed text", () => {
+    const props = renderForm();
+    fireEvent.change(screen.getByTestId("journal-textarea"), { target: { value: "Dear diary" } });
+
+    expect(screen.queryByText("common.cancel")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("journal.discard"));
+    expect(props.onCancel).not.toHaveBeenCalled();
+    expect(screen.getByText("journal.confirmDiscard")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("journal.discard"));
+    expect(props.onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the text when discarding is called off", () => {
+    const props = renderForm();
+    fireEvent.change(screen.getByTestId("journal-textarea"), { target: { value: "Dear diary" } });
+
+    fireEvent.click(screen.getByText("journal.discard"));
+    fireEvent.click(screen.getByText("common.cancel"));
+
+    expect(props.onCancel).not.toHaveBeenCalled();
+    expect(screen.getByTestId("journal-textarea")).toHaveValue("Dear diary");
+  });
+
+  it("cancels an untouched existing entry without asking", () => {
+    const props = renderForm({ entry: existingEntry });
+
+    fireEvent.click(screen.getByText("common.cancel"));
+
+    expect(props.onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("guards against leaving the page while text is unsaved", () => {
+    renderForm();
+    const quiet = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(quiet);
+    expect(quiet.defaultPrevented).toBe(false);
+
+    fireEvent.change(screen.getByTestId("journal-textarea"), { target: { value: "Dear diary" } });
+    const guarded = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(guarded);
+    expect(guarded.defaultPrevented).toBe(true);
+  });
 });

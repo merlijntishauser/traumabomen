@@ -72,8 +72,6 @@ export function ClassificationForm({
 }: ClassificationFormProps) {
   const { t } = useTranslation();
   const report = useSaveReporter();
-  // Search narrows the category select; purely local, never persisted.
-  const [categorySearch, setCategorySearch] = useState("");
 
   const { isNew, draft, update, commit, changeAndCommit, scheduleCommit, buildData } =
     useEntityAutosave({
@@ -90,44 +88,6 @@ export function ClassificationForm({
       toData: buildClassificationData,
       onAutoSave: (payload) => onSave(payload.data, payload.personIds),
     });
-
-  // Build compound select value from category + subcategory
-  const selectValue = draft.dsmSubcategory
-    ? `${draft.dsmCategory}::${draft.dsmSubcategory}`
-    : draft.dsmCategory;
-
-  // Filter categories and subcategories based on search
-  const filteredCategories = useMemo(() => {
-    if (!categorySearch) return DSM_CATEGORIES;
-    const q = categorySearch.toLowerCase();
-    return DSM_CATEGORIES.flatMap((cat) => {
-      const categoryLabel = t(`dsm.${cat.key}`).toLowerCase();
-      const categoryCodeMatch = cat.code.toLowerCase().includes(q);
-      const categoryLabelMatch = categoryLabel.includes(q);
-
-      if (categoryLabelMatch || categoryCodeMatch) return [cat];
-
-      if (cat.subcategories) {
-        const matchedSubs = cat.subcategories.filter((sub) => {
-          const subLabel = t(`dsm.sub.${sub.key}`).toLowerCase();
-          return subLabel.includes(q) || sub.code.toLowerCase().includes(q);
-        });
-        if (matchedSubs.length > 0) return [{ ...cat, subcategories: matchedSubs }];
-      }
-
-      return [];
-    });
-  }, [categorySearch, t]);
-
-  function handleSelectChange(compoundValue: string) {
-    const parts = compoundValue.split("::");
-    changeAndCommit((d) => ({
-      ...d,
-      dsmCategory: parts[0],
-      dsmSubcategory: parts.length > 1 ? parts[1] : null,
-    }));
-    setCategorySearch("");
-  }
 
   function addPeriod() {
     changeAndCommit((d) => ({
@@ -155,35 +115,18 @@ export function ClassificationForm({
 
   return (
     <>
-      <InspectorField label={t("classification.category")}>
-        <input
-          type="text"
-          aria-label={t("classification.searchPlaceholder")}
-          value={categorySearch}
-          onChange={(e) => setCategorySearch(e.target.value)}
-          placeholder={t("classification.searchPlaceholder")}
-        />
-      </InspectorField>
-      <InspectorField label="" className="inspector-field--select-only">
-        <select
-          aria-label={t("classification.category")}
-          value={selectValue}
-          onChange={(e) => handleSelectChange(e.target.value)}
-        >
-          {filteredCategories.map((cat) => (
-            <optgroup key={cat.key} label={`${cat.code} - ${t(`dsm.${cat.key}`)}`}>
-              <option value={cat.key}>{t(`dsm.${cat.key}`)}</option>
-              {cat.subcategories?.map((sub) => (
-                <option key={sub.key} value={`${cat.key}::${sub.key}`}>
-                  {sub.code} - {t(`dsm.sub.${sub.key}`)}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-      </InspectorField>
+      <CategoryPicker
+        dsmCategory={draft.dsmCategory}
+        dsmSubcategory={draft.dsmSubcategory}
+        onChange={(dsmCategory, dsmSubcategory) =>
+          changeAndCommit((d) => ({ ...d, dsmCategory, dsmSubcategory }))
+        }
+      />
       <fieldset className="inspector-field">
-        <span className="inspector-field__label">{t("classification.status")}</span>
+        <legend className="sr-only">{t("classification.status")}</legend>
+        <span className="inspector-field__label" aria-hidden="true">
+          {t("classification.status")}
+        </span>
         <div className="detail-panel__radios">
           <label className="detail-panel__field--checkbox">
             <input
@@ -221,7 +164,10 @@ export function ClassificationForm({
         </InspectorField>
       )}
       <fieldset className="inspector-field">
-        <span className="inspector-field__label">{t("classification.periods")}</span>
+        <legend className="sr-only">{t("classification.periods")}</legend>
+        <span className="inspector-field__label" aria-hidden="true">
+          {t("classification.periods")}
+        </span>
         <div className="inspector-field__value">
           {draft.periods.map((period, i) => (
             <div key={period._key} className="detail-panel__period-row">
@@ -328,6 +274,114 @@ export function ClassificationForm({
           </div>
         )
       )}
+    </>
+  );
+}
+
+/**
+ * The DSM category select with its search box. The search only narrows the
+ * options; it is local and never persisted. The match count is announced, and
+ * the current value stays selectable even when the search filters it out.
+ */
+function CategoryPicker({
+  dsmCategory,
+  dsmSubcategory,
+  onChange,
+}: {
+  dsmCategory: string;
+  dsmSubcategory: string | null;
+  onChange: (category: string, subcategory: string | null) => void;
+}) {
+  const { t } = useTranslation();
+  const [categorySearch, setCategorySearch] = useState("");
+
+  // Build compound select value from category + subcategory
+  const selectValue = dsmSubcategory ? `${dsmCategory}::${dsmSubcategory}` : dsmCategory;
+
+  // Filter categories and subcategories based on search
+  const filteredCategories = useMemo(() => {
+    if (!categorySearch) return DSM_CATEGORIES;
+    const q = categorySearch.toLowerCase();
+    return DSM_CATEGORIES.flatMap((cat) => {
+      const categoryLabel = t(`dsm.${cat.key}`).toLowerCase();
+      const categoryCodeMatch = cat.code.toLowerCase().includes(q);
+      const categoryLabelMatch = categoryLabel.includes(q);
+
+      if (categoryLabelMatch || categoryCodeMatch) return [cat];
+
+      if (cat.subcategories) {
+        const matchedSubs = cat.subcategories.filter((sub) => {
+          const subLabel = t(`dsm.sub.${sub.key}`).toLowerCase();
+          return subLabel.includes(q) || sub.code.toLowerCase().includes(q);
+        });
+        if (matchedSubs.length > 0) return [{ ...cat, subcategories: matchedSubs }];
+      }
+
+      return [];
+    });
+  }, [categorySearch, t]);
+
+  const matchCount = filteredCategories.reduce(
+    (n, cat) => n + 1 + (cat.subcategories?.length ?? 0),
+    0,
+  );
+  // The current value stays selectable even when the search filters it out.
+  const selectedListed = filteredCategories.some(
+    (cat) =>
+      cat.key === selectValue ||
+      cat.subcategories?.some((sub) => `${cat.key}::${sub.key}` === selectValue),
+  );
+  const selectedLabel = dsmSubcategory ? t(`dsm.sub.${dsmSubcategory}`) : t(`dsm.${dsmCategory}`);
+  let searchStatus = "";
+  if (categorySearch) {
+    searchStatus =
+      matchCount === 0
+        ? t("classification.noResults")
+        : t("classification.resultCount", { count: matchCount });
+  }
+
+  function handleSelectChange(compoundValue: string) {
+    const parts = compoundValue.split("::");
+    onChange(parts[0], parts.length > 1 ? parts[1] : null);
+    setCategorySearch("");
+  }
+
+  return (
+    <>
+      <InspectorField label={t("classification.category")}>
+        <input
+          type="text"
+          aria-label={t("classification.searchPlaceholder")}
+          value={categorySearch}
+          onChange={(e) => setCategorySearch(e.target.value)}
+          placeholder={t("classification.searchPlaceholder")}
+        />
+      </InspectorField>
+      <p
+        role="status"
+        className={matchCount === 0 && categorySearch ? "inspector-hint" : "sr-only"}
+      >
+        {searchStatus}
+      </p>
+      <InspectorField label="" className="inspector-field--select-only">
+        <select
+          aria-label={t("classification.category")}
+          value={selectValue}
+          onChange={(e) => handleSelectChange(e.target.value)}
+        >
+          {!selectedListed && <option value={selectValue}>{selectedLabel}</option>}
+          {filteredCategories.map((cat) => (
+            <optgroup key={cat.key} label={`${cat.code} - ${t(`dsm.${cat.key}`)}`}>
+              <option value={cat.key}>{t(`dsm.${cat.key}`)}</option>
+              {cat.subcategories?.map((sub) => (
+                <option key={sub.key} value={`${cat.key}::${sub.key}`}>
+                  {sub.code} - {t(`dsm.sub.${sub.key}`)}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </InspectorField>
     </>
   );
 }

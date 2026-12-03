@@ -195,4 +195,15 @@ describe("FaqSection", () => {
     await waitFor(() => expect(mockApi.deleteFaqEntry).toHaveBeenCalled());
     expect(mockApi.deleteFaqEntry.mock.calls[0][0]).toBe("1");
   });
+
+  it("says when a save fails", async () => {
+    mockApi.getAdminFaq.mockResolvedValue({ entries: [entry] });
+    mockApi.updateFaqEntry.mockRejectedValue(new Error("boom"));
+    renderSection();
+
+    fireEvent.change(await screen.findByDisplayValue("Q"), { target: { value: "Q edited" } });
+    fireEvent.click(screen.getByText("admin.faq.save"));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("admin.faq.mutationFailed");
+  });
 });

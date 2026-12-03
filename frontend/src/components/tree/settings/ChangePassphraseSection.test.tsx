@@ -375,3 +375,25 @@ describe("ChangePassphraseSection", () => {
     }
   });
 });
+
+describe("ChangePassphraseSection accessibility", () => {
+  it("names the fields and keeps a status region mounted", () => {
+    render(<ChangePassphraseSection />);
+    expect(screen.getByLabelText("account.currentPassphrase")).toBeInTheDocument();
+    expect(screen.getByLabelText("account.newPassphrase")).toBeInTheDocument();
+    expect(screen.getByLabelText("account.confirmNewPassphrase")).toBeInTheDocument();
+    expect(document.querySelector("[aria-live='polite']")).toBeEmptyDOMElement();
+  });
+
+  it("announces the mismatch inside the status region", async () => {
+    const user = userEvent.setup();
+    render(<ChangePassphraseSection />);
+    await user.type(screen.getByLabelText("account.currentPassphrase"), "a");
+    await user.type(screen.getByLabelText("account.newPassphrase"), "b");
+    await user.type(screen.getByLabelText("account.confirmNewPassphrase"), "c");
+    await user.click(screen.getByText("common.save"));
+    expect(document.querySelector("[aria-live='polite']")).toHaveTextContent(
+      "account.passphraseMismatch",
+    );
+  });
+});

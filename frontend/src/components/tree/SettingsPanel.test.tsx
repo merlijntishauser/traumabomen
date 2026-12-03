@@ -1346,3 +1346,23 @@ describe("SettingsPanel", () => {
     });
   });
 });
+
+describe("SettingsPanel tab state", () => {
+  it("marks only the active sidebar tab with aria-current", async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    await openPanel(user);
+    expect(screen.getByRole("button", { name: "settings.canvas" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await switchToTab(user, "settings.security");
+    expect(screen.getByRole("button", { name: "settings.canvas" })).not.toHaveAttribute(
+      "aria-current",
+    );
+    expect(screen.getByRole("button", { name: "settings.security" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+});

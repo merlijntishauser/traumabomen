@@ -2,6 +2,7 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "../../hooks/useAdminData";
 import type { FeedbackItem } from "../../types/api";
+import { ConfirmDeleteButton } from "../ConfirmDeleteButton";
 
 export function FeedbackSection({
   data,
@@ -64,14 +65,12 @@ export function FeedbackSection({
                         {t("admin.feedbackMarkRead")}
                       </button>
                     )}
-                    <button
-                      type="button"
+                    <ConfirmDeleteButton
                       className="admin-feedback-btn admin-feedback-btn--delete"
-                      onClick={() => deleteFeedbackMutation.mutate(item.id)}
-                      disabled={deleteFeedbackMutation.isPending}
-                    >
-                      {t("admin.feedbackDelete")}
-                    </button>
+                      label={t("admin.feedbackDelete")}
+                      confirmLabel={t("admin.feedbackDeleteConfirm")}
+                      onConfirm={() => deleteFeedbackMutation.mutate(item.id)}
+                    />
                   </td>
                 </tr>
               ))}
