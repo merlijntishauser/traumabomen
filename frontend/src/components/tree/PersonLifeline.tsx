@@ -368,16 +368,18 @@ function AddToLifeMenu({
     if (!open) return;
     function onKeyDown(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
+      e.preventDefault();
       close();
       rootRef.current?.querySelector("button")?.focus();
     }
     function onPointerDown(e: MouseEvent) {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) close();
     }
-    document.addEventListener("keydown", onKeyDown);
+    // Capture phase, so this runs before the workspace's own Escape handler.
+    document.addEventListener("keydown", onKeyDown, true);
     document.addEventListener("mousedown", onPointerDown);
     return () => {
-      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("keydown", onKeyDown, true);
       document.removeEventListener("mousedown", onPointerDown);
     };
   }, [open]);

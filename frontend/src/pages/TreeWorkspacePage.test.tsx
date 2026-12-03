@@ -219,11 +219,12 @@ vi.mock("../hooks/usePromoteMember", () => ({
 }));
 
 const mockSetInitialSection = vi.fn();
+const mockSetSelectedPersonId = vi.fn();
 
 vi.mock("../hooks/useWorkspacePanels", () => ({
   useWorkspacePanels: () => ({
     selectedPersonId: null,
-    setSelectedPersonId: vi.fn(),
+    setSelectedPersonId: mockSetSelectedPersonId,
     patternPanelOpen: false,
     setPatternPanelOpen: vi.fn(),
     patternPanelStart: { creating: false, nonce: 0 },
@@ -536,5 +537,25 @@ describe("TreeWorkspacePage", () => {
     render(<TreeWorkspacePage />);
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.getByTestId("react-flow")).toBeInTheDocument();
+  });
+
+  it("Escape closes the open panels", () => {
+    render(<TreeWorkspacePage />);
+    mockSetSelectedPersonId.mockClear();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(mockSetSelectedPersonId).toHaveBeenCalledWith(null);
+  });
+
+  it("leaves the panels open for an Escape a menu already handled", () => {
+    render(<TreeWorkspacePage />);
+    mockSetSelectedPersonId.mockClear();
+    const handled = new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true,
+      cancelable: true,
+    });
+    handled.preventDefault();
+    document.dispatchEvent(handled);
+    expect(mockSetSelectedPersonId).not.toHaveBeenCalled();
   });
 });

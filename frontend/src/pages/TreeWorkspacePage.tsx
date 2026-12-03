@@ -868,7 +868,9 @@ function useCanvasEventHandlers(opts: {
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
+      // A menu or picker that handled this Escape itself marks it handled;
+      // closing everything as well would take the person page down with it.
+      if (e.key === "Escape" && !e.defaultPrevented) {
         dismissAll();
       }
     }

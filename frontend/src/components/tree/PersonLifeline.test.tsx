@@ -151,9 +151,11 @@ describe("PersonLifeline add menu", () => {
     fireEvent.click(addButton());
     expect(addButton()).toHaveAttribute("aria-expanded", "true");
     expect(addButton()).toHaveAttribute("aria-controls");
-    fireEvent.keyDown(document, { key: "Escape" });
+    const handled = fireEvent.keyDown(document, { key: "Escape" });
     expect(addButton()).toHaveAttribute("aria-expanded", "false");
     expect(addButton()).toHaveFocus();
+    // Marked handled, so the workspace keeps the person page open.
+    expect(handled).toBe(false);
   });
 
   it("closes on a press outside the menu", () => {
