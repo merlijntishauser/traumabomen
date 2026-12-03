@@ -839,4 +839,30 @@ describe("PersonDetailPanel", () => {
       expect(container.querySelector("style")).toBeNull();
     });
   });
+
+  describe("partnership glance and death", () => {
+    function partnerProps(partnerDeathYear: number | null) {
+      const props = defaultProps();
+      props.allPersons = new Map([
+        ["p1", makePerson()],
+        ["p2", makePerson({ id: "p2", name: "Henk", death_year: partnerDeathYear })],
+      ]);
+      props.relationships = [
+        makeRelationship({
+          periods: [{ start_year: 1949, end_year: 1990, status: PartnerStatus.Married }],
+        }),
+      ];
+      return props;
+    }
+
+    it("keeps a marriage that ended with the partner's death as married", () => {
+      render(<PersonDetailPanel {...partnerProps(1990)} />);
+      expect(screen.getByText(/personPage\.glance\.marriedTo/)).toBeInTheDocument();
+    });
+
+    it("reads a marriage that ended while both lived as a former partner", () => {
+      render(<PersonDetailPanel {...partnerProps(null)} />);
+      expect(screen.getByText(/personPage\.glance\.formerPartnerOf/)).toBeInTheDocument();
+    });
+  });
 });

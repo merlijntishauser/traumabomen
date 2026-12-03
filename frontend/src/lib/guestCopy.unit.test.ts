@@ -488,6 +488,45 @@ describe("guest copy gaps in older records and validation edges", () => {
     expect(out?.active_period).toBeNull();
   });
 
+  it("round-trips birth and death months and days and an active period through parsing", () => {
+    const state = demoState();
+    const [first] = state.persons.values();
+    state.persons.set(first.id, {
+      ...first,
+      birth_month: 3,
+      birth_day: 14,
+      death_month: 11,
+      death_day: 30,
+    });
+    const [rel] = state.relationships.values();
+    state.relationships.set(rel.id, {
+      ...rel,
+      active_period: { start_year: 1990, end_year: null },
+    });
+    const parsed = parseGuestCopy(wire(buildGuestCopy(state, NOW, "en")));
+    const p = parsed.persons.find((x) => x.id === first.id);
+    expect([p?.birth_month, p?.birth_day, p?.death_month, p?.death_day]).toEqual([3, 14, 11, 30]);
+    expect(parsed.relationships.find((r) => r.id === rel.id)?.active_period).toEqual({
+      start_year: 1990,
+      end_year: null,
+    });
+  });
+
+  it("rejects a month, a day or an active period that is out of range", () => {
+    const badMonth = demoCopy();
+    badMonth.persons[0].birth_month = 13;
+    expectRejected(badMonth);
+    const badDay = demoCopy();
+    badDay.persons[0].death_day = 32;
+    expectRejected(badDay);
+    const badPeriod = demoCopy();
+    (badPeriod.relationships[0] as { active_period: unknown }).active_period = {
+      start_year: "1990",
+      end_year: null,
+    };
+    expectRejected(badPeriod);
+  });
+
   it("keeps only the known fields of an active period", () => {
     const state = demoState();
     const [rel] = state.relationships.values();

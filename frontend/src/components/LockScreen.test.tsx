@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -154,6 +154,35 @@ describe("LockScreen", () => {
 
     await user.click(screen.getByText("auth.switchAccount"));
     expect(onLogout).toHaveBeenCalledTimes(1);
+  });
+
+  it("cannot be dismissed with the cancel event", () => {
+    render(<LockScreen wrongAttempts={0} onUnlock={vi.fn()} onLogout={vi.fn()} />);
+    const event = new Event("cancel", { cancelable: true });
+    screen.getByRole("dialog").dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it("removes the shake class 400ms after a wrong attempt", () => {
+    vi.useFakeTimers();
+    try {
+      const { rerender } = render(
+        <LockScreen wrongAttempts={0} onUnlock={vi.fn()} onLogout={vi.fn()} />,
+      );
+      rerender(<LockScreen wrongAttempts={1} onUnlock={vi.fn()} onLogout={vi.fn()} />);
+      const input = document.querySelector("input[type='password']") as HTMLInputElement;
+      expect(input.className).toContain("shake");
+      act(() => {
+        vi.advanceTimersByTime(399);
+      });
+      expect(input.className).toContain("shake");
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(input.className).not.toContain("shake");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("applies shake class when wrongAttempts increases", () => {

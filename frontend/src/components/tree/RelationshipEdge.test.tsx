@@ -226,6 +226,20 @@ describe("RelationshipEdge", () => {
     expect(document.querySelector(".edge-tooltip")).not.toBeInTheDocument();
   });
 
+  it("moves the tooltip with the pointer while hovering the hit area", () => {
+    const { container } = render(
+      <svg>
+        <RelationshipEdge {...(baseProps() as EdgeProps<RelationshipEdgeData>)} />
+      </svg>,
+    );
+    const hitArea = container.querySelector('path[stroke="transparent"]')!;
+    fireEvent.mouseEnter(hitArea, { clientX: 10, clientY: 20 });
+    const tooltip = () => document.querySelector<HTMLElement>(".edge-tooltip")!;
+    expect(tooltip().style.transform).toContain("translate(10px, 10px)");
+    fireEvent.mouseMove(hitArea, { clientX: 150, clientY: 260 });
+    expect(tooltip().style.transform).toContain("translate(150px, 250px)");
+  });
+
   it("renders fork tooltip with parent & child names when isForkPrimary and hovered", () => {
     const forkPositions = {
       parents: [

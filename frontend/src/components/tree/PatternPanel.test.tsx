@@ -658,6 +658,26 @@ describe("PatternPanel", () => {
     expect(onHoverPattern).toHaveBeenCalledWith(null);
   });
 
+  it("offers no cancel on a saved pattern, only delete", () => {
+    const patterns = new Map<string, DecryptedPattern>([["pat1", mockPattern]]);
+    renderPanel({ patterns, visiblePatternIds: new Set(["pat1"]) });
+    fireEvent.click(screen.getByText("Test Pattern"));
+    expect(screen.getByTestId("pattern-name-input")).toBeInTheDocument();
+    expect(screen.queryByText("common.cancel")).not.toBeInTheDocument();
+  });
+
+  it("reports a failed add as a save failure", async () => {
+    const onSave = vi.fn().mockRejectedValueOnce(new Error("boom"));
+    renderPanel({ onSave });
+    fireEvent.click(screen.getByText("pattern.newPattern"));
+    fireEvent.change(screen.getByTestId("pattern-name-input"), { target: { value: "Named" } });
+    await act(async () => {
+      fireEvent.click(screen.getByText("common.add"));
+    });
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("inspector.saveFailed")).toBeInTheDocument();
+  });
+
   it("cancel button on new pattern form hides the form", () => {
     renderPanel();
 

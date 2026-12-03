@@ -237,6 +237,20 @@ describe("GuestLinksSection", () => {
     expect(await navigator.clipboard.readText()).toBe(SECRET.passphrase);
   });
 
+  it("shows copied on the copy button and reverts after two seconds", async () => {
+    api.listGuestLinks.mockResolvedValue([fixtureLink()]);
+    const user = userEvent.setup();
+    await renderDialog();
+    const card = within(await screen.findByRole("listitem"));
+    await user.click(card.getByRole("button", { name: "Copy link" }));
+    expect(card.getByRole("button", { name: "Copy link" })).toHaveTextContent("Copied");
+    await waitFor(
+      () => expect(card.getByRole("button", { name: "Copy link" })).toHaveTextContent("Copy"),
+      { timeout: 3500 },
+    );
+    expect(card.getByRole("button", { name: "Copy link" })).not.toHaveTextContent("Copied");
+  });
+
   it.each([
     [{ network_count: 100 }, "Opened 3 times, last on November 28, from 100 or more networks."],
     [{ network_count: null }, "Opened 3 times, last on November 28. Networks unavailable."],

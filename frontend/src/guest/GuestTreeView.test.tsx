@@ -1,9 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { buildDemoState } from "../lib/buildDemoState";
 import type { DemoFixture } from "../lib/createDemoTree";
 import { GuestTreeView } from "./GuestTreeView";
+
+const fitView = vi.hoisted(() => vi.fn());
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -45,7 +47,7 @@ vi.mock("@xyflow/react", () => ({
     </div>
   ),
   ReactFlowProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
-  useReactFlow: () => ({ fitView: vi.fn() }),
+  useReactFlow: () => ({ fitView }),
   useUpdateNodeInternals: () => vi.fn(),
   Background: () => null,
   Controls: () => null,
@@ -193,6 +195,29 @@ describe("GuestTreeView", () => {
     fireEvent.click(screen.getByTestId("node-ghost"));
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
     expect(screen.getByTestId("flow")).toBeInTheDocument();
+  });
+
+  it("closes the person card from its close button", () => {
+    renderView();
+    fireEvent.click(screen.getByTestId("node-p1"));
+    expect(screen.getByLabelText("Ada")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "common.close" }));
+    expect(screen.queryByLabelText("Ada")).not.toBeInTheDocument();
+  });
+
+  it("fits the canvas to the tree shortly after it opens", () => {
+    vi.useFakeTimers();
+    try {
+      fitView.mockClear();
+      renderView();
+      expect(fitView).not.toHaveBeenCalled();
+      act(() => {
+        vi.advanceTimersByTime(60);
+      });
+      expect(fitView).toHaveBeenCalledWith({ padding: 0.2 });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("closes the person card when the empty canvas is clicked", () => {

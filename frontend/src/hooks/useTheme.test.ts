@@ -1,4 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Theme } from "./useAvailableThemes";
 import { useTheme } from "./useTheme";
@@ -156,5 +158,16 @@ describe("useTheme", () => {
     const themes: Theme[] = ["dark", "light"];
     const { result } = renderHook(() => useTheme(themes));
     expect(result.current.availableThemes).toEqual(themes);
+  });
+});
+
+function Probe() {
+  return createElement("span", null, useTheme().theme);
+}
+
+describe("useTheme on the server", () => {
+  it("renders the default dark theme without reading storage", () => {
+    localStorage.setItem(STORAGE_KEY, "light");
+    expect(renderToString(createElement(Probe))).toContain(">dark<");
   });
 });

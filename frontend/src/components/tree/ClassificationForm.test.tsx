@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { DecryptedClassification, DecryptedPerson } from "../../hooks/useTreeData";
+import { InspectorStatusProvider } from "../inspector/InspectorStatus";
 import { ClassificationForm } from "./ClassificationForm";
 
 vi.mock("react-i18next", () => ({
@@ -502,5 +503,49 @@ describe("ClassificationForm", () => {
     render(<ClassificationForm {...props} />);
 
     expect(screen.queryByText("common.delete")).not.toBeInTheDocument();
+  });
+
+  describe("add reporting", () => {
+    function renderWithReporter(onSave: (...a: unknown[]) => unknown) {
+      const report = vi.fn();
+      render(
+        <InspectorStatusProvider value={report}>
+          <ClassificationForm
+            classification={null}
+            allPersons={new Map([["p1", makePerson()]])}
+            initialPersonIds={["p1"]}
+            onSave={onSave}
+          />
+        </InspectorStatusProvider>,
+      );
+      return report;
+    }
+
+    it("reports saved once the add resolves", async () => {
+      const user = userEvent.setup();
+      const report = renderWithReporter(vi.fn().mockResolvedValue(undefined));
+      await user.click(screen.getByText("common.add"));
+      await waitFor(() => expect(report).toHaveBeenCalledWith("saved"));
+      expect(report).not.toHaveBeenCalledWith("error");
+    });
+
+    it("reports error when the add rejects", async () => {
+      const user = userEvent.setup();
+      const report = renderWithReporter(vi.fn().mockRejectedValue(new Error("nope")));
+      await user.click(screen.getByText("common.add"));
+      await waitFor(() => expect(report).toHaveBeenCalledWith("error"));
+      expect(report).not.toHaveBeenCalledWith("saved");
+    });
+  });
+
+  it("commits a switch back to suspected immediately", async () => {
+    const user = userEvent.setup();
+    const props = defaultProps(makeClassification({ id: "cls1", status: "diagnosed" }));
+    render(<ClassificationForm {...props} />);
+
+    await user.click(screen.getAllByRole("radio")[0]);
+
+    expect(props.onSave).toHaveBeenCalledOnce();
+    expect(props.onSave.mock.calls[0][0].status).toBe("suspected");
   });
 });

@@ -62,4 +62,17 @@ describe("StripesKey", () => {
     fireEvent.click(item);
     expect(props.onTogglePin).toHaveBeenCalledWith("life_event:education");
   });
+
+  it("reports leaving, focusing and blurring a key item", () => {
+    const { props } = renderKey([entry({ id: "l", kind: "life_event", category: "education" })]);
+    const item = screen.getByRole("button", { name: "lifeEvent.category.education" });
+    fireEvent.focus(item);
+    expect(props.onHoverKey).toHaveBeenLastCalledWith("life_event:education");
+    fireEvent.blur(item);
+    expect(props.onHoverKey).toHaveBeenLastCalledWith(null);
+    fireEvent.focus(item);
+    fireEvent.pointerLeave(item);
+    expect(props.onHoverKey).toHaveBeenLastCalledWith(null);
+    expect(props.onHoverKey).toHaveBeenCalledTimes(4);
+  });
 });

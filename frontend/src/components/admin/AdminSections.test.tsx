@@ -56,14 +56,22 @@ function chainable(): unknown {
   return proxy;
 }
 
+const d3Calls = vi.hoisted(() => ({ extent: [] as unknown[], max: [] as unknown[] }));
+
 vi.mock("d3", () => ({
   select: () => chainable(),
   scaleTime: () => chainable(),
   scaleLinear: () => chainable(),
   line: () => chainable(),
   area: () => chainable(),
-  extent: () => [new Date(), new Date()],
-  max: () => 10,
+  extent: (data: unknown[], accessor: (d: unknown) => unknown) => {
+    d3Calls.extent = data.map(accessor);
+    return [new Date(), new Date()];
+  },
+  max: (data: unknown[], accessor: (d: unknown) => unknown) => {
+    d3Calls.max = data.map(accessor);
+    return 10;
+  },
   axisBottom: () => chainable(),
   axisLeft: () => chainable(),
   timeFormat: () => () => "",
@@ -183,6 +191,16 @@ describe("GrowthSection", () => {
     ];
     render(<GrowthSection points={points} />);
     expect(screen.getByText("admin.userGrowth")).toBeInTheDocument();
+  });
+
+  it("feeds the dates to the time scale and the totals to the value scale", () => {
+    const points: GrowthPoint[] = [
+      { date: "2026-01-01", total: 5 },
+      { date: "2026-01-08", total: 12 },
+    ];
+    render(<GrowthSection points={points} />);
+    expect(d3Calls.extent).toEqual([new Date("2026-01-01"), new Date("2026-01-08")]);
+    expect(d3Calls.max).toEqual([5, 12]);
   });
 });
 

@@ -216,7 +216,6 @@ export function PatternPanel({
                   pattern={pattern}
                   entityMaps={entityMaps}
                   onSave={(data) => handleAutoSave(pattern.id, data)}
-                  onCancel={() => setExpandedId(null)}
                   onDelete={() => handleDelete(pattern.id)}
                 />
               )}
@@ -232,7 +231,8 @@ interface PatternEditFormProps {
   pattern: DecryptedPattern | null;
   entityMaps: EntityMaps;
   onSave: (data: Pattern) => Promise<unknown> | undefined;
-  onCancel: () => void;
+  /** Only new patterns can be cancelled; a saved pattern has no cancel button. */
+  onCancel?: () => void;
   onDelete: (() => void) | undefined;
 }
 

@@ -9,6 +9,7 @@ import {
   completeShare,
   createClassification,
   createEvent,
+  createFaqEntry,
   createGuestLink,
   createLifeEvent,
   createPattern,
@@ -21,6 +22,7 @@ import {
   deleteAdminUser,
   deleteClassification,
   deleteEvent,
+  deleteFaqEntry,
   deleteFeedback,
   deleteGuestLink,
   deleteLifeEvent,
@@ -32,8 +34,10 @@ import {
   deleteTurningPoint,
   deleteWaitlistEntry,
   extendGuestLink,
+  forgotPassword,
   getAccessToken,
   getAdminActivity,
+  getAdminFaq,
   getAdminFeatures,
   getAdminFeedback,
   getAdminFunnel,
@@ -49,9 +53,11 @@ import {
   getEncryptionSalt,
   getEvent,
   getEvents,
+  getFaq,
   getFeatureFlags,
   getIsAdmin,
   getKeyPair,
+  getKeyRing,
   getLifeEvent,
   getLifeEvents,
   getOnboardingFlag,
@@ -63,6 +69,7 @@ import {
   getProfile,
   getPublicKey,
   getRefreshToken,
+  getRegistrationStatus,
   getRelationship,
   getRelationships,
   getSharedKeys,
@@ -77,12 +84,15 @@ import {
   login,
   logout,
   markFeedbackRead,
+  migrateKeys,
+  modifyKeyRing,
   putKeyPair,
   rateLimitDelay,
   register,
   removeSharedTree,
   republishGuestLink,
   resendVerification,
+  resetPassword,
   setTokens,
   setWasAuthenticated,
   submitFeedback,
@@ -91,6 +101,7 @@ import {
   updateAdminFeature,
   updateClassification,
   updateEvent,
+  updateFaqEntry,
   updateKeyRing,
   updateLifeEvent,
   updatePassphraseHint,
@@ -1873,5 +1884,119 @@ describe("sharing endpoints", () => {
     mockFetch.mockReset();
     const b = await call(() => updateKeyRing("ring", "priv"), null);
     expect(b.body).toEqual({ encrypted_key_ring: "ring", encrypted_private_key: "priv" });
+  });
+});
+
+describe("password reset, key ring and FAQ endpoints", () => {
+  async function call(fn: () => Promise<unknown>, res: unknown = {}, authed = true) {
+    if (authed) setTokens("tok", "ref");
+    mockFetch.mockResolvedValueOnce(res === null ? mockNoContentResponse() : mockResponse(res));
+    const result = await fn();
+    const [url, init] = mockFetch.mock.calls[0];
+    return { result, url, init, body: init.body ? JSON.parse(init.body) : undefined };
+  }
+  const faq = {
+    question_en: "q",
+    answer_en: "a",
+    question_nl: "v",
+    answer_nl: "b",
+    sort_order: 1,
+    published: true,
+  };
+
+  it("forgotPassword POSTs the email without auth", async () => {
+    const r = await call(() => forgotPassword({ email: "a@b.com", language: "nl" }), {}, false);
+    expect(r.url).toBe("/api/auth/forgot-password");
+    expect(r.init.method).toBe("POST");
+    expect(r.body).toEqual({ email: "a@b.com", language: "nl" });
+    expect(r.init.headers.Authorization).toBeUndefined();
+  });
+
+  it("resetPassword POSTs the token and new password without auth", async () => {
+    const r = await call(() => resetPassword({ token: "t", new_password: "n" }), {}, false);
+    expect(r.url).toBe("/api/auth/reset-password");
+    expect(r.init.method).toBe("POST");
+    expect(r.body).toEqual({ token: "t", new_password: "n" });
+  });
+
+  it("getKeyRing GETs /auth/key-ring and returns it", async () => {
+    const r = await call(() => getKeyRing(), { encrypted_key_ring: "ring" });
+    expect(r.url).toBe("/api/auth/key-ring");
+    expect(r.init.method).toBe("GET");
+    expect(r.result).toEqual({ encrypted_key_ring: "ring" });
+  });
+
+  it("migrateKeys POSTs the ring and trees", async () => {
+    const data = { encrypted_key_ring: "ring", trees: [] };
+    const r = await call(() => migrateKeys(data), null);
+    expect(r.url).toBe("/api/auth/migrate-keys");
+    expect(r.init.method).toBe("POST");
+    expect(r.body).toEqual(data);
+  });
+
+  it("modifyKeyRing reads, transforms and writes back the encrypted ring", async () => {
+    const { encryptKeyRing, decryptKeyRing } = await import("./crypto");
+    const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, [
+      "encrypt",
+      "decrypt",
+    ]);
+    setTokens("tok", "ref");
+    const stored = await encryptKeyRing({ t1: "k1" }, key);
+    mockFetch
+      .mockResolvedValueOnce(mockResponse({ encrypted_key_ring: stored }))
+      .mockResolvedValueOnce(mockNoContentResponse());
+
+    await modifyKeyRing(key, (entries) => ({ ...entries, t2: "k2" }));
+
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    const [getUrl, getInit] = mockFetch.mock.calls[0];
+    expect(getUrl).toBe("/api/auth/key-ring");
+    expect(getInit.method).toBe("GET");
+    const [putUrl, putInit] = mockFetch.mock.calls[1];
+    expect(putUrl).toBe("/api/auth/key-ring");
+    expect(putInit.method).toBe("PUT");
+    const written = JSON.parse(putInit.body);
+    expect(Object.keys(written)).toEqual(["encrypted_key_ring"]);
+    expect(await decryptKeyRing(written.encrypted_key_ring, key)).toEqual({ t1: "k1", t2: "k2" });
+  });
+
+  it("getRegistrationStatus GETs /registration without auth", async () => {
+    const r = await call(() => getRegistrationStatus(), { open: true }, false);
+    expect(r.url).toBe("/api/registration");
+    expect(r.init.method).toBe("GET");
+    expect(r.result).toEqual({ open: true });
+  });
+
+  it("getFaq GETs /faq without auth", async () => {
+    const r = await call(() => getFaq(), { entries: [] }, false);
+    expect(r.url).toBe("/api/faq");
+    expect(r.init.method).toBe("GET");
+    expect(r.result).toEqual({ entries: [] });
+  });
+
+  it("getAdminFaq GETs /admin/faq", async () => {
+    const r = await call(() => getAdminFaq(), { entries: [] });
+    expect(r.url).toBe("/api/admin/faq");
+    expect(r.init.method).toBe("GET");
+  });
+
+  it("createFaqEntry POSTs the entry", async () => {
+    const r = await call(() => createFaqEntry(faq), { id: "f1", ...faq });
+    expect(r.url).toBe("/api/admin/faq");
+    expect(r.init.method).toBe("POST");
+    expect(r.body).toEqual(faq);
+  });
+
+  it("updateFaqEntry PUTs the entry to its id", async () => {
+    const r = await call(() => updateFaqEntry("f1", faq), { id: "f1", ...faq });
+    expect(r.url).toBe("/api/admin/faq/f1");
+    expect(r.init.method).toBe("PUT");
+    expect(r.body).toEqual(faq);
+  });
+
+  it("deleteFaqEntry DELETEs the entry", async () => {
+    const r = await call(() => deleteFaqEntry("f1"), null);
+    expect(r.url).toBe("/api/admin/faq/f1");
+    expect(r.init.method).toBe("DELETE");
   });
 });

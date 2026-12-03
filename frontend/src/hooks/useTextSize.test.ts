@@ -1,4 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useTextSize } from "./useTextSize";
 
@@ -99,5 +101,16 @@ describe("useTextSize", () => {
 
     expect(result.current.textSize).toBe("normal");
     spy.mockRestore();
+  });
+});
+
+function Probe() {
+  return createElement("span", null, useTextSize().textSize);
+}
+
+describe("useTextSize on the server", () => {
+  it("renders normal text without reading storage", () => {
+    localStorage.setItem(STORAGE_KEY, "large");
+    expect(renderToString(createElement(Probe))).toContain(">normal<");
   });
 });

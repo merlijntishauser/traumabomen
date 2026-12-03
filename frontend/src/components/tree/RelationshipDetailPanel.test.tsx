@@ -133,6 +133,26 @@ describe("RelationshipDetailPanel", () => {
     });
   });
 
+  it("whispers a save failure when the type change is rejected", async () => {
+    const user = userEvent.setup();
+    const props = defaultProps();
+    props.onSaveRelationship.mockRejectedValueOnce(new Error("boom"));
+    render(<RelationshipDetailPanel {...props} />);
+
+    await user.selectOptions(getTypeSelect(), RelationshipType.Friend);
+
+    expect(await screen.findByText("inspector.saveFailed")).toBeInTheDocument();
+  });
+
+  it("whispers saved when the type change is accepted", async () => {
+    const user = userEvent.setup();
+    render(<RelationshipDetailPanel {...defaultProps()} />);
+
+    await user.selectOptions(getTypeSelect(), RelationshipType.Friend);
+
+    expect(await screen.findByText("inspector.saved")).toBeInTheDocument();
+  });
+
   it("clears periods when changing from partner to non-partner type", async () => {
     const user = userEvent.setup();
     const props = defaultProps();

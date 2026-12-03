@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CanvasSettings } from "../../hooks/useCanvasSettings";
@@ -208,6 +208,20 @@ describe("SettingsPanel", () => {
 
       await user.click(screen.getByRole("button", { name: "common.close" }));
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("the cancel event (Escape) closes the modal instead of the native close", async () => {
+      const user = userEvent.setup();
+      renderPanel();
+      await openPanel(user);
+      const event = new Event("cancel", { cancelable: true });
+      act(() => {
+        screen.getByRole("dialog").dispatchEvent(event);
+      });
+      expect(event.defaultPrevented).toBe(true);
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      });
     });
 
     it("clicking backdrop closes modal", async () => {
@@ -433,6 +447,23 @@ describe("SettingsPanel", () => {
       await user.click(themeRadios[1]); // click "light"
 
       expect(mockSetTheme).toHaveBeenCalledWith("light");
+    });
+
+    it("clicking a text size radio stores it and applies it to the page", async () => {
+      localStorage.removeItem("traumabomen-text-size");
+      const user = userEvent.setup();
+      renderPanel();
+      await openPanel(user);
+      const radios = screen
+        .getAllByRole("radio")
+        .filter((r) => r.getAttribute("name") === "textSize");
+      expect(radios).toHaveLength(3);
+      expect(radios[1]).toBeChecked();
+      await user.click(radios[2]);
+      expect(localStorage.getItem("traumabomen-text-size")).toBe("large");
+      expect(radios[2]).toBeChecked();
+      expect(document.documentElement.getAttribute("data-text-size")).toBe("large");
+      localStorage.removeItem("traumabomen-text-size");
     });
 
     it("renders language radio buttons", async () => {

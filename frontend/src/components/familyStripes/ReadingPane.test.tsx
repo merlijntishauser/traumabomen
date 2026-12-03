@@ -179,6 +179,21 @@ describe("ReadingPane", () => {
   });
 });
 
+describe("ReadingPane entry focus", () => {
+  it("reports keyboard focus and blur on an entry as hovering it and leaving it", () => {
+    const props = renderPane({});
+    const entry = screen.getByText("Depression").closest("button")!;
+    fireEvent.focus(entry);
+    expect(props.onHoverEntry).toHaveBeenCalledWith("dx");
+    fireEvent.blur(entry);
+    expect(props.onHoverEntry).toHaveBeenLastCalledWith(null);
+    fireEvent.pointerEnter(entry);
+    expect(props.onHoverEntry).toHaveBeenLastCalledWith("dx");
+    fireEvent.pointerLeave(entry);
+    expect(props.onHoverEntry).toHaveBeenLastCalledWith(null);
+  });
+});
+
 describe("ReadingPane extras", () => {
   it("names the category of a turning point", () => {
     const turning: StripeEntry = {

@@ -161,6 +161,17 @@ describe("CanvasSettingsContent", () => {
     expect(screen.getByText("export.confirmDownload")).toBeEnabled();
   });
 
+  it("hides the confirmation again on cancel without exporting", async () => {
+    const onExportPlaintext = vi.fn().mockResolvedValue(undefined);
+    renderComponent({ onExportPlaintext });
+    await userEvent.click(screen.getByText("export.downloadPlaintext"));
+    expect(screen.getByText("export.plaintextWarning")).toBeTruthy();
+    await userEvent.click(screen.getByText("common.cancel"));
+    expect(screen.queryByText("export.plaintextWarning")).toBeNull();
+    expect(screen.getByText("export.downloadPlaintext")).toBeTruthy();
+    expect(onExportPlaintext).not.toHaveBeenCalled();
+  });
+
   it("calls onExportPlaintext after confirmation", async () => {
     const onExportPlaintext = vi.fn().mockResolvedValue(undefined);
     renderComponent({ onExportPlaintext });

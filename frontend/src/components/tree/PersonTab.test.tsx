@@ -440,4 +440,50 @@ describe("PersonTab", () => {
       expect(saved.birth_year).toBe(1960);
     });
   });
+
+  describe("month and day selects", () => {
+    function select(name: string) {
+      return screen.getByLabelText(name) as HTMLSelectElement;
+    }
+
+    it("saves a chosen birth month immediately", async () => {
+      const user = userEvent.setup();
+      const { onSavePerson } = renderTab({ birth_year: 1990 });
+
+      await user.selectOptions(select("person.birthMonth"), "6");
+
+      expect(onSavePerson).toHaveBeenCalledOnce();
+      expect(onSavePerson.mock.calls[0][0].birth_month).toBe(6);
+    });
+
+    it("saves a chosen birth day immediately", async () => {
+      const user = userEvent.setup();
+      const { onSavePerson } = renderTab({ birth_year: 1990, birth_month: 6 });
+
+      await user.selectOptions(select("person.birthDay"), "15");
+
+      expect(onSavePerson).toHaveBeenCalledOnce();
+      expect(onSavePerson.mock.calls[0][0].birth_day).toBe(15);
+    });
+
+    it("saves a chosen death month immediately", async () => {
+      const user = userEvent.setup();
+      const { onSavePerson } = renderTab({ birth_year: 1950, death_year: 2020 });
+
+      await user.selectOptions(select("person.deathMonth"), "3");
+
+      expect(onSavePerson).toHaveBeenCalledOnce();
+      expect(onSavePerson.mock.calls[0][0].death_month).toBe(3);
+    });
+
+    it("saves a chosen death day immediately", async () => {
+      const user = userEvent.setup();
+      const { onSavePerson } = renderTab({ birth_year: 1950, death_year: 2020, death_month: 3 });
+
+      await user.selectOptions(select("person.deathDay"), "9");
+
+      expect(onSavePerson).toHaveBeenCalledOnce();
+      expect(onSavePerson.mock.calls[0][0].death_day).toBe(9);
+    });
+  });
 });

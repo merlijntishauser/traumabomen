@@ -3,6 +3,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { createElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { deleteAdminUser, updateAdminFeature } from "../lib/api";
 import { formatDate, useAdminData } from "./useAdminData";
 
 vi.mock("../lib/api", async (importOriginal) => {
@@ -159,6 +160,20 @@ describe("useAdminData", () => {
     });
   });
 
+  it("deleteUserMutation deletes the account and invalidates every admin query", async () => {
+    const { result } = renderHook(() => useAdminData(), {
+      wrapper: createWrapper(),
+    });
+    const spy = vi.spyOn(queryClient, "invalidateQueries");
+
+    await result.current.deleteUserMutation.mutateAsync("user-1");
+
+    expect(vi.mocked(deleteAdminUser).mock.calls[0][0]).toBe("user-1");
+    await waitFor(() => {
+      expect(spy).toHaveBeenCalledWith({ queryKey: ["admin"] });
+    });
+  });
+
   it("updateFeatureMutation invalidates features queries on success", async () => {
     const { result } = renderHook(() => useAdminData(), {
       wrapper: createWrapper(),
@@ -168,8 +183,13 @@ describe("useAdminData", () => {
     await result.current.updateFeatureMutation.mutateAsync({
       key: "test_flag",
       audience: "all" as const,
+      user_ids: ["u1"],
     });
 
+    expect(updateAdminFeature).toHaveBeenCalledWith("test_flag", {
+      audience: "all",
+      user_ids: ["u1"],
+    });
     await waitFor(() => {
       expect(spy).toHaveBeenCalledWith({ queryKey: ["admin", "features"] });
       expect(spy).toHaveBeenCalledWith({ queryKey: ["features"] });

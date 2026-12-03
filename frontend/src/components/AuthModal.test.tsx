@@ -74,6 +74,14 @@ describe("AuthModal", () => {
     });
   });
 
+  it("cannot be dismissed with the cancel event", () => {
+    render(<AuthModal {...makeProps({ salt: "test-salt" })} />);
+    const dialog = document.querySelector("dialog") as HTMLDialogElement;
+    const event = new Event("cancel", { cancelable: true });
+    dialog.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
   describe("unlock mode", () => {
     it("renders passphrase input in unlock mode", () => {
       render(<AuthModal {...makeProps({ salt: "test-salt" })} />);

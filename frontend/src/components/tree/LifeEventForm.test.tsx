@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { DecryptedLifeEvent, DecryptedPerson } from "../../hooks/useTreeData";
 import { LifeEventCategory } from "../../types/domain";
+import { InspectorStatusProvider } from "../inspector/InspectorStatus";
 import { LifeEventForm } from "./LifeEventForm";
 
 vi.mock("react-i18next", () => ({
@@ -266,5 +267,71 @@ describe("LifeEventForm", () => {
       expect(props.onSave).toHaveBeenCalledOnce();
       expect(props.onSave.mock.calls[0][0].category).toBe(LifeEventCategory.Career);
     });
+  });
+
+  describe("add reporting", () => {
+    function renderWithReporter(onSave: (...a: unknown[]) => unknown) {
+      const report = vi.fn();
+      const props = { ...defaultProps(), onSave };
+      render(
+        <InspectorStatusProvider value={report}>
+          <LifeEventForm {...props} />
+        </InspectorStatusProvider>,
+      );
+      return report;
+    }
+
+    it("reports saved once the add resolves", async () => {
+      const user = userEvent.setup();
+      const report = renderWithReporter(vi.fn().mockResolvedValue(undefined));
+      await user.type(screen.getByRole("textbox", { name: "lifeEvent.title" }), "Something");
+      await user.click(screen.getByText("common.add"));
+      await waitFor(() => expect(report).toHaveBeenCalledWith("saved"));
+      expect(report).not.toHaveBeenCalledWith("error");
+    });
+
+    it("reports error when the add rejects", async () => {
+      const user = userEvent.setup();
+      const report = renderWithReporter(vi.fn().mockRejectedValue(new Error("nope")));
+      await user.type(screen.getByRole("textbox", { name: "lifeEvent.title" }), "Something");
+      await user.click(screen.getByText("common.add"));
+      await waitFor(() => expect(report).toHaveBeenCalledWith("error"));
+      expect(report).not.toHaveBeenCalledWith("saved");
+    });
+  });
+
+  it("autosaves a dragged impact slider after the debounce", () => {
+    vi.useFakeTimers();
+    try {
+      const props = defaultProps(makeLifeEvent({ id: "le1", impact: 3 }));
+      render(<LifeEventForm {...props} />);
+
+      fireEvent.change(screen.getByRole("slider"), { target: { value: "9" } });
+      expect(screen.getByRole("slider")).toHaveValue("9");
+      act(() => {
+        vi.runAllTimers();
+      });
+
+      expect(props.onSave).toHaveBeenCalledOnce();
+      expect(props.onSave.mock.calls[0][0].impact).toBe(9);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("commits the new person list when another person is linked", async () => {
+    const user = userEvent.setup();
+    const props = defaultProps(makeLifeEvent());
+    props.allPersons = new Map([
+      ["p1", makePerson()],
+      ["p2", makePerson({ id: "p2", name: "Bob" })],
+    ]);
+    render(<LifeEventForm {...props} />);
+
+    await user.click(screen.getByText("pattern.linkEntity"));
+    await user.click(screen.getByRole("checkbox", { name: "Bob" }));
+
+    expect(props.onSave).toHaveBeenCalledOnce();
+    expect(props.onSave.mock.calls[0][1]).toEqual(["p1", "p2"]);
   });
 });

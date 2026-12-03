@@ -156,6 +156,31 @@ describe("AppFooter", () => {
     expect(menu.textContent).toContain("feedback.button");
   });
 
+  it("opens the feedback modal from the menu item and closes the menu", () => {
+    const { container } = render(<AppFooter />);
+    fireEvent.click(screen.getByLabelText("safety.footer.menu"));
+    const menu = container.querySelector(".app-footer__menu") as HTMLElement;
+    const item = Array.from(menu.querySelectorAll("button")).find(
+      (b) => b.textContent === "feedback.button",
+    ) as HTMLElement;
+    fireEvent.click(item);
+    expect(screen.getByTestId("feedback-modal")).toBeInTheDocument();
+    expect(container.querySelector(".app-footer__menu")).toBeNull();
+  });
+
+  it("locks from the menu item and closes the menu", () => {
+    const onLock = vi.fn();
+    const { container } = render(<AppFooter onLock={onLock} />);
+    fireEvent.click(screen.getByLabelText("safety.footer.menu"));
+    const menu = container.querySelector(".app-footer__menu") as HTMLElement;
+    const item = Array.from(menu.querySelectorAll("button")).find(
+      (b) => b.textContent === "safety.footer.lock",
+    ) as HTMLElement;
+    fireEvent.click(item);
+    expect(onLock).toHaveBeenCalledTimes(1);
+    expect(container.querySelector(".app-footer__menu")).toBeNull();
+  });
+
   it("closes the menu when a menu link is followed", () => {
     const { container } = render(<AppFooter />);
     fireEvent.click(screen.getByLabelText("safety.footer.menu"));

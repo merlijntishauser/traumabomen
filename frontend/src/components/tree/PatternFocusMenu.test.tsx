@@ -65,6 +65,19 @@ describe("PatternFocusMenu", () => {
     expect(onFocus).toHaveBeenCalledWith(null);
   });
 
+  it("clears the focus and closes the menu from the show-all entry", () => {
+    const onFocus = vi.fn();
+    render(<PatternFocusMenu patterns={patterns} focusedPatternId="p1" onFocus={onFocus} />);
+    openMenu();
+    expect(screen.getByRole("menuitemradio", { name: "pattern.focus.showAll" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
+    fireEvent.click(screen.getByText("pattern.focus.showAll"));
+    expect(onFocus).toHaveBeenCalledWith(null);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
   it("calls onManage from the manage entry", () => {
     const onManage = vi.fn();
     render(

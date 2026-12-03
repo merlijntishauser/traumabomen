@@ -193,6 +193,16 @@ describe("buildStripeLayout", () => {
     expect(layout.unplaced.map((p) => p.id)).toEqual(["x"]);
   });
 
+  it("orders people without a birth year by name", () => {
+    const persons = new Map([
+      ["z", person("zed", null)],
+      ["m", person("mia", null)],
+      ["a", person("amy", null)],
+    ]);
+    const layout = buildStripeLayout(persons, new Map(), NOW);
+    expect(layout.unplaced.map((p) => p.name)).toEqual(["amy", "mia", "zed"]);
+  });
+
   it("puts people without a generation in the first one", () => {
     const layout = buildStripeLayout(new Map([["a", person("a", 1990)]]), new Map(), NOW);
     expect(layout.generations[0].generation).toBe(0);

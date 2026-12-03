@@ -122,6 +122,13 @@ describe("OnboardingGate", () => {
     expect(link).toHaveAttribute("target", "_blank");
   });
 
+  it("cannot be dismissed with the cancel event", () => {
+    render(<OnboardingGate onAcknowledged={vi.fn()} />);
+    const event = new Event("cancel", { cancelable: true });
+    screen.getByRole("dialog", { hidden: true }).dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
   it("moves initial focus to the title", () => {
     render(<OnboardingGate onAcknowledged={vi.fn()} />);
 

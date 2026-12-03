@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { DecryptedPerson, DecryptedTurningPoint } from "../../hooks/useTreeData";
 import { TurningPointCategory } from "../../types/domain";
+import { InspectorStatusProvider } from "../inspector/InspectorStatus";
 import { TurningPointForm } from "./TurningPointForm";
 
 vi.mock("react-i18next", () => ({
@@ -241,5 +242,57 @@ describe("TurningPointForm", () => {
       expect.objectContaining({ title: "Test", significance: 6 }),
       ["p1"],
     );
+  });
+
+  describe("add reporting", () => {
+    function renderWithReporter(onSave: (...a: unknown[]) => unknown) {
+      const report = vi.fn();
+      render(
+        <InspectorStatusProvider value={report}>
+          <TurningPointForm
+            turningPoint={null}
+            allPersons={new Map([["p1", makePerson()]])}
+            initialPersonIds={["p1"]}
+            onSave={onSave}
+          />
+        </InspectorStatusProvider>,
+      );
+      return report;
+    }
+
+    it("reports saved once the add resolves", async () => {
+      const user = userEvent.setup();
+      const report = renderWithReporter(vi.fn().mockResolvedValue(undefined));
+      await user.type(
+        screen.getByRole("textbox", { name: "turningPoint.titleField" }),
+        "Something",
+      );
+      await user.click(screen.getByText("common.add"));
+      await waitFor(() => expect(report).toHaveBeenCalledWith("saved"));
+      expect(report).not.toHaveBeenCalledWith("error");
+    });
+
+    it("reports error when the add rejects", async () => {
+      const user = userEvent.setup();
+      const report = renderWithReporter(vi.fn().mockRejectedValue(new Error("nope")));
+      await user.type(
+        screen.getByRole("textbox", { name: "turningPoint.titleField" }),
+        "Something",
+      );
+      await user.click(screen.getByText("common.add"));
+      await waitFor(() => expect(report).toHaveBeenCalledWith("error"));
+      expect(report).not.toHaveBeenCalledWith("saved");
+    });
+  });
+
+  it("commits the new person list when another person is linked", async () => {
+    const user = userEvent.setup();
+    const { onSave } = renderForm(makeTurningPoint({ id: "tp1" }));
+
+    await user.click(screen.getByText("pattern.linkEntity"));
+    await user.click(screen.getByRole("checkbox", { name: "Bob" }));
+
+    expect(onSave).toHaveBeenCalledOnce();
+    expect(onSave.mock.calls[0][1]).toEqual(["p1", "p2"]);
   });
 });
