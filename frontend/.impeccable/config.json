@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/components/tree/TreeCanvas.css"
+        ],
+        "createdAt": "2026-12-03T13:10:37.816Z",
+        "reason": "Claude triage: the toolbar's 3px gradient accent line is documented design in AGENTS.md (Atmospheric details: toolbar accent line), on an unrounded full-width bar"
+      }
+    ]
+  }
+}
