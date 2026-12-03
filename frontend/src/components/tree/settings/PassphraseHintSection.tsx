@@ -79,10 +79,11 @@ export function PassphraseHintSection() {
 
   return (
     <div className="settings-panel__section">
-      <h4 className="settings-panel__section-title">{t("settings.passphraseHint")}</h4>
+      <h3 className="settings-panel__section-title">{t("settings.passphraseHint")}</h3>
       <p className="settings-panel__description">{t("settings.hintDescription")}</p>
       <input
         type="text"
+        autoComplete="off"
         className="settings-panel__input"
         value={state.hint}
         onChange={(e) => dispatch({ type: "SET_HINT", hint: e.target.value })}

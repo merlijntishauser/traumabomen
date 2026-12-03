@@ -114,3 +114,12 @@ describe("PartnerPeriodsEditor", () => {
     ]);
   });
 });
+
+describe("PartnerPeriodsEditor remove buttons", () => {
+  it("gives every period its own remove button name", () => {
+    setup();
+    expect(
+      screen.getAllByRole("button", { name: "relationship.removePeriodNumbered" }),
+    ).toHaveLength(2);
+  });
+});

@@ -71,3 +71,10 @@ describe("RemoveSharedTreeDialog", () => {
     expect(onCancel).not.toHaveBeenCalled();
   });
 });
+
+describe("RemoveSharedTreeDialog busy label", () => {
+  it("shows an in-progress label on the confirm button", () => {
+    renderDialog({ busy: true });
+    expect(screen.getByRole("button", { name: "share.removingFromList" })).toBeDisabled();
+  });
+});

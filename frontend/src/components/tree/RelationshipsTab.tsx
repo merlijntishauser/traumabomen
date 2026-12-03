@@ -83,6 +83,9 @@ export function RelationshipsTab({
                       type="button"
                       className="detail-panel__btn--small"
                       style={{ marginTop: 4 }}
+                      aria-label={t("relationship.closeEditingWith", {
+                        name: otherPerson?.name ?? "?",
+                      })}
                       onClick={() => setEditingRelId(null)}
                     >
                       {t("common.close")}
@@ -108,6 +111,7 @@ export function RelationshipsTab({
                         type="button"
                         className="detail-panel__btn--small"
                         style={{ marginTop: 4 }}
+                        aria-label={t("relationship.editWith", { name: otherPerson?.name ?? "?" })}
                         onClick={() => setEditingRelId(rel.id)}
                       >
                         {t("common.edit")}

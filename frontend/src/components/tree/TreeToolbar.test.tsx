@@ -189,7 +189,7 @@ describe("TreeToolbar", () => {
       renderToolbar();
       fireEvent.click(screen.getByRole("button", { name: "share.removeFromList" }));
       expect(screen.getByRole("alert")).toHaveTextContent("share.errorGeneric");
-      expect(screen.getByRole("button", { name: "share.removeFromListConfirm" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "share.removingFromList" })).toBeDisabled();
     });
 
     it("closes on cancel, with the error cleared", () => {

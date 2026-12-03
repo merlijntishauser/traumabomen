@@ -729,6 +729,16 @@
   transform: rotate(180deg);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .person-page__fold summary svg {
+    transition: none;
+  }
+}
+
+.inspector-range--unset {
+  opacity: 0.5;
+}
+
 .person-page__fold-body {
   padding-top: var(--space-2);
 }

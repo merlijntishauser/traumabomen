@@ -66,7 +66,7 @@ export function DeleteAccountSection() {
 
   return (
     <div className="settings-panel__section settings-panel__section--danger">
-      <h4 className="settings-panel__section-title">{t("account.deleteAccount")}</h4>
+      <h3 className="settings-panel__section-title">{t("account.deleteAccount")}</h3>
       {!state.expanded ? (
         <button
           type="button"
@@ -89,6 +89,9 @@ export function DeleteAccountSection() {
           </div>
           <input
             type="text"
+            autoComplete="off"
+            spellCheck={false}
+            autoCapitalize="off"
             className="settings-panel__input"
             placeholder={t("account.deleteConfirmLabel")}
             aria-label={t("account.deleteConfirmLabel")}
@@ -113,7 +116,7 @@ export function DeleteAccountSection() {
             disabled={state.confirmText !== "DELETE" || !state.password || state.loading}
             onClick={handleDeleteAccount}
           >
-            {t("account.deleteButton")}
+            {state.loading ? t("account.deleting") : t("account.deleteButton")}
           </button>
         </div>
       )}

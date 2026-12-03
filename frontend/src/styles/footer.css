@@ -8,6 +8,8 @@
   font-size: 0.6875rem;
   color: var(--color-text-muted);
   flex-shrink: 0;
+  /* Keep the bar clear of the iOS home indicator. */
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 /* Main row: disclaimer | support | actions */

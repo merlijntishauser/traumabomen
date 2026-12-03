@@ -27,7 +27,7 @@ export function FunnelSection({ data }: { data: FunnelStats }) {
               <div className="admin-bar-track">
                 <div
                   className="admin-bar-fill"
-                  style={{ width: `${(count / funnelMax) * 100}%` }}
+                  style={{ width: `${funnelMax > 0 ? (count / funnelMax) * 100 : 0}%` }}
                 />
               </div>
               <span className="admin-funnel-count">

@@ -54,7 +54,9 @@ export function ConfirmDeleteButton({
 
   return (
     <span className="confirm-delete">
-      <span className="confirm-delete__label">{confirmLabel}</span>
+      <span className="confirm-delete__label" role="alert">
+        {confirmLabel}
+      </span>
       <span className="confirm-delete__actions">
         <button
           type="button"

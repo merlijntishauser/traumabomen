@@ -16,6 +16,7 @@
   padding: 0;
   border: none;
   color: inherit;
+  overscroll-behavior: contain;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 

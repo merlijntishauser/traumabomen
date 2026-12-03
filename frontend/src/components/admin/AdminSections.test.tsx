@@ -179,6 +179,11 @@ describe("FunnelSection", () => {
 
 // GrowthSection
 describe("GrowthSection", () => {
+  it("shows an empty state when there are no points", () => {
+    render(<GrowthSection points={[]} />);
+    expect(screen.getByText("admin.noGrowthData")).toBeInTheDocument();
+  });
+
   it("renders without crashing with empty data", () => {
     render(<GrowthSection points={[]} />);
     expect(screen.getByText("admin.userGrowth")).toBeInTheDocument();
@@ -450,9 +455,21 @@ describe("WaitlistSection", () => {
         deleteMutation={makeMutation() as never}
       />,
     );
-    expect(screen.getByText(/, admin\.waitlist\.disabled\)/)).toBeInTheDocument();
+    expect(screen.getByText(/admin\.waitlist\.capacityLineDisabled/)).toBeInTheDocument();
     expect(screen.getByText("Mar 5, 2026")).toBeInTheDocument();
     expect(screen.queryByText("common.notAvailable")).not.toBeInTheDocument();
+  });
+
+  it("shows an alert when approving or deleting fails", () => {
+    render(
+      <WaitlistSection
+        data={undefined}
+        capacityData={undefined}
+        approveMutation={{ ...makeMutation(), isError: true } as never}
+        deleteMutation={makeMutation() as never}
+      />,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("admin.waitlist.mutationFailed");
   });
 
   it("renders empty state when no items", () => {
@@ -517,7 +534,7 @@ describe("FeedbackSection", () => {
         deleteFeedbackMutation={makeMutation() as never}
       />,
     );
-    const cell = screen.getByText(`${"a".repeat(100)}...`);
+    const cell = screen.getByText(`${"a".repeat(100)}…`);
     expect(cell).toHaveAttribute("title", message);
     expect(screen.queryByText(/tail/)).not.toBeInTheDocument();
   });

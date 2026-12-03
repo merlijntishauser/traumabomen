@@ -28,6 +28,15 @@ export function ActivitySection({ data }: { data: ActivityStats }) {
 
   const dayLabels = DAY_I18N_KEYS.map((key) => t(key));
 
+  if (data.cells.length === 0) {
+    return (
+      <section>
+        <div className="admin-section__title">{t("admin.loginActivity")}</div>
+        <div className="admin-cohort-empty">{t("admin.noActivityData")}</div>
+      </section>
+    );
+  }
+
   return (
     <section>
       <div className="admin-section__title">{t("admin.loginActivity")}</div>

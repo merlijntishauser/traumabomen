@@ -281,7 +281,7 @@ export function ChangePassphraseSection() {
 
   return (
     <div className="settings-panel__section">
-      <h4 className="settings-panel__section-title">{t("account.changePassphrase")}</h4>
+      <h3 className="settings-panel__section-title">{t("account.changePassphrase")}</h3>
       <div className="settings-panel__warning">{t("account.passphraseWarning")}</div>
       <div aria-live="polite">
         {state.message && (
@@ -293,6 +293,9 @@ export function ChangePassphraseSection() {
       </div>
       <PassphraseInput
         className="settings-panel__input"
+        autoComplete="off"
+        spellCheck={false}
+        autoCapitalize="off"
         placeholder={t("account.currentPassphrase")}
         aria-label={t("account.currentPassphrase")}
         value={state.current}
@@ -300,6 +303,9 @@ export function ChangePassphraseSection() {
       />
       <PassphraseInput
         className="settings-panel__input"
+        autoComplete="off"
+        spellCheck={false}
+        autoCapitalize="off"
         placeholder={t("account.newPassphrase")}
         aria-label={t("account.newPassphrase")}
         value={state.newPp}
@@ -307,6 +313,9 @@ export function ChangePassphraseSection() {
       />
       <PassphraseInput
         className="settings-panel__input"
+        autoComplete="off"
+        spellCheck={false}
+        autoCapitalize="off"
         placeholder={t("account.confirmNewPassphrase")}
         aria-label={t("account.confirmNewPassphrase")}
         value={state.confirm}
@@ -318,7 +327,7 @@ export function ChangePassphraseSection() {
         disabled={!state.current || !state.newPp || !state.confirm || state.loading}
         onClick={handleChangePassphrase}
       >
-        {t("common.save")}
+        {state.loading ? t("common.saving") : t("common.save")}
       </button>
     </div>
   );

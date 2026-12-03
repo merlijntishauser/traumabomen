@@ -847,3 +847,20 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Aligned figures in admin tables, bars and cards */
+.admin-card__value,
+.admin-bar-count,
+.admin-funnel-count,
+.admin-heatmap__hour,
+.admin-cohort-table td,
+.admin-users-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+fieldset.admin-ft-card__options {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}

@@ -73,10 +73,11 @@ export function DisplayNameSection() {
 
   return (
     <div className="settings-panel__section">
-      <h4 className="settings-panel__section-title">{t("account.displayName")}</h4>
+      <h3 className="settings-panel__section-title">{t("account.displayName")}</h3>
       <p className="settings-panel__description">{t("account.displayNameHelp")}</p>
       <input
         type="text"
+        autoComplete="nickname"
         className="settings-panel__input"
         value={state.name}
         onChange={(e) => dispatch({ type: "SET_NAME", name: e.target.value })}

@@ -48,6 +48,7 @@
   margin: 0;
   border: none;
   color: inherit;
+  overscroll-behavior: contain;
 }
 
 .remove-shared-dialog:not([open]) {

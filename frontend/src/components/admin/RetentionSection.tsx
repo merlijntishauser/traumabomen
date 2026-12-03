@@ -25,10 +25,12 @@ export function RetentionSection({ data }: { data: RetentionStats | undefined })
           <table className="admin-cohort-table">
             <thead>
               <tr>
-                <th>{t("admin.cohort")}</th>
-                <th>{t("admin.users")}</th>
+                <th scope="col">{t("admin.cohort")}</th>
+                <th scope="col">{t("admin.users")}</th>
                 {weekColumns.map((col) => (
-                  <th key={col.key}>W{col.index}</th>
+                  <th key={col.key} scope="col">
+                    {t("admin.weekShort", { index: col.index })}
+                  </th>
                 ))}
               </tr>
             </thead>

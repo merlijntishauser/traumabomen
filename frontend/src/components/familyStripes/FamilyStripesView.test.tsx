@@ -344,6 +344,19 @@ describe("FamilyStripesView", () => {
     ).not.toHaveClass("is-dim");
   });
 
+  it("quiets everyone else when a name takes keyboard focus", () => {
+    setup();
+    const name = screen.getAllByRole("button", { name: /Catherine Whitfield/ })[0];
+    fireEvent.focus(name);
+    expect(
+      screen.getAllByRole("button", { name: /Ada Blake/ })[0].closest(".fs__person"),
+    ).toHaveClass("is-dim");
+    fireEvent.blur(name);
+    expect(
+      screen.getAllByRole("button", { name: /Ada Blake/ })[0].closest(".fs__person"),
+    ).not.toHaveClass("is-dim");
+  });
+
   it("hides ruler labels that scroll under the names column, and keys turning points by category", () => {
     setup();
     const labels = () => [...field().querySelectorAll(".fs-ruler text")].map((n) => n.textContent);

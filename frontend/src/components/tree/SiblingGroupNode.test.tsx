@@ -104,3 +104,18 @@ describe("SiblingGroupNode", () => {
     expect(screen.getByTestId("handle-bottom")).toBeInTheDocument();
   });
 });
+
+describe("SiblingGroupNode duplicate members", () => {
+  it("renders two siblings with the same name and no year", () => {
+    renderNode({
+      group: makeGroup({
+        person_ids: [],
+        members: [
+          { name: "Sam", birth_year: null },
+          { name: "Sam", birth_year: null },
+        ],
+      }),
+    });
+    expect(screen.getAllByText("Sam")).toHaveLength(2);
+  });
+});

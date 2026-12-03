@@ -26,15 +26,15 @@ export function UserListSection({
         <table className="admin-users-table">
           <thead>
             <tr>
-              <th>{t("admin.email")}</th>
-              <th>{t("admin.signedUp")}</th>
-              <th>{t("admin.lastActive")}</th>
-              <th>{t("admin.emailVerified")}</th>
-              <th>{t("admin.trees")}</th>
-              <th>{t("admin.persons")}</th>
-              <th>{t("admin.rels")}</th>
-              <th>{t("admin.events")}</th>
-              <th>
+              <th scope="col">{t("admin.email")}</th>
+              <th scope="col">{t("admin.signedUp")}</th>
+              <th scope="col">{t("admin.lastActive")}</th>
+              <th scope="col">{t("admin.emailVerified")}</th>
+              <th scope="col">{t("admin.trees")}</th>
+              <th scope="col">{t("admin.persons")}</th>
+              <th scope="col">{t("admin.rels")}</th>
+              <th scope="col">{t("admin.events")}</th>
+              <th scope="col">
                 <span className="sr-only">{t("admin.actions")}</span>
               </th>
             </tr>

@@ -14,7 +14,7 @@ export function TreeLoadError({ error, readOnly }: TreeLoadErrorProps) {
   const key = treeLoadErrorKey(error, { readOnly });
   return (
     <div className="tree-load-error">
-      <p>{t(key)}</p>
+      <p aria-live="assertive">{t(key)}</p>
       {key === NO_LONGER_SHARED_KEY && <Link to="/trees">{t("share.backToTrees")}</Link>}
     </div>
   );

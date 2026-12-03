@@ -103,3 +103,10 @@ describe("TreeAccessGate", () => {
     expect(screen.getByTestId("view")).toHaveTextContent("editable");
   });
 });
+
+describe("TreeAccessGate announcements", () => {
+  it("announces loading politely", () => {
+    render(ui(context("loading")));
+    expect(screen.getByText("common.loading")).toHaveAttribute("aria-live", "polite");
+  });
+});

@@ -611,3 +611,16 @@ describe("RelationshipsTab", () => {
     });
   });
 });
+
+describe("RelationshipsTab accessible names", () => {
+  it("names the edit and close buttons after the partner", async () => {
+    const user = userEvent.setup();
+    const props = defaultProps();
+    props.relationships = [makeRelationship()];
+    render(<RelationshipsTab {...props} />);
+    await user.click(screen.getByRole("button", { name: "relationship.editWith:Bob" }));
+    expect(
+      screen.getByRole("button", { name: "relationship.closeEditingWith:Bob" }),
+    ).toBeInTheDocument();
+  });
+});

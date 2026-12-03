@@ -342,3 +342,21 @@ describe("TurningPointForm", () => {
     });
   });
 });
+
+describe("TurningPointForm unset significance", () => {
+  it("says the slider is not set while no significance is chosen", () => {
+    renderForm(makeTurningPoint({ significance: null }));
+    expect(screen.getByRole("slider")).toHaveAttribute(
+      "aria-valuetext",
+      "turningPoint.significanceUnset",
+    );
+  });
+
+  it("drops that note once a significance is stored", () => {
+    renderForm(makeTurningPoint());
+    expect(screen.getByRole("slider")).not.toHaveAttribute(
+      "aria-valuetext",
+      "turningPoint.significanceUnset",
+    );
+  });
+});

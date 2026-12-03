@@ -48,3 +48,13 @@ describe("PassphraseInput", () => {
     expect(input.placeholder).toBe("Enter passphrase");
   });
 });
+
+describe("PassphraseInput typing aids", () => {
+  it("turns off spellcheck, autocapitalise and autocorrect", () => {
+    render(<PassphraseInput id="pp2" value="" onChange={() => {}} />);
+    const input = document.querySelector("#pp2") as HTMLInputElement;
+    expect(input).toHaveAttribute("spellcheck", "false");
+    expect(input).toHaveAttribute("autocapitalize", "off");
+    expect(input).toHaveAttribute("autocorrect", "off");
+  });
+});

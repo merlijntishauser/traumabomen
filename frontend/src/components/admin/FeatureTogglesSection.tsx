@@ -27,18 +27,30 @@ export function FeatureToggleCard({
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const dropdownId = useId();
+  const titleId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // Close dropdown on outside click
+  // Close dropdown on outside click or Escape (focus returns to the trigger)
   useEffect(() => {
     if (!userDropdownOpen) return;
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setUserDropdownOpen(false);
+        triggerRef.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", handleKey);
     function handleClick(e: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setUserDropdownOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
+    return () => {
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleKey);
+    };
   }, [userDropdownOpen]);
 
   // Re-sync the editable selection when the flag data changes on the server.
@@ -96,11 +108,13 @@ export function FeatureToggleCard({
   return (
     <div className="admin-ft-card">
       <div className="admin-ft-card__header">
-        <div className="admin-ft-card__title">{t(`admin.features.${flag.key}`)}</div>
+        <div className="admin-ft-card__title" id={titleId}>
+          {t(`admin.features.${flag.key}`)}
+        </div>
         <div className="admin-ft-card__desc">{t(`admin.features.${flag.key}Desc`)}</div>
       </div>
 
-      <div className="admin-ft-card__options">
+      <fieldset className="admin-ft-card__options" aria-labelledby={titleId}>
         {AUDIENCE_OPTIONS.map((option) => (
           <label
             key={option}
@@ -118,12 +132,13 @@ export function FeatureToggleCard({
             <span className="admin-ft-option__label">{t(`admin.features.audience.${option}`)}</span>
           </label>
         ))}
-      </div>
+      </fieldset>
 
       {/* User picker for "selected" audience */}
       {flag.audience === "selected" && (
         <div className="admin-ft-users" ref={dropdownRef}>
           <button
+            ref={triggerRef}
             type="button"
             className="admin-ft-users__trigger"
             onClick={() => setUserDropdownOpen((o) => !o)}

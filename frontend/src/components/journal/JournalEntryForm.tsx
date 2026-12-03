@@ -287,36 +287,39 @@ export function JournalEntryForm({
 
       {state.linkedEntities.length > 0 && (
         <div className="journal-form__chips" data-testid="journal-chips">
-          {state.linkedEntities.map((ref, index) => (
-            <span
-              key={`${ref.entity_type}-${ref.entity_id}`}
-              className="journal-form__chip"
-              style={{
-                backgroundColor: `${getChipColor(ref, patterns)}20`,
-                borderColor: `${getChipColor(ref, patterns)}40`,
-                color: getChipColor(ref, patterns),
-              }}
-            >
-              {resolveChipLabel(
-                ref,
-                t,
-                persons,
-                events,
-                lifeEvents,
-                turningPoints,
-                classifications,
-                patterns,
-              )}
-              <button
-                type="button"
-                className="journal-form__chip-remove"
-                onClick={() => dispatch({ type: "REMOVE_LINK", index })}
-                aria-label={t("common.remove")}
+          {state.linkedEntities.map((ref, index) => {
+            const label = resolveChipLabel(
+              ref,
+              t,
+              persons,
+              events,
+              lifeEvents,
+              turningPoints,
+              classifications,
+              patterns,
+            );
+            return (
+              <span
+                key={`${ref.entity_type}-${ref.entity_id}`}
+                className="journal-form__chip"
+                style={{
+                  backgroundColor: `${getChipColor(ref, patterns)}20`,
+                  borderColor: `${getChipColor(ref, patterns)}40`,
+                  color: getChipColor(ref, patterns),
+                }}
               >
-                <X size={10} aria-hidden="true" />
-              </button>
-            </span>
-          ))}
+                {label}
+                <button
+                  type="button"
+                  className="journal-form__chip-remove"
+                  onClick={() => dispatch({ type: "REMOVE_LINK", index })}
+                  aria-label={t("common.removeNamed", { name: label })}
+                >
+                  <X size={10} aria-hidden="true" />
+                </button>
+              </span>
+            );
+          })}
         </div>
       )}
 

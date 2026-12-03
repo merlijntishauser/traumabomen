@@ -114,3 +114,11 @@ describe("ConfirmDeleteButton focus", () => {
     }
   });
 });
+
+describe("ConfirmDeleteButton announcement", () => {
+  it("announces the confirmation prompt when it opens", () => {
+    render(<ConfirmDeleteButton onConfirm={vi.fn()} label="Delete" confirmLabel="Sure?" />);
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Sure?");
+  });
+});

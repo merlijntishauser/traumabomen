@@ -217,7 +217,8 @@ describe("ShareTreeDialog", () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "share.removeAccess" }));
     await user.click(screen.getByRole("button", { name: "share.removeAccess" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(/^share\.error/);
+    const alerts = await screen.findAllByRole("alert");
+    expect(alerts.some((a) => /^share\.error/.test(a.textContent ?? ""))).toBe(true);
   });
 
   it("closes on a click on the backdrop but not on the card", () => {

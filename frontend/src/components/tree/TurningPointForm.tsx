@@ -150,7 +150,9 @@ export function TurningPointForm({
       <InspectorField label={`${t("turningPoint.significance")} (${draft.significance || "-"})`}>
         <input
           type="range"
+          className={draft.significance ? undefined : "inspector-range--unset"}
           aria-label={t("turningPoint.significance")}
+          aria-valuetext={draft.significance ? undefined : t("turningPoint.significanceUnset")}
           min="1"
           max="10"
           value={draft.significance || "5"}

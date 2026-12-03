@@ -68,7 +68,9 @@ export function DemoPersonCard({ person, state, onClose, linksToApp = true }: De
     <aside className="demo-card" aria-label={person.name} ref={cardRef} tabIndex={-1}>
       <div className="demo-card__header">
         <div className="demo-card__heading">
-          <div className="demo-card__name">{person.name}</div>
+          <h2 className="demo-card__name" title={person.name}>
+            {person.name}
+          </h2>
           {years && <div className="demo-card__years">{years}</div>}
         </div>
         <button

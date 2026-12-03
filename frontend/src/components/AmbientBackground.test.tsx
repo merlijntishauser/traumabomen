@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AmbientBackground } from "./AmbientBackground";
 
@@ -187,5 +187,32 @@ describe("AmbientBackground", () => {
     hiddenSpy.mockReturnValue(false);
     document.dispatchEvent(new Event("visibilitychange"));
     expect(raf.mock.calls.length).toBeGreaterThan(before);
+  });
+});
+
+describe("AmbientBackground reduced motion changes", () => {
+  it("stops animating when the setting turns on while mounted", () => {
+    let onChange: ((e: { matches: boolean }) => void) | undefined;
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockReturnValue({
+        matches: false,
+        addEventListener: (_: string, fn: (e: { matches: boolean }) => void) => {
+          onChange = fn;
+        },
+        removeEventListener: vi.fn(),
+      }),
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+      fakeCtx() as unknown as CanvasRenderingContext2D,
+    );
+    vi.stubGlobal("ResizeObserver", StubResizeObserver);
+    const cancel = vi.spyOn(window, "cancelAnimationFrame");
+
+    render(<AmbientBackground />);
+    expect(onChange).toBeDefined();
+    act(() => onChange?.({ matches: true }));
+
+    expect(cancel).toHaveBeenCalled();
   });
 });

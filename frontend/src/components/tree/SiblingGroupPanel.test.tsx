@@ -291,3 +291,10 @@ describe("SiblingGroupPanel", () => {
     expect(screen.queryByText("siblingGroup.confirmRemoveMember")).not.toBeInTheDocument();
   });
 });
+
+describe("SiblingGroupPanel accessible names", () => {
+  it("names every promote button", () => {
+    render(<SiblingGroupPanel {...defaultProps()} />);
+    expect(screen.getAllByRole("button", { name: "siblingGroup.promoteNamed" })).toHaveLength(2);
+  });
+});

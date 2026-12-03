@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type {
   DecryptedClassification,
@@ -140,5 +140,26 @@ describe("PersonLifeline", () => {
   it("uses the first word of the name for the add button", () => {
     renderLifeline({});
     expect(screen.getByRole("button", { name: 'personPage.addTo:{"name":"Alice"}' })).toBeVisible();
+  });
+});
+
+describe("PersonLifeline add menu", () => {
+  const addButton = () => screen.getByRole("button", { name: 'personPage.addTo:{"name":"Alice"}' });
+
+  it("closes on Escape and returns focus to the trigger", () => {
+    renderLifeline({});
+    fireEvent.click(addButton());
+    expect(addButton()).toHaveAttribute("aria-expanded", "true");
+    expect(addButton()).toHaveAttribute("aria-controls");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(addButton()).toHaveAttribute("aria-expanded", "false");
+    expect(addButton()).toHaveFocus();
+  });
+
+  it("closes on a press outside the menu", () => {
+    renderLifeline({});
+    fireEvent.click(addButton());
+    fireEvent.mouseDown(document.body);
+    expect(addButton()).toHaveAttribute("aria-expanded", "false");
   });
 });

@@ -19,6 +19,15 @@ export default function SiblingGroupNode({
   // The whole sibling set: full-node siblings plus lightweight members.
   const siblingCount = group.person_ids.length + group.members.length;
   const namedMembers = group.members.filter((m) => m.name.trim() !== "");
+  // Siblings with the same name and birth year get a running number, so keys stay unique.
+  const seen = new Map<string, number>();
+  const memberKeys = new Map<object, string>();
+  for (const m of namedMembers) {
+    const base = `${m.name}-${m.birth_year ?? ""}`;
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    memberKeys.set(m, `${base}-${n}`);
+  }
 
   return (
     <div className={`sibling-group-node${selected ? " sibling-group-node--selected" : ""}`}>
@@ -26,7 +35,7 @@ export default function SiblingGroupNode({
       {namedMembers.length > 0 && namedMembers.length <= MAX_NAMED_DISPLAY ? (
         <div className="sibling-group-node__names">
           {namedMembers.map((m) => (
-            <span key={`${m.name}-${m.birth_year ?? ""}`} className="sibling-group-node__name">
+            <span key={memberKeys.get(m)} className="sibling-group-node__name">
               {m.name}
             </span>
           ))}

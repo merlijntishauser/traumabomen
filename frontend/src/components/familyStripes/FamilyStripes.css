@@ -30,6 +30,7 @@
   min-width: 0;
   padding: 14px 0 0 24px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .fs,
@@ -43,6 +44,7 @@
 .fs__scroller {
   overflow-x: auto;
   overflow-y: hidden;
+  overscroll-behavior: contain;
 }
 
 .fs__grid {
@@ -323,6 +325,7 @@
   gap: 12px;
   min-width: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 16px 24px 0;
   border-left: 1px solid var(--color-border-primary);
   background: var(--color-bg-secondary);

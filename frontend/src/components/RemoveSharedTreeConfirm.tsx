@@ -47,7 +47,7 @@ export function RemoveSharedTreeConfirm({
       )}
       <div className="remove-shared__actions">
         <button type="button" className="btn btn--danger" onClick={onConfirm} disabled={busy}>
-          {t("share.removeFromListConfirm")}
+          {busy ? t("share.removingFromList") : t("share.removeFromListConfirm")}
         </button>
         <button ref={cancelRef} type="button" className="btn" onClick={onCancel}>
           {t("common.cancel")}

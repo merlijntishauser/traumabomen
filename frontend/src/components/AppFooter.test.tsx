@@ -373,3 +373,19 @@ describe("AppFooter menu keyboard", () => {
     expect(toggle).toHaveFocus();
   });
 });
+
+describe("AppFooter language toggle and brand tokens", () => {
+  it("names the language it switches to and marks the abbreviation's language", () => {
+    mockLanguage = "en";
+    render(<AppFooter />);
+    const button = screen.getByText("NL");
+    expect(button).toHaveAttribute("lang", "nl");
+    expect(button).toHaveAttribute("aria-label", "safety.footer.switchLanguage");
+  });
+
+  it("keeps GitHub and the licence code out of translation", () => {
+    render(<AppFooter />);
+    expect(screen.getByText("GitHub")).toHaveAttribute("translate", "no");
+    expect(screen.getByText("AGPL-3.0")).toHaveAttribute("translate", "no");
+  });
+});

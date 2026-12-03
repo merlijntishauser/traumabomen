@@ -107,3 +107,10 @@ describe("ViewTabs", () => {
     expect(getTab("tree.canvas")).not.toHaveAttribute("aria-current");
   });
 });
+
+describe("ViewTabs navigation label", () => {
+  it("names the navigation landmark", () => {
+    renderTabs();
+    expect(screen.getByRole("navigation", { name: "tree.viewsNav" })).toBeInTheDocument();
+  });
+});

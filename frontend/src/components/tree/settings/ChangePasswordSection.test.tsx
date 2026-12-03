@@ -201,6 +201,19 @@ describe("ChangePasswordSection", () => {
   });
 });
 
+describe("ChangePasswordSection pending state", () => {
+  it("shows the saving label while the request runs", async () => {
+    mockChangePassword.mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+    render(<ChangePasswordSection />);
+    await user.type(screen.getByPlaceholderText("account.currentPassword"), CURRENT_PW);
+    await user.type(screen.getByPlaceholderText("account.newPassword"), NEW_PW);
+    await user.type(screen.getByPlaceholderText("account.confirmNewPassword"), NEW_PW);
+    await user.click(screen.getByText("common.save"));
+    expect(await screen.findByText("common.saving")).toBeDisabled();
+  });
+});
+
 describe("ChangePasswordSection accessibility", () => {
   it("names the fields and keeps a status region mounted", () => {
     render(<ChangePasswordSection />);

@@ -173,43 +173,48 @@ export function PatternView({
                 data-testid="pattern-card"
                 data-pattern-id={pattern.id}
               >
-                <div className="pattern-view__card-header">
-                  <div
+                <span className="pattern-view__card-header">
+                  <span
                     className="pattern-view__card-dot"
                     style={{ backgroundColor: getPatternColor(pattern.color) }}
                   />
                   <span className="pattern-view__card-name">{pattern.name}</span>
-                  <span className="pattern-view__card-count">{pattern.linked_entities.length}</span>
-                </div>
+                  <span className="pattern-view__card-count">
+                    <span aria-hidden="true">{pattern.linked_entities.length}</span>
+                    <span className="sr-only">
+                      {t("pattern.entityCount", { count: pattern.linked_entities.length })}
+                    </span>
+                  </span>
+                </span>
 
                 {pattern.description && (
-                  <div className="pattern-view__card-desc">{pattern.description}</div>
+                  <span className="pattern-view__card-desc">{pattern.description}</span>
                 )}
 
                 {displays.length > 0 && (
-                  <div className="pattern-view__card-entities">
+                  <span className="pattern-view__card-entities">
                     {displays.slice(0, MAX_CARD_ENTITIES).map((d) => (
-                      <div key={d.id} className="pattern-view__card-entity">
-                        <div
+                      <span key={d.id} className="pattern-view__card-entity">
+                        <span
                           className={`pattern-view__card-entity-dot pattern-view__card-entity-dot--${d.type}`}
                         />
                         <span>
                           {d.label}
                           {d.personName ? ` (${d.personName})` : ""}
                         </span>
-                      </div>
+                      </span>
                     ))}
                     {displays.length > MAX_CARD_ENTITIES && (
                       <span className="pattern-view__card-more">
                         {t("pattern.moreEntities", { count: displays.length - MAX_CARD_ENTITIES })}
                       </span>
                     )}
-                  </div>
+                  </span>
                 )}
 
-                <div className="pattern-view__card-footer">
+                <span className="pattern-view__card-footer">
                   {t("pattern.spansGenerations", { count: generations })}
-                </div>
+                </span>
               </button>
             );
           })}

@@ -219,12 +219,17 @@ export function AuthModal({ mode, hint, salt, onUnlockSuccess, onReauthSuccess, 
 
           {mode === "reauth" && (
             <div className="auth-modal__steps">
+              <span className="sr-only">
+                {t("auth.stepOf", { current: showCredentials ? 1 : 2, total: 2 })}
+              </span>
               <span
+                aria-hidden="true"
                 className={`auth-modal__step ${showCredentials ? "auth-modal__step--active" : "auth-modal__step--done"}`}
               >
                 1
               </span>
               <span
+                aria-hidden="true"
                 className={`auth-modal__step ${showPassphrase ? "auth-modal__step--active" : ""}`}
               >
                 2
@@ -272,7 +277,7 @@ export function AuthModal({ mode, hint, salt, onUnlockSuccess, onReauthSuccess, 
                 </p>
               )}
               <button className="auth-modal__submit" type="submit" disabled={state.loading}>
-                {state.loading ? t("common.loading") : t("auth.login")}
+                {state.loading ? t("auth.loggingIn") : t("auth.login")}
               </button>
             </form>
           )}

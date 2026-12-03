@@ -269,6 +269,8 @@ export function FamilyStripesView(props: FamilyStripesViewProps) {
                       <button
                         type="button"
                         className="fs__name"
+                        onFocus={() => setFocus(row.person.id)}
+                        onBlur={() => setFocus(null)}
                         onClick={() => props.onOpenPerson(row.person.id)}
                       >
                         <span className="fs__name-full">{row.person.name}</span>

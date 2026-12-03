@@ -798,3 +798,21 @@ describe("PatternPanel", () => {
     ]);
   });
 });
+
+describe("PatternPanel keyboard highlight", () => {
+  it("highlights a pattern on focus and clears it when focus leaves the item", () => {
+    const onHoverPattern = vi.fn();
+    const patterns = new Map<string, DecryptedPattern>([[mockPattern.id, mockPattern]]);
+    renderPanel({
+      patterns,
+      visiblePatternIds: new Set([mockPattern.id]),
+      onHoverPattern,
+    });
+
+    const header = document.querySelector(".pattern-panel__item-header") as HTMLElement;
+    fireEvent.focus(header);
+    expect(onHoverPattern).toHaveBeenCalledWith(mockPattern.id);
+    fireEvent.blur(header, { relatedTarget: document.body });
+    expect(onHoverPattern).toHaveBeenLastCalledWith(null);
+  });
+});

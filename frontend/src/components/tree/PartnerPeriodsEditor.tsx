@@ -72,7 +72,7 @@ export function PartnerPeriodsEditor({
 
   return (
     <div className="detail-panel__period-editor">
-      {draft.periods.map((period) => (
+      {draft.periods.map((period, index) => (
         <div key={period._key} className="detail-panel__period-row">
           <InspectorField label={t("relationship.status")} className="inspector-field--stacked">
             <select
@@ -131,6 +131,7 @@ export function PartnerPeriodsEditor({
           <button
             type="button"
             className="detail-panel__btn--small detail-panel__btn--danger"
+            aria-label={t("relationship.removePeriodNumbered", { n: index + 1 })}
             onClick={() =>
               updateAndCommit((d) => ({
                 periods: d.periods.filter((p) => p._key !== period._key),

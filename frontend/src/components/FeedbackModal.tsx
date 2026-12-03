@@ -134,8 +134,8 @@ export function FeedbackModal({ onClose }: Props) {
           <form onSubmit={handleSubmit}>
             <h2 className="feedback-card__title">{t("feedback.title")}</h2>
 
-            <div className="feedback-categories">
-              <div className="feedback-categories__label">{t("feedback.category")}</div>
+            <fieldset className="feedback-categories">
+              <legend className="feedback-categories__label">{t("feedback.category")}</legend>
               {CATEGORIES.map((cat) => (
                 <label key={cat} className="feedback-radio">
                   <input
@@ -148,7 +148,7 @@ export function FeedbackModal({ onClose }: Props) {
                   {t(`feedback.category${cat.charAt(0).toUpperCase()}${cat.slice(1)}`)}
                 </label>
               ))}
-            </div>
+            </fieldset>
 
             <div className="feedback-message">
               <label className="feedback-message__label" htmlFor="feedback-message">

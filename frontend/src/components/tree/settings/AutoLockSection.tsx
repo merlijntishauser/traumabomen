@@ -7,7 +7,7 @@ export function AutoLockSection() {
 
   return (
     <div className="settings-panel__section">
-      <h4 className="settings-panel__section-title">{t("settings.autoLockTimeout")}</h4>
+      <h3 className="settings-panel__section-title">{t("settings.autoLockTimeout")}</h3>
       <select
         value={settings.autoLockMinutes}
         onChange={(e) => update({ autoLockMinutes: Number(e.target.value) })}

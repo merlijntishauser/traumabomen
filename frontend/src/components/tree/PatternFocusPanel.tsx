@@ -1,4 +1,5 @@
 import { Pencil, X } from "lucide-react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { countGenerations, type EntityMaps, resolveLinkedEntity } from "../../lib/patternEntities";
 import type { DecryptedPattern } from "../../lib/treeEntities";
@@ -27,6 +28,7 @@ export function PatternFocusPanel({
   onExit,
 }: PatternFocusPanelProps) {
   const { t } = useTranslation();
+  const nameId = useId();
   const entities = pattern.linked_entities.map((le) => ({
     key: `${le.entity_type}:${le.entity_id}`,
     ...resolveLinkedEntity(le, entityMaps, t),
@@ -34,10 +36,14 @@ export function PatternFocusPanel({
   const generations = countGenerations(pattern.person_ids, entityMaps.persons);
 
   return (
-    <aside className="pattern-focus-panel" style={{ borderTopColor: color }}>
+    <aside
+      className="pattern-focus-panel"
+      style={{ borderTopColor: color }}
+      aria-labelledby={nameId}
+    >
       <div className="pattern-focus-panel__header">
         <span className="pattern-focus-panel__dot" style={{ backgroundColor: color }} />
-        <h2 className="pattern-focus-panel__name" style={{ color }}>
+        <h2 id={nameId} className="pattern-focus-panel__name" style={{ color }}>
           {pattern.name}
         </h2>
         {onEdit && (

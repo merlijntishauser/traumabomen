@@ -1,5 +1,5 @@
 import { Eye, X } from "lucide-react";
-import { type FormEvent, useCallback, useEffect, useReducer, useRef } from "react";
+import { type FormEvent, useCallback, useEffect, useId, useReducer, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useGuestLinks } from "../hooks/useGuestLinks";
@@ -86,6 +86,7 @@ export function ShareTreeDialog({ treeId, treeName, accountSharing, guestLinks, 
   });
   const [state, dispatch] = useReducer(reducer, initialState);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const emailId = useId();
 
   const guest = useGuestLinks(treeId);
   // Publishing runs on in the dialog's hooks: closing midway would drop its outcome.
@@ -150,14 +151,15 @@ export function ShareTreeDialog({ treeId, treeName, accountSharing, guestLinks, 
         {accountSharing && (
           <>
             <form className="share-dialog__form" onSubmit={handleSubmit}>
-              <label className="share-dialog__label" htmlFor="share-email">
+              <label className="share-dialog__label" htmlFor={emailId}>
                 {t("share.emailLabel")}
               </label>
               <div className="share-dialog__field">
                 <input
-                  id="share-email"
+                  id={emailId}
                   type="email"
                   autoComplete="off"
+                  spellCheck={false}
                   className="share-dialog__input"
                   value={state.email}
                   onChange={(e) => dispatch({ type: "SET_EMAIL", email: e.target.value })}

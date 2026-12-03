@@ -167,6 +167,10 @@ export function PatternPanel({
               className="pattern-panel__item"
               onMouseEnter={() => onHoverPattern?.(pattern.id)}
               onMouseLeave={() => onHoverPattern?.(null)}
+              onFocus={() => onHoverPattern?.(pattern.id)}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) onHoverPattern?.(null);
+              }}
             >
               <div className="pattern-panel__item-row">
                 <button
@@ -340,8 +344,8 @@ function PatternEditForm({
         />
       </InspectorField>
 
-      <div className="pattern-panel__field">
-        <span>{t("pattern.color")}</span>
+      <fieldset className="pattern-panel__field">
+        <legend>{t("pattern.color")}</legend>
         <div className="pattern-panel__colors">
           {PATTERN_COLORS.map((c, i) => (
             <button
@@ -357,10 +361,10 @@ function PatternEditForm({
             />
           ))}
         </div>
-      </div>
+      </fieldset>
 
-      <div className="pattern-panel__field">
-        <span>{t("pattern.linkedEntities")}</span>
+      <fieldset className="pattern-panel__field">
+        <legend>{t("pattern.linkedEntities")}</legend>
         <div className="pattern-panel__entities">
           {entityInfos.map((info, i) => (
             <div
@@ -450,7 +454,7 @@ function PatternEditForm({
             )}
           </div>
         )}
-      </div>
+      </fieldset>
 
       {isNew ? (
         <div className="pattern-panel__form-actions">

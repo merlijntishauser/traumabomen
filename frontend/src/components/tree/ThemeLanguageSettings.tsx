@@ -68,7 +68,7 @@ export function ThemeLanguageSettings() {
               checked={i18n.language === "nl"}
               onChange={() => i18n.changeLanguage("nl")}
             />
-            <span>Nederlands</span>
+            <span lang="nl">Nederlands</span>
           </label>
         </div>
       </fieldset>

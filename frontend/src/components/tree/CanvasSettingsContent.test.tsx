@@ -141,6 +141,15 @@ describe("CanvasSettingsContent", () => {
     expect(onExportEncrypted).toHaveBeenCalled();
   });
 
+  it("shows an exporting label and busy state while the backup is prepared", async () => {
+    const onExportEncrypted = vi.fn().mockReturnValue(new Promise(() => {}));
+    renderComponent({ onExportEncrypted });
+    await userEvent.click(screen.getByText("export.downloadBackup"));
+    const busy = screen.getByText("export.exporting");
+    expect(busy).toBeDisabled();
+    expect(busy).toHaveAttribute("aria-busy", "true");
+  });
+
   it("ignores the confirmation when plaintext export is withdrawn while it is open", async () => {
     const onExportPlaintext = vi.fn().mockResolvedValue(undefined);
     const props = { settings: DEFAULT_SETTINGS, onUpdate: vi.fn() };

@@ -74,7 +74,7 @@ export function ChangePasswordSection() {
 
   return (
     <div className="settings-panel__section">
-      <h4 className="settings-panel__section-title">{t("account.changePassword")}</h4>
+      <h3 className="settings-panel__section-title">{t("account.changePassword")}</h3>
       <div aria-live="polite">
         {state.message && (
           <div className={`settings-panel__message settings-panel__message--${state.message.type}`}>
@@ -120,7 +120,7 @@ export function ChangePasswordSection() {
         }
         onClick={handleChangePassword}
       >
-        {t("common.save")}
+        {state.loading ? t("common.saving") : t("common.save")}
       </button>
     </div>
   );

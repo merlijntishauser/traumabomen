@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { DecryptedPerson, DecryptedRelationship } from "../../hooks/useTreeData";
 import type { RelationshipData } from "../../types/domain";
@@ -40,6 +41,7 @@ export function RelationshipDetailPanel({
 }: RelationshipDetailPanelProps) {
   const { t } = useTranslation();
   const { status, report } = useInspectorStatus();
+  const headingId = useId();
 
   const sourcePerson = allPersons.get(relationship.source_person_id);
   const targetPerson = allPersons.get(relationship.target_person_id);
@@ -69,9 +71,9 @@ export function RelationshipDetailPanel({
 
   return (
     <InspectorStatusProvider value={report}>
-      <div className="panel-overlay detail-panel">
+      <aside className="panel-overlay detail-panel" aria-labelledby={headingId}>
         <div className="panel-header">
-          <h2>{headerLabel}</h2>
+          <h2 id={headingId}>{headerLabel}</h2>
           <div className="detail-panel__header-actions">
             <InspectorSaveWhisper status={status} />
             <button type="button" className="panel-close" onClick={onClose}>
@@ -151,7 +153,7 @@ export function RelationshipDetailPanel({
             )}
           </ReadOnlyFieldset>
         </div>
-      </div>
+      </aside>
     </InspectorStatusProvider>
   );
 }

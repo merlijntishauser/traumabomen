@@ -205,8 +205,9 @@ export function CanvasSettingsContent({
                 className="settings-panel__btn"
                 onClick={() => handleExportEncrypted(onExportEncrypted)}
                 disabled={exporting}
+                aria-busy={exporting}
               >
-                {t("export.downloadBackup")}
+                {exporting ? t("export.exporting") : t("export.downloadBackup")}
               </button>
             )}
             {onExportPlaintext && !confirmPlaintext && (
@@ -231,8 +232,9 @@ export function CanvasSettingsContent({
                     className="settings-panel__btn settings-panel__btn--danger"
                     onClick={handleExportPlaintext}
                     disabled={exporting}
+                    aria-busy={exporting}
                   >
-                    {t("export.confirmDownload")}
+                    {exporting ? t("export.exporting") : t("export.confirmDownload")}
                   </button>
                   <button
                     ref={cancelRef}

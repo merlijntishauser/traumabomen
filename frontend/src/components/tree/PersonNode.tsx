@@ -145,10 +145,10 @@ function PersonNodeComponent({ data, selected }: NodeProps & { data: PersonNodeD
                   />
                   {event.title}
                 </span>
-                {(event.approximate_date || event.severity) && (
+                {(event.approximate_date || event.severity > 0) && (
                   <span className="person-node__tooltip-meta">
                     {event.approximate_date && <span>{event.approximate_date}</span>}
-                    {event.severity && (
+                    {event.severity > 0 && (
                       <span>
                         {t("trauma.severity")}: {event.severity}/10
                       </span>
@@ -180,10 +180,10 @@ function PersonNodeComponent({ data, selected }: NodeProps & { data: PersonNodeD
                   />
                   {event.title}
                 </span>
-                {(event.approximate_date || event.impact) && (
+                {(event.approximate_date || (event.impact ?? 0) > 0) && (
                   <span className="person-node__tooltip-meta">
                     {event.approximate_date && <span>{event.approximate_date}</span>}
-                    {event.impact && (
+                    {(event.impact ?? 0) > 0 && (
                       <span>
                         {t("lifeEvent.impact")}: {event.impact}/10
                       </span>
@@ -258,7 +258,7 @@ function PersonNodeComponent({ data, selected }: NodeProps & { data: PersonNodeD
                   <span className="person-node__tooltip-meta">
                     <span>{t(`turningPoint.category.${tp.category}`)}</span>
                     {tp.approximate_date && <span>{tp.approximate_date}</span>}
-                    {tp.significance && (
+                    {(tp.significance ?? 0) > 0 && (
                       <span>
                         {t("turningPoint.significance")}: {tp.significance}/10
                       </span>

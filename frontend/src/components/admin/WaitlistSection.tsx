@@ -25,15 +25,20 @@ export function WaitlistSection({
         {capacityData && (
           <span className="admin-section__subtitle">
             {" "}
-            (
-            {t("admin.waitlist.capacity", {
-              current: capacityData.active_users,
-              max: capacityData.max_active_users,
-            })}
-            {!capacityData.waitlist_enabled && `, ${t("admin.waitlist.disabled")}`})
+            {t(
+              capacityData.waitlist_enabled
+                ? "admin.waitlist.capacityLine"
+                : "admin.waitlist.capacityLineDisabled",
+              { current: capacityData.active_users, max: capacityData.max_active_users },
+            )}
           </span>
         )}
       </div>
+      {(approveMutation.isError || deleteMutation.isError) && (
+        <p className="admin-users__error" role="alert">
+          {t("admin.waitlist.mutationFailed")}
+        </p>
+      )}
       {data && data.items.length > 0 ? (
         <>
           <div className="admin-waitlist-counts">
@@ -51,11 +56,11 @@ export function WaitlistSection({
             <table className="admin-users-table">
               <thead>
                 <tr>
-                  <th>{t("admin.email")}</th>
-                  <th>{t("admin.waitlist.status")}</th>
-                  <th>{t("admin.waitlist.joined")}</th>
-                  <th>{t("admin.waitlist.approvedAt")}</th>
-                  <th>{t("admin.waitlist.actions")}</th>
+                  <th scope="col">{t("admin.email")}</th>
+                  <th scope="col">{t("admin.waitlist.status")}</th>
+                  <th scope="col">{t("admin.waitlist.joined")}</th>
+                  <th scope="col">{t("admin.waitlist.approvedAt")}</th>
+                  <th scope="col">{t("admin.waitlist.actions")}</th>
                 </tr>
               </thead>
               <tbody>

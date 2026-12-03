@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { TreeRowMenu } from "./TreeRowMenu";
 
@@ -158,5 +158,18 @@ describe("TreeRowMenu without rename", () => {
       expect(document.activeElement).toBe(first);
       expect(screen.getByRole("menu")).toBeInTheDocument();
     });
+  });
+});
+
+describe("TreeRowMenu focus leaving", () => {
+  it("closes when focus moves outside the menu", () => {
+    const { trigger } = setup();
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    act(() => outside.focus());
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    outside.remove();
   });
 });

@@ -36,18 +36,27 @@ export function TreeRowMenu({
     if (!open) return;
     itemRefs.current.find((el) => el)?.focus();
 
+    const close = () => setOpen(false);
+    const isOutside = (target: EventTarget | null) =>
+      !!rootRef.current && !rootRef.current.contains(target as Node);
+
     function onPointerDown(e: MouseEvent) {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+      if (isOutside(e.target)) close();
     }
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
+      if (e.key !== "Escape") return;
+      close();
+      triggerRef.current?.focus();
+    }
+    // Tabbing out of the menu closes it too.
+    function onFocusIn(e: FocusEvent) {
+      if (isOutside(e.target)) close();
     }
     document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("focusin", onFocusIn);
     document.addEventListener("keydown", onKeyDown);
     return () => {
+      document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };

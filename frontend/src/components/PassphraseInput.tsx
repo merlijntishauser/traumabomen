@@ -9,6 +9,9 @@ export function PassphraseInput(props: PassphraseInputProps) {
   return (
     <PasswordInput
       data-1p-ignore
+      spellCheck={false}
+      autoCapitalize="off"
+      autoCorrect="off"
       showLabel={t("common.showPassphrase")}
       hideLabel={t("common.hidePassphrase")}
       {...props}

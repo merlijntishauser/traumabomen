@@ -147,7 +147,15 @@ export function AppFooter({ onLock }: Props) {
                 <span>{t(T_FEEDBACK)}</span>
               </button>
             )}
-            <button type="button" className="app-footer__btn" onClick={toggleLanguage}>
+            <button
+              type="button"
+              className="app-footer__btn"
+              onClick={toggleLanguage}
+              lang={i18n.language === "nl" ? "en" : "nl"}
+              aria-label={t("safety.footer.switchLanguage", {
+                language: i18n.language === "nl" ? "English" : "Nederlands",
+              })}
+            >
               {i18n.language === "nl" ? "EN" : "NL"}
             </button>
             <ThemeToggle className="app-footer__btn" />
@@ -157,7 +165,7 @@ export function AppFooter({ onLock }: Props) {
         <div className="app-footer__colophon">
           <span>&copy; {year} Merlijn Tishauser</span>
           <span className="app-footer__colophon-sep" aria-hidden="true" />
-          <a href={LICENSE_URL} target="_blank" rel="noopener noreferrer">
+          <a href={LICENSE_URL} target="_blank" rel="noopener noreferrer" translate="no">
             AGPL-3.0
           </a>
           <span className="app-footer__colophon-sep" aria-hidden="true" />
@@ -169,7 +177,7 @@ export function AppFooter({ onLock }: Props) {
           <span className="app-footer__colophon-sep" aria-hidden="true" />
           <Link to={genogramPath}>{t("nav.genogram")}</Link>
           <span className="app-footer__colophon-sep" aria-hidden="true" />
-          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" translate="no">
             GitHub
           </a>
           {version && <span className="app-footer__colophon-sep" aria-hidden="true" />}
@@ -234,6 +242,7 @@ export function AppFooter({ onLock }: Props) {
               href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
+              translate="no"
               onClick={closeMenu}
             >
               GitHub
@@ -243,6 +252,7 @@ export function AppFooter({ onLock }: Props) {
               href={LICENSE_URL}
               target="_blank"
               rel="noopener noreferrer"
+              translate="no"
               onClick={closeMenu}
             >
               AGPL-3.0

@@ -111,6 +111,17 @@ describe("ClassificationForm", () => {
       expect(screen.queryByText("common.startYear")).not.toBeInTheDocument();
     });
 
+    it("gives each remove period button an accessible name of its own", async () => {
+      const user = userEvent.setup();
+      render(<ClassificationForm {...defaultProps()} />);
+
+      await user.click(screen.getByText("classification.addPeriod"));
+
+      expect(
+        screen.getByRole("button", { name: "classification.removePeriodNumbered" }),
+      ).toBeInTheDocument();
+    });
+
     it("does not autosave while building a new classification", async () => {
       const user = userEvent.setup();
       const props = defaultProps();

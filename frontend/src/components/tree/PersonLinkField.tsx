@@ -43,6 +43,7 @@ export function PersonLinkField({ allPersons, selectedIds, onChange }: PersonLin
         <button
           type="button"
           className="btn detail-panel__btn--small"
+          aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
           {t("pattern.linkEntity")}
@@ -50,6 +51,7 @@ export function PersonLinkField({ allPersons, selectedIds, onChange }: PersonLin
       </div>
       {expanded && (
         <fieldset className="detail-panel__person-checkboxes">
+          <legend className="sr-only">{t("pattern.linkEntity")}</legend>
           {sortedPersons.map((p) => (
             <label key={p.id} className="detail-panel__field--checkbox">
               <input

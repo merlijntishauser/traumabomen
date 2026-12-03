@@ -41,7 +41,7 @@ describe("DeleteAccountSection", () => {
     render(<DeleteAccountSection />);
     const elements = screen.getAllByText("account.deleteAccount");
     expect(elements).toHaveLength(2);
-    const heading = elements.find((el) => el.tagName === "H4");
+    const heading = elements.find((el) => el.tagName === "H3");
     expect(heading).toBeDefined();
   });
 
@@ -142,6 +142,23 @@ describe("DeleteAccountSection", () => {
       expect(mockDeleteAccount).toHaveBeenCalledWith({ password: TEST_PW });
       expect(mockLogout).toHaveBeenCalled();
     });
+  });
+
+  it("shows a deleting label while the request runs", async () => {
+    mockDeleteAccount.mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+    render(<DeleteAccountSection />);
+    const button = screen
+      .getAllByText("account.deleteAccount")
+      .find((el) => el.tagName === "BUTTON")!;
+    await user.click(button);
+    const confirm = screen.getByPlaceholderText("account.deleteConfirmLabel");
+    expect(confirm).toHaveAttribute("autocomplete", "off");
+    expect(confirm).toHaveAttribute("spellcheck", "false");
+    await user.type(confirm, "DELETE");
+    await user.type(screen.getByPlaceholderText("account.deletePassword"), TEST_PW);
+    await user.click(screen.getByText("account.deleteButton"));
+    expect(await screen.findByText("account.deleting")).toBeDisabled();
   });
 
   it("shows error message when deletion fails", async () => {

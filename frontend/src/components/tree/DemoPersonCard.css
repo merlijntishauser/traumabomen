@@ -30,6 +30,7 @@
 }
 
 .demo-card__name {
+  margin: 0;
   font-family: var(--font-heading);
   font-weight: 300;
   font-size: 1.125rem;
@@ -68,10 +69,17 @@
 .demo-card__body {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-4);
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+}
+
+.demo-card__notes,
+.demo-card__item-title,
+.demo-card__item-body {
+  overflow-wrap: anywhere;
 }
 
 .demo-card__notes {

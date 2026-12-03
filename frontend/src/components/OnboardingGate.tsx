@@ -15,7 +15,8 @@ interface Props {
 
 export function OnboardingGate({ onAcknowledged, onStartDemo, onLogout }: Props) {
   const { t } = useTranslation();
-  const [loading, setLoading] = useState(false);
+  const [pending, setPending] = useState<"continue" | "demo" | null>(null);
+  const loading = pending !== null;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -29,7 +30,7 @@ export function OnboardingGate({ onAcknowledged, onStartDemo, onLogout }: Props)
   }, []);
 
   async function handleContinue(startDemo: boolean) {
-    setLoading(true);
+    setPending(startDemo ? "demo" : "continue");
     try {
       await acknowledgeOnboarding();
     } catch {
@@ -94,7 +95,7 @@ export function OnboardingGate({ onAcknowledged, onStartDemo, onLogout }: Props)
               onClick={() => handleContinue(true)}
               disabled={loading}
             >
-              {t("safety.onboarding.startWithDemo")}
+              {pending === "demo" ? t("common.saving") : t("safety.onboarding.startWithDemo")}
             </button>
           )}
         </div>
@@ -120,7 +121,7 @@ export function OnboardingGate({ onAcknowledged, onStartDemo, onLogout }: Props)
           onClick={() => handleContinue(false)}
           disabled={loading}
         >
-          {t("safety.onboarding.continue")}
+          {pending === "continue" ? t("common.saving") : t("safety.onboarding.continue")}
         </button>
 
         {onLogout && (

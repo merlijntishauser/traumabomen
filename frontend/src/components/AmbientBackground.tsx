@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./AmbientBackground.css";
 
 /**
@@ -23,6 +23,7 @@ type Mote = {
 };
 
 const FRAME_MS = 1000 / 30;
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 function spawn(w: number, h: number): Mote {
   return {
@@ -39,11 +40,22 @@ function spawn(w: number, h: number): Mote {
 
 export function AmbientBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [reduced, setReduced] = useState(
+    () => window.matchMedia?.(REDUCED_MOTION)?.matches ?? false,
+  );
+
+  // Follow the OS setting while mounted: the animation stops and starts with it.
+  useEffect(() => {
+    const query = window.matchMedia?.(REDUCED_MOTION);
+    if (!query?.addEventListener) return;
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     if (reduced) return;
     const context = canvas.getContext("2d");
     if (!context) return;
@@ -131,7 +143,7 @@ export function AmbientBackground() {
       ro?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, []);
+  }, [reduced]);
 
   return (
     <div className="ambient-background" aria-hidden="true">

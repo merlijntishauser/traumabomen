@@ -145,3 +145,13 @@ describe("OnboardingGate", () => {
     expect(link).toHaveAttribute("target", "_blank");
   });
 });
+
+describe("OnboardingGate saving state", () => {
+  it("shows a saving label on the button that was pressed", async () => {
+    const { acknowledgeOnboarding } = await import("../lib/api");
+    (acknowledgeOnboarding as ReturnType<typeof vi.fn>).mockReturnValueOnce(new Promise(() => {}));
+    render(<OnboardingGate onAcknowledged={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "safety.onboarding.continue" }));
+    expect(await screen.findByRole("button", { name: "common.saving" })).toBeDisabled();
+  });
+});

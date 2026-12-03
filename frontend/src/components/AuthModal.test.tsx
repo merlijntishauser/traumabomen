@@ -350,3 +350,20 @@ describe("AuthModal", () => {
     });
   });
 });
+
+describe("AuthModal accessibility", () => {
+  it("states the step in text and hides the bare numbers from assistive tech", () => {
+    render(<AuthModal {...makeProps({ mode: "reauth" })} />);
+    expect(screen.getByText("auth.stepOf")).toHaveClass("sr-only");
+    expect(screen.getByText("1")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("names the login action while logging in", async () => {
+    mockLogin.mockReturnValueOnce(new Promise(() => {}));
+    render(<AuthModal {...makeProps({ mode: "reauth" })} />);
+    fireEvent.change(screen.getByLabelText("auth.email"), { target: { value: "a@b.nl" } });
+    fireEvent.change(screen.getByLabelText("auth.password"), { target: { value: "pw" } });
+    fireEvent.submit(screen.getByLabelText("auth.email").closest("form") as HTMLFormElement);
+    expect(await screen.findByRole("button", { name: "auth.loggingIn" })).toBeDisabled();
+  });
+});

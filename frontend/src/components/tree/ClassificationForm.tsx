@@ -220,6 +220,7 @@ export function ClassificationForm({
               <button
                 type="button"
                 className="detail-panel__btn--small detail-panel__btn--danger"
+                aria-label={t("classification.removePeriodNumbered", { number: i + 1 })}
                 onClick={() =>
                   changeAndCommit((d) => ({
                     ...d,

@@ -24,11 +24,11 @@ export function FeedbackSection({
           <table className="admin-users-table">
             <thead>
               <tr>
-                <th>{t("admin.feedbackDate")}</th>
-                <th>{t("admin.feedbackCategory")}</th>
-                <th>{t("admin.feedbackMessage")}</th>
-                <th>{t("admin.feedbackUser")}</th>
-                <th>{t("admin.waitlist.actions")}</th>
+                <th scope="col">{t("admin.feedbackDate")}</th>
+                <th scope="col">{t("admin.feedbackCategory")}</th>
+                <th scope="col">{t("admin.feedbackMessage")}</th>
+                <th scope="col">{t("admin.feedbackUser")}</th>
+                <th scope="col">{t("admin.waitlist.actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -39,7 +39,12 @@ export function FeedbackSection({
                 >
                   <td>
                     <span className="admin-feedback-date">
-                      {!item.is_read && <span className="admin-feedback-unread" />}
+                      {!item.is_read && (
+                        <span className="admin-feedback-unread" aria-hidden="true" />
+                      )}
+                      {!item.is_read && (
+                        <span className="sr-only">{t("admin.feedbackUnread")}</span>
+                      )}
                       {formatDate(item.created_at, locale)}
                     </span>
                   </td>
@@ -51,7 +56,7 @@ export function FeedbackSection({
                     </span>
                   </td>
                   <td className="admin-feedback-message" title={item.message}>
-                    {item.message.length > 100 ? `${item.message.slice(0, 100)}...` : item.message}
+                    {item.message.length > 100 ? `${item.message.slice(0, 100)}…` : item.message}
                   </td>
                   <td>{item.user_email ?? t("admin.feedbackAnonymous")}</td>
                   <td className="admin-feedback-actions">

@@ -123,6 +123,12 @@
   transform: rotate(90deg);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .pattern-panel__chevron {
+    transition: none;
+  }
+}
+
 /* Edit form */
 .pattern-panel__edit {
   padding: var(--space-3) var(--space-5) var(--space-4);
@@ -140,6 +146,20 @@
   flex-direction: column;
   gap: var(--space-1);
   margin-bottom: var(--space-3);
+}
+
+fieldset.pattern-panel__field {
+  border: none;
+  padding: 0;
+  min-width: 0;
+}
+
+.pattern-panel__field > legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
 }
 
 .pattern-panel__field > span {

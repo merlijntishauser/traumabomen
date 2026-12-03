@@ -196,7 +196,7 @@ describe("JournalEntryForm", () => {
     const props = renderForm({ entry: existingEntry });
 
     // Remove the chip
-    const removeBtn = screen.getByRole("button", { name: "common.remove" });
+    const removeBtn = screen.getByRole("button", { name: "common.removeNamed" });
     fireEvent.click(removeBtn);
 
     // Chip should be gone

@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import { Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LifelineEditing } from "../../hooks/useLifelineEditing";
 import type {
@@ -357,19 +357,45 @@ function AddToLifeMenu({
   onPick: (kind: LifelineKind) => void;
 }) {
   const { t } = useTranslation();
+  const menuId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Reads the latest callback without re-subscribing when the parent re-renders.
+  const close = useEffectEvent(() => onOpenChange(false));
+
+  // Escape (back to the trigger) and a press outside both dismiss the menu.
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      close();
+      rootRef.current?.querySelector("button")?.focus();
+    }
+    function onPointerDown(e: MouseEvent) {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) close();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [open]);
+
   return (
-    <div className="person-page__add">
+    <div className="person-page__add" ref={rootRef}>
       <button
         type="button"
         className="btn"
         aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
         onClick={() => onOpenChange(!open)}
       >
         <Plus size={15} aria-hidden="true" />
         {t("personPage.addTo", { name: firstName })}
       </button>
       {open && (
-        <div className="person-page__add-menu">
+        <div className="person-page__add-menu" id={menuId}>
           {LIFELINE_KINDS.map((kind) => (
             <button
               key={kind}

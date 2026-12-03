@@ -234,3 +234,11 @@ describe("FeedbackModal success", () => {
     expect(onClose).toHaveBeenCalled();
   });
 });
+
+describe("FeedbackModal category group", () => {
+  it("groups the category radios under a labelled fieldset", () => {
+    render(<FeedbackModal onClose={vi.fn()} />);
+    const group = screen.getByRole("group", { name: "feedback.category" });
+    expect(group.querySelectorAll('input[type="radio"]')).toHaveLength(3);
+  });
+});

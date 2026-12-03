@@ -349,6 +349,7 @@ describe("ChangePassphraseSection", () => {
     await user.click(screen.getByText("common.save"));
 
     expect(screen.getByText("account.reencrypting")).toBeInTheDocument();
+    expect(screen.getByText("common.saving")).toBeDisabled();
 
     resolveGetSalt!({ encryption_salt: "salt" });
 

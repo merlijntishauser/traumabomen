@@ -18,14 +18,14 @@ export function TreeAccessGate({ children }: { children: ReactNode }) {
   if (availability === "pending") {
     return (
       <div className="tree-access-gate">
-        <p>{t("common.loading")}</p>
+        <p aria-live="polite">{t("common.loading")}</p>
       </div>
     );
   }
   if (availability === "unavailable") {
     return (
       <div className="tree-access-gate">
-        <p>{t("tree.unavailable")}</p>
+        <p aria-live="assertive">{t("tree.unavailable")}</p>
         <Link to="/trees">{t("share.backToTrees")}</Link>
       </div>
     );

@@ -10,6 +10,11 @@ vi.mock("react-i18next", () => ({
 }));
 
 describe("ThemeLanguageSettings", () => {
+  it("marks the Dutch language name with its own language", () => {
+    render(<ThemeLanguageSettings />);
+    expect(screen.getByText("Nederlands")).toHaveAttribute("lang", "nl");
+  });
+
   it("exposes a named group for theme, text size and language", () => {
     render(<ThemeLanguageSettings />);
     for (const name of ["settings.theme", "settings.textSize", "settings.language"]) {

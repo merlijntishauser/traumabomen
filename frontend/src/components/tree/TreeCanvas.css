@@ -510,6 +510,7 @@
   gap: var(--space-1);
   max-height: 50vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .relationship-prompt__item {

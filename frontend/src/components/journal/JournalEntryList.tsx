@@ -36,6 +36,7 @@ interface JournalEntryListProps {
 
 function formatRelativeTime(
   dateString: string,
+  locale: string,
   t: (key: string, opts?: Record<string, unknown>) => string,
 ): string {
   const date = new Date(dateString);
@@ -49,7 +50,7 @@ function formatRelativeTime(
   if (diffHours < 24) {
     return t("journal.hoursAgo", { count: diffHours });
   }
-  return date.toLocaleDateString();
+  return formatEntryDate(dateString, locale);
 }
 
 export function JournalEntryList({
@@ -138,7 +139,7 @@ export function JournalEntryList({
           />
           <div className="journal-list__card-header">
             <span className="journal-list__card-time">
-              {formatRelativeTime(entry.created_at, t)}
+              {formatRelativeTime(entry.created_at, i18n.language, t)}
             </span>
           </div>
 

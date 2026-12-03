@@ -3,6 +3,12 @@ import { AmbientBackground } from "./AmbientBackground";
 import { BackHome } from "./BackHome";
 import { Logomark } from "./Logomark";
 
+// Intrinsic sizes of the hero photographs, so the browser reserves their space.
+const HERO_SIZE = {
+  default: { dark: [1200, 1800], light: [1920, 1280] },
+  unlock: { dark: [1200, 871], light: [1200, 800] },
+} as const;
+
 export function AuthHero({
   variant = "default",
   homeLink = false,
@@ -12,6 +18,7 @@ export function AuthHero({
   homeLink?: boolean;
 }) {
   const { t } = useTranslation();
+  const size = HERO_SIZE[variant];
   const suffix = variant === "unlock" ? "-unlock" : "";
   // Only the landing variant gets the brand-mark overlay. Unlock keeps the
   // hero purely decorative — it's the "locked door" surface.
@@ -27,6 +34,9 @@ export function AuthHero({
           className="auth-hero__img auth-hero__img--dark"
           src={`/images/hero${suffix}-dark.jpg`}
           alt=""
+          width={size.dark[0]}
+          height={size.dark[1]}
+          fetchPriority="high"
           decoding="async"
         />
       </picture>
@@ -36,6 +46,8 @@ export function AuthHero({
           className="auth-hero__img auth-hero__img--light"
           src={`/images/hero${suffix}-light.jpg`}
           alt=""
+          width={size.light[0]}
+          height={size.light[1]}
           decoding="async"
         />
       </picture>

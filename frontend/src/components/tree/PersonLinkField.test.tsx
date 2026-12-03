@@ -68,10 +68,10 @@ describe("PersonLinkField", () => {
       <PersonLinkField allPersons={allPersons} selectedIds={new Set(["a"])} onChange={vi.fn()} />,
     );
 
-    fireEvent.click(screen.getByText("pattern.linkEntity"));
+    fireEvent.click(screen.getByRole("button", { name: "pattern.linkEntity" }));
     expect(screen.getByRole("checkbox", { name: "Alice" })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText("pattern.linkEntity"));
+    fireEvent.click(screen.getByRole("button", { name: "pattern.linkEntity" }));
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   });
 
@@ -80,7 +80,7 @@ describe("PersonLinkField", () => {
       <PersonLinkField allPersons={allPersons} selectedIds={new Set(["a"])} onChange={vi.fn()} />,
     );
 
-    fireEvent.click(screen.getByText("pattern.linkEntity"));
+    fireEvent.click(screen.getByRole("button", { name: "pattern.linkEntity" }));
 
     expect(screen.getByRole("checkbox", { name: "Alice" })).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "Bob" })).toBeInTheDocument();
@@ -93,7 +93,7 @@ describe("PersonLinkField", () => {
       <PersonLinkField allPersons={allPersons} selectedIds={new Set(["a"])} onChange={onChange} />,
     );
 
-    fireEvent.click(screen.getByText("pattern.linkEntity"));
+    fireEvent.click(screen.getByRole("button", { name: "pattern.linkEntity" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Bob" }));
 
     expect(onChange).toHaveBeenCalledTimes(1);
@@ -112,7 +112,7 @@ describe("PersonLinkField", () => {
       />,
     );
 
-    fireEvent.click(screen.getByText("pattern.linkEntity"));
+    fireEvent.click(screen.getByRole("button", { name: "pattern.linkEntity" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Bob" }));
 
     expect(onChange).toHaveBeenCalledTimes(1);
@@ -127,7 +127,7 @@ describe("PersonLinkField", () => {
       <PersonLinkField allPersons={allPersons} selectedIds={new Set(["a"])} onChange={onChange} />,
     );
 
-    fireEvent.click(screen.getByText("pattern.linkEntity"));
+    fireEvent.click(screen.getByRole("button", { name: "pattern.linkEntity" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Alice" }));
 
     expect(onChange).not.toHaveBeenCalled();
@@ -139,5 +139,18 @@ describe("PersonLinkField", () => {
     );
 
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  });
+});
+
+describe("PersonLinkField accessibility", () => {
+  it("reports its expanded state and names the person group", () => {
+    render(
+      <PersonLinkField allPersons={allPersons} selectedIds={new Set(["a"])} onChange={vi.fn()} />,
+    );
+    const toggle = screen.getByRole("button", { name: "pattern.linkEntity" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("group", { name: "pattern.linkEntity" })).toBeInTheDocument();
   });
 });

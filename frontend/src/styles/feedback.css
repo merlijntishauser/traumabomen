@@ -17,6 +17,7 @@
   margin: 0;
   border: none;
   color: inherit;
+  overscroll-behavior: contain;
 }
 
 .feedback-overlay::backdrop {
@@ -44,13 +45,17 @@
 /* Category radios */
 
 .feedback-categories {
+  border: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
 }
 
 .feedback-categories__label {
+  padding: 0;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-text-secondary);

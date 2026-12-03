@@ -95,6 +95,12 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .insight-card {
+    animation: none;
+  }
+}
+
 .insight-card__icon {
   flex-shrink: 0;
   width: 28px;

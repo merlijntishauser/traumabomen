@@ -35,7 +35,7 @@ export function ViewTabs({ treeId, activeView, readOnly = false }: ViewTabsProps
   const tabs = readOnly ? allTabs.filter((tab) => tab.view !== "journal") : allTabs;
 
   return (
-    <nav className="tree-toolbar__tabs">
+    <nav className="tree-toolbar__tabs" aria-label={t("tree.viewsNav")}>
       {tabs.map((tab) => {
         const Icon = TAB_ICONS[tab.view];
         return tab.view === activeView ? (

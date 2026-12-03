@@ -559,3 +559,15 @@ describe("PatternView", () => {
     expect(screen.getByTestId("pattern-card")).toHaveFocus();
   });
 });
+
+describe("PatternView card count label", () => {
+  it("gives the bare count a text alternative", () => {
+    const props = { ...defaultProps(), patterns: new Map([["pat1", makePattern()]]) };
+    render(<PatternView {...props} />);
+    const card = screen.getByTestId("pattern-card");
+    expect(card.querySelector("div")).toBeNull();
+    expect(card.querySelector(".pattern-view__card-count .sr-only")).toHaveTextContent(
+      "pattern.entityCount",
+    );
+  });
+});

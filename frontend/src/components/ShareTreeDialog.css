@@ -14,6 +14,7 @@
   margin: 0;
   border: none;
   color: inherit;
+  overscroll-behavior: contain;
 }
 
 .share-dialog:not([open]) {
