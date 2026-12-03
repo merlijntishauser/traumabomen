@@ -75,6 +75,7 @@ ignore_errors = true  # SQLAlchemy forward refs
 [tool.coverage.run]
 source = ["app"]
 concurrency = ["greenlet", "thread"]
+branch = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

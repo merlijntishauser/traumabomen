@@ -466,8 +466,6 @@ async def update_hint(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, str]:
-    if body.passphrase_hint is not None and len(body.passphrase_hint) > 255:
-        raise HTTPException(status_code=422, detail="Hint too long (max 255 characters)")
     user.passphrase_hint = body.passphrase_hint
     await db.commit()
     return {"message": "Hint updated"}

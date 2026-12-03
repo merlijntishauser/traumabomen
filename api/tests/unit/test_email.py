@@ -91,6 +91,19 @@ class TestSendSmtp:
         mock_server.sendmail.assert_called_once()
 
     @patch("app.email.smtplib.SMTP")
+    def test_skips_starttls_when_tls_is_off(self, mock_smtp_cls, smtp_settings):
+        mock_server = MagicMock()
+        mock_smtp_cls.return_value.__enter__.return_value = mock_server
+        plain = smtp_settings.model_copy(update={"SMTP_USE_TLS": False})
+
+        msg = MIMEText("hello", "plain")
+        _send_smtp(msg, "recipient@example.com", plain)
+
+        mock_server.starttls.assert_not_called()
+        mock_server.login.assert_called_once_with("user", "pass")
+        mock_server.sendmail.assert_called_once()
+
+    @patch("app.email.smtplib.SMTP")
     def test_propagates_connection_error(self, mock_smtp_cls, smtp_settings):
         mock_smtp_cls.return_value.__enter__.side_effect = ConnectionRefusedError(
             "Connection refused"

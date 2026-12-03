@@ -156,6 +156,20 @@ class TestMarkFeedbackRead:
         item = next(i for i in list_resp.json()["items"] if i["id"] == feedback_id)
         assert item["is_read"] is True
 
+    async def test_mark_read_keeps_anonymous_feedback_anonymous(
+        self, client, headers, admin_headers
+    ):
+        submit_resp = await client.post(
+            "/feedback",
+            json={"category": "bug", "message": "No name", "anonymous": True},
+            headers=headers,
+        )
+        feedback_id = submit_resp.json()["id"]
+
+        resp = await client.patch(f"/admin/feedback/{feedback_id}/read", headers=admin_headers)
+        assert resp.status_code == 200
+        assert resp.json()["user_email"] is None
+
     async def test_mark_read_not_found(self, client, admin_headers):
         resp = await client.patch(
             "/admin/feedback/00000000-0000-0000-0000-000000000000/read",

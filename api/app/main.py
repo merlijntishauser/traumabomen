@@ -230,7 +230,7 @@ app.include_router(turning_points_router)
 app.include_router(sibling_groups_router)
 app.include_router(waitlist_router)
 
-if _settings.ENABLE_TEST_RESET:
+if _settings.ENABLE_TEST_RESET:  # pragma: no branch - tests always run with the test routes
     from app.routers.testing import router as testing_router
 
     app.include_router(testing_router)

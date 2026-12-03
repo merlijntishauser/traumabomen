@@ -62,6 +62,23 @@ def test_other_events_keep_headers_and_user(hook):
     assert result["user"] == {"ip_address": "1.2.3.4"}
 
 
+@pytest.mark.parametrize("hook", [_strip_encrypted_data, _strip_transaction])
+def test_guest_events_lose_the_client_context_but_keep_others(hook):
+    event = _guest_event(contexts={"client": {"ip": "1.2.3.4"}, "trace": {"op": "http"}})
+    result = hook(event, {})
+    assert "client" not in result["contexts"]
+    assert result["contexts"]["trace"] == {"op": "http"}
+
+
+@pytest.mark.parametrize("hook", [_strip_encrypted_data, _strip_transaction])
+def test_guest_events_without_a_request_still_lose_user_and_client_ip(hook):
+    event = {"transaction": "/guest/open", "user": {"id": 1}, "client_ip": "1.2.3.4"}
+    result = hook(event, {})
+    assert "user" not in result
+    assert "client_ip" not in result
+    assert "request" not in result
+
+
 def test_events_without_headers_pass_through():
     event = {"request": {"url": "/health"}}
     assert _strip_transaction(event, {}) == {"request": {"url": "/health"}}

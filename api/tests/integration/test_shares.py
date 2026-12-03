@@ -202,6 +202,15 @@ async def test_revoke_removes_access(client, db_session, user, headers, tree, sh
 
 
 @pytest.mark.asyncio
+async def test_owner_gets_404_for_an_unknown_share(client, headers, tree, sharing_enabled):
+    missing = f"/trees/{tree['id']}/shares/00000000-0000-0000-0000-000000000000"
+    put = await client.put(missing, json={"encrypted_tree_key": "k"}, headers=headers)
+    assert put.status_code == 404
+    assert put.json()["detail"] == "Share not found"
+    assert (await client.delete(missing, headers=headers)).status_code == 404
+
+
+@pytest.mark.asyncio
 async def test_non_owner_cannot_list_create_complete_or_revoke(
     client, db_session, user, headers, tree, sharing_enabled
 ):

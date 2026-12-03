@@ -41,6 +41,12 @@ def test_falls_back_to_peer_when_trusted_but_no_header():
         assert get_client_ip(req) == "10.0.0.1"
 
 
+def test_falls_back_to_peer_when_leftmost_forwarded_entry_is_empty():
+    with patch("app.rate_limiter.get_settings", return_value=_settings(trust=True)):
+        req = _request({"x-forwarded-for": " , 1.2.3.4"}, peer="10.0.0.1")
+        assert get_client_ip(req) == "10.0.0.1"
+
+
 def test_unknown_when_no_peer_and_no_header():
     with patch("app.rate_limiter.get_settings", return_value=_settings(trust=True)):
         req = _request({}, peer=None)
