@@ -71,15 +71,6 @@ docker compose exec frontend npx playwright test
 
 ## Domain Model
 
-### Person
-- `id`: UUID
-- `name`: string
-- `birth_year`: integer (approximate)
-- `death_year`: integer (optional)
-- `gender`: string
-- `is_adopted`: boolean
-- `notes`: string (optional)
-
 ### Relationship (edge between two Persons)
 Typed and directional. Types:
 - **Biological parent** —birth parent connection
@@ -101,26 +92,6 @@ Partner edges contain a list of `RelationshipPeriod` entries:
 - `status`: `together` | `married` | `separated` | `divorced`
 
 Multiple periods on the same edge support real-world complexity (e.g., marry, divorce, reunite).
-
-### TraumaEvent
-- `id`: UUID
-- `person_ids`: list of UUIDs (attached to one or more Persons)
-- `title`: string
-- `description`: string (free text)
-- `category`: string (loss, abuse, addiction, war, displacement, illness, poverty)
-- `approximate_date`: string (year or period)
-- `severity`: integer (user-defined scale)
-- `tags`: list of strings (optional)
-
-### LifeEvent
-- `id`: UUID
-- `person_ids`: list of UUIDs (attached to one or more Persons)
-- `title`: string
-- `description`: string (free text)
-- `category`: string (family, education, career, relocation, health, other)
-- `approximate_date`: string (year or period)
-- `impact`: integer (user-defined scale)
-- `tags`: list of strings (optional)
 
 ### Classification (DSM-5)
 - `id`: UUID
@@ -148,15 +119,6 @@ Annotation layer linking multiple entities across generations to mark recurring 
 - `members`: list of `{ name, birth_year }` (lightweight siblings not in the tree)
 
 Compact representation of siblings without creating full Person nodes. One group per person constraint (server-side 409). Members can be promoted to full persons via bulk sync. Renders as a pill node on the canvas.
-
-### TurningPoint
-- `id`: UUID
-- `person_ids`: list of UUIDs (attached to one or more Persons)
-- `title`: string
-- `description`: string (free text)
-- `approximate_date`: string (year or period)
-
-Key moments or transitions in a person's life used as anchors for journal reflections.
 
 ### JournalEntry
 - `id`: UUID
@@ -187,12 +149,6 @@ Revoking deletes the row, so the owner can share again later and the server keep
 
 Up to 5 live links per tree. Expired rows are deleted by a sweep on guest opens, owner listing and login. The copy never contains journal entries, the tree key or the master key. Behind the `guest_links` flag (seeded `disabled`); the owner needs it for open, create, republish, extend and unlock, while list and end always work.
 
-### FeatureFlag
-- `key`: string (primary key, e.g., `some_feature`)
-- `audience`: `disabled` | `admins` | `selected` | `all`
-
-Controls feature availability. Audience determines who sees the feature: all users, admins only, a selected set of users, or nobody. Selected users stored in a `FeatureFlagUser` junction table (`flag_key`, `user_id`).
-
 ## Architecture
 
 ### Zero-Knowledge Encryption Flow
@@ -203,12 +159,6 @@ Controls feature availability. Audience determines who sees the feature: all use
 5. **Passphrase change:** Decrypt all blobs with old key -> re-encrypt with new key -> bulk sync.
 6. **Passphrase hint:** Optional plaintext reminder stored server-side. Shown on unlock page, auth modal, and manageable in account settings. Not the passphrase itself.
 7. **Passphrase lost = data lost.** UI must make this explicit during registration with a confirmation step.
-
-### Encryption Module (`/lib/crypto.ts`)
-- `deriveKey(passphrase, salt)` -> AES-256-GCM key via Argon2id
-- `encrypt(plaintext, key)` -> random IV + AES-256-GCM -> `{ iv, ciphertext }` as base64
-- `decrypt(encryptedBlob, key)` -> extract IV, decrypt, return plaintext
-- `generateSalt()` -> used during registration
 
 ### Backend is a Thin Encrypted Document Store
 No domain logic server-side —content is opaque. Server validates auth, ownership, and structural integrity (referenced UUIDs exist) but cannot validate content.
@@ -241,39 +191,7 @@ Frontend test tiers and naming live in `frontend/AGENTS.md`; backend test direct
 
 ## Scope
 
-### Implemented
-- Auth (email/password + encryption passphrase + email verification)
-- Onboarding safety acknowledgment modal (persisted server-side)
-- Waitlist with admin approval and invite emails
-- Multiple trees per user
-- Person CRUD with all relationship types (including friend)
-- Temporal partner relationships
-- Trauma event CRUD with categories
-- Life event CRUD with categories
-- DSM-5 classification CRUD (suspected/diagnosed, periods, subcategories)
-- Pattern CRUD (link trauma events, life events, classifications across persons; color-coded; canvas connectors)
-- Tree canvas view (React Flow + Dagre layout)
-- Timeline view (family stripes: Years and Age modes, year-by-year reading pane, highlight by entry or category)
-- Pattern view (dedicated page with card grid and detail expansion)
-- Zero-knowledge encryption
-- English + Dutch
-- Bulk sync endpoint
-- Admin dashboard with analytics and waitlist management
-- Account management (password change, passphrase change with re-encryption, account deletion)
-- User feedback submission
-- Privacy policy page
-- Mental health support banner
-- Route-based code splitting (lazy-loaded heavy pages with stale-deploy auto-reload)
-- Turning point CRUD (key life moments as journal anchors)
-- Journal entries (personal reflections linked to turning points)
-- Personal insights summary page
-- Feature flag system (audience-based: disabled/admins/selected/all)
-- Admin feature toggles UI
-- Two-theme system (dark/light) with synchronized state
-- Sibling groups (compact sibling representation, promotion to full persons)
-- Passphrase hints (optional plaintext reminder, shown on unlock/auth modal, manageable in settings)
-- Read-only tree sharing (RSA-OAEP key exchange, pending invites that complete on the owner's next unlock, "Shared with me" section, read-only workspace), behind the `tree_sharing` feature flag
-- Guest links (encrypted read-only copy of one tree for someone without an account, opened at `/view` with a link plus a five word passphrase, usage figures for the owner), behind the `guest_links` feature flag. Release steps (proxy secret, forged header check, Cloud Logging exclusion, flag) are in the plan's "Release steps (owner)" section, `docs/superpowers/plans/2026-11-26-guest-tree-links.md`
+The implemented features are in the code; `git log` and the routers show them. Guest links release steps (proxy secret, forged header check, Cloud Logging exclusion, flag) are in "Release steps (owner)" of `docs/superpowers/plans/2026-11-26-guest-tree-links.md`.
 
 ### Deferred
 - OAuth/social login
