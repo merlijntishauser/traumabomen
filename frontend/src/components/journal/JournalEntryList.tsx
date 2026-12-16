@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { BookOpen, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -34,11 +35,7 @@ interface JournalEntryListProps {
   initialLinkedRef?: JournalLinkedRef;
 }
 
-function formatRelativeTime(
-  dateString: string,
-  locale: string,
-  t: (key: string, opts?: Record<string, unknown>) => string,
-): string {
+function formatRelativeTime(dateString: string, locale: string, t: TFunction): string {
   const date = new Date(dateString);
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();

@@ -1,4 +1,5 @@
 import { getBezierPath, getSmoothStepPath, getStraightPath, type Position } from "@xyflow/react";
+import type { TFunction } from "i18next";
 import type { EdgeStyle } from "../../hooks/useCanvasSettings";
 import type { DecryptedRelationship } from "../../hooks/useTreeData";
 import type { MarkerShape, RelationshipEdgeData } from "../../hooks/useTreeLayout";
@@ -252,7 +253,7 @@ export function computeTooltipContent(
   relType: RelationshipType | undefined,
   inferredType: string | undefined,
   flags: Pick<EdgeFlags, "isPartner" | "isExPartner">,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: TFunction,
 ): TooltipResult {
   let typeLabel: string | undefined;
   let periodLine: string | undefined;

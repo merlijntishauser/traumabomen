@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { formatRelativeTime } from "../lib/relativeTime";
 
 interface TreeMeta {
@@ -7,13 +8,11 @@ interface TreeMeta {
   updated_at: string;
 }
 
-type TFunc = (key: string, opts?: Record<string, unknown>) => string;
-
 /**
  * One quiet line of life per tree: "4 people · 12 moments · 2 patterns ·
  * updated 3 days ago". Zero counts stay silent; an untouched tree only says so.
  */
-export function buildTreeMetaLine(tree: TreeMeta, t: TFunc, locale: string): string {
+export function buildTreeMetaLine(tree: TreeMeta, t: TFunction, locale: string): string {
   const parts: string[] = [];
   if (tree.person_count > 0) parts.push(t("tree.meta.people", { count: tree.person_count }));
   if (tree.moment_count > 0) parts.push(t("tree.meta.moments", { count: tree.moment_count }));
