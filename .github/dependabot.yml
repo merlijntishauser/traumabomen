@@ -5,6 +5,12 @@ updates:
     directory: /frontend
     schedule:
       interval: weekly
+    ignore:
+      # typescript-eslint >=8.74 declares an optional @typescript/native peer
+      # (>=7.1.0-dev). npm 10 (CI's Node 22) then wants a nested TypeScript 7.1
+      # dev build in the lock and npm ci fails. Drop this once TS 7.1 is stable.
+      - dependency-name: typescript-eslint
+        versions: [">=8.74.0"]
 
   - package-ecosystem: pip
     directory: /api
