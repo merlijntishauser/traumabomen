@@ -120,7 +120,7 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation("app.cash.sqldelight:sqlite-driver:2.4.1")
-            implementation("io.ktor:ktor-client-mock:3.6.2")
+            implementation("io.ktor:ktor-client-mock:3.6.3")
         }
         jvmMain.dependencies {
             // Argon2id for the JVM actual. The web derivation equivalence of
