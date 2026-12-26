@@ -109,7 +109,7 @@ kotlin {
             implementation("app.cash.sqldelight:native-driver:2.4.1")
         }
         jvmMain.dependencies {
-            implementation("io.ktor:ktor-client-cio:3.6.2")
+            implementation("io.ktor:ktor-client-cio:3.6.3")
             implementation("app.cash.sqldelight:sqlite-driver:2.4.1")
         }
         commonTest.dependencies {
