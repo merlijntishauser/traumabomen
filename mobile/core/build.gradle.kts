@@ -105,7 +105,7 @@ kotlin {
             implementation("io.ktor:ktor-client-core:3.6.2")
         }
         iosMain.dependencies {
-            implementation("io.ktor:ktor-client-darwin:3.6.2")
+            implementation("io.ktor:ktor-client-darwin:3.6.3")
             implementation("app.cash.sqldelight:native-driver:2.4.1")
         }
         jvmMain.dependencies {
