@@ -102,7 +102,7 @@ kotlin {
             implementation("app.cash.sqldelight:runtime:2.4.1")
             // HTTP only; JSON stays explicit kotlinx-serialization so every
             // payload byte is visible in this codebase.
-            implementation("io.ktor:ktor-client-core:3.6.2")
+            implementation("io.ktor:ktor-client-core:3.6.3")
         }
         iosMain.dependencies {
             implementation("io.ktor:ktor-client-darwin:3.6.2")
